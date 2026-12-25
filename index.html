@@ -9,15 +9,41 @@
 @media(max-height:650px){.dock{bottom:55px}.stage{inset:145px 0 230px}.statusline{bottom:235px}#viewLabel{bottom:267px!important}.foot{bottom:30px}.welcome{display:none}}
 
 .crac{left:68%;top:64%}.crac b{font-size:clamp(32px,4vw,60px);letter-spacing:-2px}.crac small{margin-top:8px;font-size:16px}.reaction{top:17%;font-size:13px}.welcome h1{word-spacing:.12em}
-+@media(max-width:700px){.crac{left:50%;top:58%}.crac b{font-size:33px}.crac small{font-size:14px}.reaction{top:25%;left:64%;max-width:175px;font-size:11px}.foot{bottom:57px}.stage{inset:150px 0 280px}}
-+
+@media(max-width:700px){.crac{left:50%;top:58%}.crac b{font-size:33px}.crac small{font-size:14px}.reaction{top:25%;left:64%;max-width:175px;font-size:11px}.foot{bottom:57px}.stage{inset:150px 0 280px}}
+
 /* The patient band and the scene occupy separate rectangles at every breakpoint. */
 .welcome,.quote,.progress{display:none!important}.left{left:24px;right:24px;top:92px;width:auto}.patient-card{display:grid;grid-template-columns:1fr auto;gap:3px 18px;padding:12px 16px;max-width:760px;margin:0!important;background:#f1f5e9;color:#163b3c;border-radius:13px}.patient-card .eyebrow{grid-column:1;font-size:11px}.patient-card h2{grid-column:1;font-size:19px;margin:0}.patient-card p{grid-column:1;font-size:12px;margin:0}.zones{grid-column:2;grid-row:1 / span 3;align-self:center;margin:0;gap:6px}.zones button{min-height:40px;min-width:66px;font-size:13px;padding:8px}.stage{inset:207px 0 185px}.right{top:112px;right:30px}.challenge{display:none}.statusline{bottom:164px}#viewLabel{bottom:195px!important}.dock{bottom:max(16px,env(safe-area-inset-bottom))}.foot{bottom:0}.reaction{top:24%;left:66%}.crac{top:58%}
 @media(max-width:700px){.game:not(.playing) .patient-card{display:grid}.left,.playing .left{left:10px;right:10px;top:77px;width:auto!important}.patient-card{padding:9px 10px;gap:2px 8px;border-radius:11px;max-width:none}.patient-card .eyebrow{font-size:9px;letter-spacing:.6px}.patient-card h2{font-size:15px}.patient-card p{font-size:10px}.zones{gap:3px}.zones button{font-size:10px;min-width:43px;min-height:38px;padding:5px}.right{top:151px;right:13px;line-height:1}.right small{display:none}.lives{font-size:18px}.stage{inset:183px 0 221px}.dock{bottom:max(16px,env(safe-area-inset-bottom));padding:12px}.statusline{bottom:222px;font-size:10px}#viewLabel{bottom:252px!important;right:12px!important;font-size:9px!important}.foot{bottom:0;font-size:8px;max-width:96%;left:2%}.reaction{top:24%;font-size:11px}.crac{top:58%}.boot-note{top:42%}}
 @media(max-height:650px){.left,.playing .left{top:73px}.patient-card p{display:none}.patient-card{padding:6px 10px}.stage{inset:145px 0 200px}.right{top:128px}.dock{bottom:10px;gap:7px}.action{min-height:44px}.statusline{bottom:202px}#viewLabel{bottom:230px!important}.foot{display:none}}
-</style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">TÊTE · VUE AVANT ¾</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
+/* Leave the upper body free of labels and put the score effect below the hands. */
+.stage{overflow:hidden}
+#viewLabel{left:24px;right:auto!important;top:177px;bottom:auto!important;padding:4px 10px!important;font-weight:650}
+.crac{top:81%;left:50%}
+.crac b{font-size:clamp(22px,min(7vw,4.3dvh),44px);letter-spacing:-1px;text-shadow:2px 3px 0 #174543,0 5px 16px #0a292955}
+.crac small{font-size:clamp(12px,1.9dvh,16px);margin-top:5px}
+.reaction,.statusline{top:auto;bottom:149px;left:50%;max-width:95%;width:max-content;padding:5px 12px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reaction.show{transform:translateX(-50%)}
+.reaction.show~.statusline{visibility:hidden}
+@media(min-width:701px) and (max-width:970px){.patient-card{max-width:calc(100% - 160px)}.patient-card h2{font-size:16px}.patient-card p{font-size:11px}.zones button{min-width:54px}.right{right:20px}}
+@media(max-width:700px){
+ #viewLabel{top:151px;left:12px}
+ .reaction,.statusline{bottom:max(182px,calc(env(safe-area-inset-bottom) + 165px));font-size:10px}
+ .stage{bottom:max(212px,calc(env(safe-area-inset-bottom) + 195px))}
+ .patient-card{grid-template-columns:minmax(0,1fr) auto}
+ .patient-card .eyebrow,.patient-card h2,.patient-card p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(max-height:650px){
+ #viewLabel{top:121px;left:12px}
+ .stage{top:147px;bottom:192px}
+ .statusline,.reaction{bottom:166px}
+ .patient-card{padding:4px 8px}
+ .patient-card h2{font-size:14px}
+ .right{top:122px}
+}
+@media(max-height:650px) and (min-width:701px){.stage{top:150px;bottom:153px}.right{top:84px}.statusline,.reaction{bottom:121px}.left{top:80px}.zones button{min-height:32px;padding:4px}#viewLabel{top:127px}}
+</style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
 <div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div class="eyebrow" id="patientCount">5 PATIENTS · 15 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">Une garde pour battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
-<div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div><div class="statusline" id="status" aria-live="polite">Léo s’occupe du geste. Toi, du timing.</div>
+<div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Léo s’occupe du geste. Toi, du timing.</div>
 <div class="dock"><div><div class="meter-header"><b id="instruction">Prêt à faire craquer le record ?</b><span id="powerText">0 %</span></div><div class="meter"><div class="sweet" id="sweet"></div><div class="needle" id="needle"></div></div><div class="meter-footer"><span>TROP TIMIDE</span><span>LE BON CRAC</span><span>TROP FORT</span></div></div><button class="action" id="action">Ouvrir le cabinet<small>Souris · tactile · espace</small></button></div><div class="foot">Arcade fictive · gestes exagérés pour le jeu · aucune technique médicale réelle</div></div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="eyebrow" id="modalLabel">LE BON TIMING</div><h2 id="modalTitle">Léo fait le geste.<br>Tu donnes le tempo.</h2><div id="modalBody"></div><button class="action" id="modalAction">C’est parti</button><button class="textbtn" id="modalClose">Retour au cabinet</button></div></div>
 <script>
@@ -35,14 +61,14 @@ function newWindow(){center=65+Math.random()*17;windowSize=19-patient*2;$('sweet
 function update(){const p=patients[patient];$('score').textContent=score.toLocaleString('fr-CH');$('combo').textContent='×'+combo;$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('lives').setAttribute('aria-label',lives+' chances restantes');if(state!=='idle'){$('patientCount').textContent=`PATIENT ${patient+1} / 5 · GESTE ${Math.min(done.length+1,3)} / 3`;$('patientName').textContent=p.name;$('patientInfo').textContent=p.info;$('quote').textContent=p.quote}$('progress').innerHTML=zoneNames.map((_,i)=>`<span class="${done.includes(i)?'done':i===zone?'current':''}"></span>`).join('');$('zones').innerHTML=zoneNames.map((n,i)=>`<button data-zone="${i}" class="${i===zone?'active':''}" ${state!=='ready'||done.includes(i)?'disabled':''}>${done.includes(i)?'✓ ':''}${n}</button>`).join('')}
 function initAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch{}}
 function soundCrack(q,bad=false){if(muted||!audioCtx)return;const a=audioCtx,t=a.currentTime;for(let k=0;k<(bad?3:5);k++){const length=.025+k*.009,b=a.createBuffer(1,Math.ceil(a.sampleRate*length),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=bad?400+k*230:1100+q*1600+k*430;f.Q.value=.55;v.gain.value=(.25+q*.18)/(k+1);s.connect(f);f.connect(v);v.connect(a.destination);s.start(t+k*.015)}const osc=a.createOscillator(),vol=a.createGain();osc.type='sine';osc.frequency.setValueAtTime(bad?95:150,t);osc.frequency.exponentialRampToValueAtTime(42,t+.1);vol.gain.setValueAtTime(.18,t);vol.gain.exponentialRampToValueAtTime(.001,t+.13);osc.connect(vol);vol.connect(a.destination);osc.start(t);osc.stop(t+.14)}
-function reset(){patient=zone=score=perfects=0;combo=1;lives=3;done=[];particles=[];state='ready';power=0;autoAt=Infinity;resultAt=-10000;actionGesture=false;$('game').classList.add('playing');$('game').classList.remove('charging');$('overlay').hidden=true;$('reaction').classList.remove('show');$('crac').classList.remove('show');$('action').disabled=false;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';$('status').textContent='Léo place ses mains. Relâche dans la zone verte.';setButton('À toi de jouer');newWindow();update()}
+function reset(){patient=zone=score=perfects=0;combo=1;lives=3;done=[];particles=[];state='ready';power=0;autoAt=Infinity;resultAt=-10000;actionGesture=false;$('game').classList.add('playing');$('game').classList.remove('charging');$('overlay').hidden=true;$('reaction').classList.remove('show');$('crac').classList.remove('show');$('action').disabled=false;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';$('status').textContent=tapMode?'Touche une fois pour lancer, puis une fois dans le vert.':'Léo place ses mains. Relâche dans la zone verte.';setButton('À toi de jouer');newWindow();update()}
 function begin(){if(state!=='ready'||!$('overlay').hidden)return;initAudio();state='charging';chargeAt=performance.now();power=0;$('game').classList.add('charging');$('reaction').classList.remove('show');$('crac').classList.remove('show');$('instruction').textContent='Attends… maintenant !';setButton(tapMode?'Touche pour arrêter !':'Relâche pour le crac !','Vise le centre de la zone verte');update()}
 function showReaction(text){$('reaction').textContent=text;$('reaction').classList.add('show')}
 function burst(x,y,quality){for(let i=0;i<22+quality*18;i++){const angle=Math.random()*Math.PI*2,speed=80+Math.random()*230;particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-80,life:.65+Math.random()*.6,max:1.3,size:3+Math.random()*6,rot:Math.random()*6,color:i%3?'#ddff85':'#fff5d3'})}}
 function release(){if(state!=='charging')return;state='result';resultAt=performance.now();autoAt=resultAt+1600;$('game').classList.remove('charging');const diff=Math.abs(power-center),success=diff<=windowSize/2,tooHard=power>center+windowSize/2;impactQuality=success?1-diff/(windowSize/2):0;resultKind=success?'good':tooHard?'bad':'soft';done.push(zone);let word,pointsLabel;if(success){const perfect=impactQuality>.77,points=Math.round((450+impactQuality*550)*combo);score+=points;if(perfect)perfects++;word=perfect?'CRAC PARFAIT !':'CRAAAC !';pointsLabel='+'+points.toLocaleString('fr-CH')+'  ·  COMBO ×'+combo;combo=Math.min(combo+1,5);showReaction(happy[(patient+zone)%happy.length]);$('status').textContent=perfect?'Geste impeccable. Léo a des mains en or.':'Bien joué ! Le geste suivant arrive.';burst(800,360,impactQuality);soundCrack(impactQuality)}else{combo=1;if(tooHard){lives--;word='AÏE !';pointsLabel='Trop fort · une chance en moins';showReaction('Doucement Léo, je suis pas une biscotte !');$('status').textContent='Dose ton geste : relâche plus tôt.';soundCrack(0,true)}else{word='MOUAIS…';pointsLabel='Pas de crac · aucun point';showReaction('Tu m’as juste fait un câlin, là.');$('status').textContent='Un peu plus de pression au prochain geste.'}}$('cracWord').textContent=word;$('cracWord').style.color=tooHard&&!success?'#ffb18b':'#dcff73';$('cracPoints').textContent=pointsLabel;$('crac').classList.remove('show');void $('crac').offsetWidth;$('crac').classList.add('show');$('instruction').textContent=success?'Quel beau craquement.':tooHard?'Le dosage, Léo. Le dosage.':'Un geste un peu timide.';setButton(lives<=0?'Voir le bilan':done.length===3?(patient===4?'Terminer':'Patient suivant'):'Geste suivant','Ou laisse Léo enchaîner');update()}
 function next(){if(state==='idle'||state==='ended'){initAudio();reset();return}if(state!=='result')return;if(lives<=0||done.length===3&&patient===4){finish();return}if(done.length===3){patient++;done=[];zone=0;showReaction(patients[patient].quote);$('status').textContent='Patient suivant. Attention, le curseur accélère.'}else{zone=[0,1,2].find(i=>!done.includes(i));$('reaction').classList.remove('show');$('status').textContent='Léo change de prise. À toi de donner le tempo.'}state='ready';power=0;autoAt=Infinity;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';setButton('À toi de jouer');newWindow();update()}
 function finish(){state='ended';autoAt=Infinity;const record=score>best;if(record){best=score;try{localStorage.setItem('leo-osteo-record',String(best))}catch{}}$('record').textContent=best.toLocaleString('fr-CH');modalMode='end';$('modalLabel').textContent=record?'NOUVEAU RECORD':'LE CABINET FERME';$('modalTitle').innerHTML=lives<=0?'On range les mains.<br>On garde le sourire.':score>12000?'Léo, légende<br>du craquement.':'Une belle garde,<br>docteur du crac.';$('modalBody').innerHTML=`<div class="bigscore">${score.toLocaleString('fr-CH')}</div><div class="ranks"><span>${perfects} cracs parfaits</span><span>${patient+1} / 5 patients</span></div><p>${perfects>=5?'Défi réussi : au moins cinq cracs parfaits !':'Prochain défi : réussir cinq cracs parfaits.'}</p>`;$('modalAction').textContent='Encore une garde';$('modalClose').textContent='Revoir le cabinet';$('overlay').hidden=false;$('modalAction').focus()}
-function help(){if(state==='charging'){state='ready';power=0;actionGesture=false;$('game').classList.remove('charging');setButton('À toi de jouer');$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';update()}pauseAt=performance.now();modalMode='help';$('modalLabel').textContent='LE BON TIMING';$('modalTitle').innerHTML='Léo fait le geste.<br>Tu donnes le tempo.';$('modalBody').innerHTML='<p>Maintiens le bouton ou la barre espace. Léo se place et la pression monte.</p><p>Relâche au milieu de la zone verte : Léo effectue le geste et le patient réagit. Enchaîne les réussites pour monter jusqu’à ×5.</p><p>Le curseur devient plus rapide à chaque patient. Trois gestes trop forts terminent la partie.</p><p>La scène est volontairement exagérée : c’est un jeu, sans valeur de formation médicale.</p>';$('modalAction').textContent=state==='idle'||state==='ended'?'Ouvrir le cabinet':'Reprendre';$('modalClose').textContent='Retour au cabinet';$('overlay').hidden=false;$('modalAction').focus()}
+function help(){if(state==='charging'){state='ready';power=0;actionGesture=false;$('game').classList.remove('charging');setButton('À toi de jouer');$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';update()}pauseAt=performance.now();modalMode='help';$('modalLabel').textContent='LE BON TIMING';$('modalTitle').innerHTML='Léo fait le geste.<br>Tu donnes le tempo.';$('modalBody').innerHTML=(tapMode?'<p>Touche le bouton une fois pour lancer le curseur. Touche-le à nouveau au milieu de la zone verte.</p>':'<p>Maintiens le bouton ou la barre espace et relâche au milieu de la zone verte.</p>')+'<p>Choisis une zone avant de jouer. Enchaîne les réussites pour monter jusqu’à ×5.</p><p>Le curseur devient plus rapide à chaque patient. Trois gestes trop forts terminent la partie.</p><p>La scène est volontairement exagérée : c’est un jeu, sans valeur de formation médicale.</p>';$('modalAction').textContent=state==='idle'||state==='ended'?'Ouvrir le cabinet':'Reprendre';$('modalClose').textContent='Retour au cabinet';$('overlay').hidden=false;$('modalAction').focus()}
 function closeModal(){if(modalMode==='help'&&state==='result')autoAt+=performance.now()-pauseAt;$('overlay').hidden=true;if(state==='ended'){setButton('Rejouer','Une nouvelle garde');$('action').disabled=false}$('action').focus()}
 const action=$('action');action.addEventListener('pointerdown',e=>{if(!tapMode&&state==='ready'&&$('overlay').hidden){e.preventDefault();actionGesture=true;action.setPointerCapture(e.pointerId);begin()}});action.addEventListener('pointerup',()=>{if(!tapMode)release()});action.addEventListener('pointercancel',()=>{actionGesture=false;if(state==='charging'){state='ready';power=0;$('game').classList.remove('charging');setButton('À toi de jouer');update()}});action.addEventListener('click',e=>{if(tapMode){if(state==='ready')begin();else if(state==='charging')release();else next();return}if(actionGesture){actionGesture=false;e.preventDefault();return}next()});
 $('zones').addEventListener('click',e=>{const b=e.target.closest('[data-zone]');if(b&&state==='ready'&&!done.includes(+b.dataset.zone)){zone=+b.dataset.zone;update()}});
@@ -64,11 +90,13 @@ async function start3D(){
  cube(0,-.04,0,12,.08,12,'#b4b2a0');cube(0,2,-2.8,10,4,.10,'#cad6cf');cube(-2.6,2,0,.08,4,6,'#b2c5bd');
  cube(-1.4,1.9,-2.73,1.5,1.5,.025,'#eaf3e1');for(const x of [-2.16,-1.4,-.64])cube(x,1.9,-2.69,.026,1.55,.03,'#7c9b94');cube(-1.4,1.9,-2.68,1.53,.028,.03,'#7c9b94');
  cube(1.7,.44,-2.1,1.0,.88,.48,'#8c816b');cube(1.7,.90,-2.1,1.08,.04,.52,'#ddd1b7');
- // Geometric footprint is explicit: the therapist stands at x<.06; table starts at x=.06.
- const table={left:.06,right:.62,back:-1.35,front:.25,top:.77};
- cube(.34,.715,-.55,.56,.11,1.60,'#456e72');cube(.34,.646,-.55,.54,.025,1.58,'#284f55');
- for(const x of [.12,.56])for(const z of [-1.17,.07]){rod([x,.63,z],[x,.075,z],.021,'#a0b3b4');cube(x,.05,z,.08,.035,.09,'#4c6162')}
- rod([.12,.22,-1.17],[.12,.22,.07],.017,'#8fa4a4');rod([.56,.22,-1.17],[.56,.22,.07],.017,'#8fa4a4');
+ // The patient sits on the long edge. Léo stands behind the bench, with space for his knees.
+ const table={left:-.55,right:1.21,back:-.23,front:.47,top:.77};
+ cube(.33,.715,.12,1.76,.11,.70,'#456e72');cube(.33,.646,.12,1.74,.025,.68,'#284f55');
+ for(const x of [-.40,1.06]){
+  for(const z of [-.17,.41]){rod([x,.63,z],[x,.075,z],.021,'#a0b3b4');cube(x,.05,z,.08,.035,.09,'#4c6162')}
+  rod([x,.22,-.17],[x,.22,.41],.017,'#8fa4a4');
+ }
  const baseGeo=new T.BufferGeometry();baseGeo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));baseGeo.setIndex(data.indices);baseGeo.computeVertexNormals();baseGeo.setAttribute('skinIndex',new T.Uint16BufferAttribute(data.skinIndices,4));baseGeo.setAttribute('skinWeight',new T.Float32BufferAttribute(data.skinWeights,4));
  const boneDefs=new Map(data.bones.map(b=>[b.name,b])),boneIndex=new Map(data.bones.map((b,i)=>[b.name,i]));
  function colorRegion(index,role){const y=data.positions[index*3+1],x=Math.abs(data.positions[index*3]);let dominant=0,weight=-1;for(let j=0;j<4;j++)if(data.skinWeights[index*4+j]>weight){weight=data.skinWeights[index*4+j];dominant=data.skinIndices[index*4+j]}const name=data.bones[dominant].name;
@@ -85,42 +113,155 @@ async function start3D(){
   const hairIndices=[];for(let i=0;i<data.indices.length;i+=3){let ids=data.indices.slice(i,i+3),ok=ids.every(id=>{let x=data.positions[id*3],y=data.positions[id*3+1],z=data.positions[id*3+2];return y>(z>.09?1.766:z<.045?1.687:1.727)&&Math.abs(x)<.105});if(ok)hairIndices.push(...ids)}
   const hg=baseGeo.clone(),hp=hg.attributes.position,hn=hg.attributes.normal;for(let i=0;i<hp.count;i++)hp.setXYZ(i,hp.getX(i)+hn.getX(i)*.002,hp.getY(i)+hn.getY(i)*.002,hp.getZ(i)+hn.getZ(i)*.002);hg.setIndex(hairIndices);const hair=new T.SkinnedMesh(hg,material(role==='therapist'?'#3b2e27':'#514035',.95));hair.frustumCulled=false;hair.castShadow=true;group.add(hair);hair.bind(skeleton,mesh.bindMatrix);
   for(const side of ['L','R']){const eye=new T.Group(),ball=new T.Mesh(new T.SphereGeometry(.0095,20,14),material('#dddcd2',.28)),iris=new T.Mesh(new T.SphereGeometry(.005,20,12),material('#536458',.32));iris.scale.z=.22;iris.position.z=.0085;const pupil=new T.Mesh(new T.SphereGeometry(.0018,14,10),material('#172422',.2));pupil.scale.z=.25;pupil.position.z=.009;eye.add(ball,iris,pupil);bones.get('eye.'+side).add(eye)}
-  const support=[];for(let i=0;i<data.positions.length/3;i++){let x=data.positions[i*3],y=data.positions[i*3+1],z=data.positions[i*3+2];if(Math.abs(x)<.20&&y>.79&&y<1.015&&z<-.035)support.push(i)}
-  const backSurface=[];for(let i=0;i<data.positions.length/3;i++)if(data.positions[i*3+1]>1.04&&data.positions[i*3+1]<1.49&&data.positions[i*3+2]<-.045&&Math.abs(data.positions[i*3])<.21)backSurface.push(i);const actor={role,group,bones,mesh,skeleton,support,backSurface};return actor;
+  const support=[];if(role==='patient')for(let i=0;i<data.positions.length/3;i++){let x=data.positions[i*3],y=data.positions[i*3+1],z=data.positions[i*3+2];if(Math.abs(x)<.24&&y>.56&&y<1.04)support.push(i)}
+  return {role,group,bones,mesh,skeleton,support};
  }
  const patientActor=makeActor('patient'),leo=makeActor('therapist');
- function resetActor(a){for(const b of a.bones.values())b.quaternion.identity();a.group.updateMatrixWorld(true)}
+ function resetActor(a){for(const b of a.bones.values())b.quaternion.identity()}
  function world(a,name){return a.bones.get(name).getWorldPosition(V())}
- function setWorldQ(a,name,q){const b=a.bones.get(name),pq=b.parent.getWorldQuaternion(Q());b.quaternion.copy(pq.invert().multiply(q));a.group.updateMatrixWorld(true)}
- function aim(a,name,endName,target){const b=a.bones.get(name),start=world(a,name),parentQ=b.parent.getWorldQuaternion(Q()),rest=V(...boneDefs.get(endName).head).sub(V(...boneDefs.get(name).head)).normalize(),direction=target.clone().sub(start).applyQuaternion(parentQ.invert()).normalize();b.quaternion.setFromUnitVectors(rest,direction);a.group.updateMatrixWorld(true)}
- function solve(a,upper,lower,end,target,pole){const start=world(a,upper),l1=V(...boneDefs.get(lower).head).distanceTo(V(...boneDefs.get(upper).head)),l2=V(...boneDefs.get(end).head).distanceTo(V(...boneDefs.get(lower).head)),d=target.clone().sub(start),length=Math.min(d.length(),l1+l2-.002);d.normalize();const along=(l1*l1+length*length-l2*l2)/(2*length),height=Math.sqrt(Math.max(.000001,l1*l1-along*along)),bend=pole.clone().sub(d.clone().multiplyScalar(pole.dot(d))).normalize(),elbow=start.clone().addScaledVector(d,along).addScaledVector(bend,height);aim(a,upper,lower,elbow);aim(a,lower,end,start.clone().addScaledVector(d,length))}
+ function setWorldQ(a,name,q){const b=a.bones.get(name),pq=b.parent.getWorldQuaternion(Q());b.quaternion.copy(pq.invert().multiply(q))}
+ function aim(a,name,endName,target){const b=a.bones.get(name),start=world(a,name),parentQ=b.parent.getWorldQuaternion(Q()),rest=V(...boneDefs.get(endName).head).sub(V(...boneDefs.get(name).head)).normalize(),direction=target.clone().sub(start).applyQuaternion(parentQ.invert()).normalize();b.quaternion.setFromUnitVectors(rest,direction)}
+ function solve(a,upper,lower,end,target,pole){
+  const start=world(a,upper),rest=n=>V(...boneDefs.get(n).head);
+  const l1=rest(lower).distanceTo(rest(upper)),l2=rest(end).distanceTo(rest(lower));
+  const d=target.clone().sub(start),length=clamp(d.length(),Math.abs(l1-l2)+.002,l1+l2-.002);
+  d.normalize();
+  const along=(l1*l1+length*length-l2*l2)/(2*length),height=Math.sqrt(Math.max(0,l1*l1-along*along));
+  const bend=pole.clone().projectOnPlane(d).normalize();
+  const elbow=start.clone().addScaledVector(d,along).addScaledVector(bend,height);
+  const wrist=start.clone().addScaledVector(d,length);
+  aim(a,upper,lower,elbow);
+  // Align the elbow hinge with the wrist instead of twisting the elbow skin.
+  const axis=elbow.clone().sub(start).normalize();
+  const base=a.bones.get(upper).getWorldQuaternion(Q());
+  const reference=rest(end).sub(rest(lower)).applyQuaternion(base).projectOnPlane(axis).normalize();
+  const desired=wrist.clone().sub(elbow).projectOnPlane(axis).normalize();
+  const turn=Math.atan2(axis.dot(reference.clone().cross(desired)),reference.dot(desired));
+  setWorldQ(a,upper,Q().setFromAxisAngle(axis,turn*.35).multiply(base));
+  setWorldQ(a,upper.replace('01','02'),Q().setFromAxisAngle(axis,turn*.92).multiply(base));
+  aim(a,lower,end,wrist);
+ }
  function handFrame(side){let wrist=V(...boneDefs.get('wrist.'+side).head),f=V(...boneDefs.get('finger3-1.'+side).head).sub(wrist).normalize(),right=V(...boneDefs.get('finger2-1.'+side).head).sub(V(...boneDefs.get('finger5-1.'+side).head)).normalize(),normal=right.clone().cross(f).normalize().multiplyScalar(side==='R'?-1:1);return{f,normal}}
  function basis(f,n){let up=f.clone().normalize(),z=n.clone().addScaledVector(up,-n.dot(up)).normalize(),x=up.clone().cross(z).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,up,z))}
- function placeHand(a,side,palm,forward,normal,pole,curl=.10){const frame=handFrame(side),q=basis(forward,normal).multiply(basis(frame.f,frame.normal).invert()),wrist=palm.clone().addScaledVector(forward.clone().normalize(),-.055);solve(a,'upperarm01.'+side,'lowerarm01.'+side,'wrist.'+side,wrist,pole);setWorldQ(a,'wrist.'+side,q);
-  for(let finger=1;finger<=5;finger++)for(let j=1;j<=3;j++){const name='finger'+finger+'-'+j+'.'+side,b=a.bones.get(name);if(!b)continue;let def=boneDefs.get(name),dir=V(...def.tail).sub(V(...def.head)).normalize(),axis=dir.clone().cross(frame.normal).normalize();b.quaternion.setFromAxisAngle(axis,curl*(j===2?1.4:1))}a.group.updateMatrixWorld(true);
+ function placeHand(a,side,palm,forward,normal,pole,curl,thumb){
+  const frame=handFrame(side),q=basis(forward,normal).multiply(basis(frame.f,frame.normal).invert());
+  const wrist=palm.clone().addScaledVector(forward,-.055);
+  solve(a,'upperarm01.'+side,'lowerarm01.'+side,'wrist.'+side,wrist,pole);
+  // Rotate the forearm around its axis to distribute pronation up to the wrist.
+  const lower=a.bones.get('lowerarm01.'+side);
+  const from=world(a,'lowerarm01.'+side),dir=world(a,'wrist.'+side).sub(from).normalize();
+  const current=lower.getWorldQuaternion(Q());
+  const delta=q.clone().multiply(current.clone().invert());
+  const w=dir.dot(V(delta.x,delta.y,delta.z))*Math.sign(delta.w||1);
+  const roll=2*Math.atan2(w,Math.abs(delta.w));
+  setWorldQ(a,'lowerarm01.'+side,Q().setFromAxisAngle(dir,roll*.41).multiply(current));
+  setWorldQ(a,'lowerarm02.'+side,Q().setFromAxisAngle(dir,roll*.90).multiply(current));
+  setWorldQ(a,'wrist.'+side,q);
+  const s=side==='L'?1:-1;
+  a.bones.get('finger1-1.'+side).quaternion.setFromAxisAngle(frame.f,-s*thumb[0]).premultiply(Q().setFromAxisAngle(frame.normal,s*thumb[1]));
+  for(let finger=2;finger<=5;finger++)for(let j=1;j<=3;j++){
+   const name='finger'+finger+'-'+j+'.'+side,b=a.bones.get(name),def=boneDefs.get(name);
+   const dir=V(...def.tail).sub(V(...def.head)).normalize(),axis=dir.cross(frame.normal).normalize();
+   b.quaternion.setFromAxisAngle(axis,(Array.isArray(curl)?curl[finger-2]:curl)*(j===2?1.4:1));
+   if(j===1)b.quaternion.premultiply(Q().setFromAxisAngle(frame.normal,s*[0,0,.045,-.08,-.22,-.36][finger]));
+  }
+  a.group.updateMatrixWorld(true);
  }
- function backContact(target,lean){patientActor.skeleton.update();let best=Infinity,out=target.clone();for(const i of patientActor.backSurface){let p=V().fromBufferAttribute(patientActor.mesh.geometry.attributes.position,i);patientActor.mesh.applyBoneTransform(i,p);patientActor.mesh.localToWorld(p);let cost=(p.x-target.x)**2+(p.y-target.y)**2;if(cost<best){best=cost;out=p}}return out.add(V(0,Math.sin(lean),-Math.cos(lean)).multiplyScalar(.012))}
  function seatPatient(lean,yaw){const bindRoot=V(...boneDefs.get('root').head);patientActor.group.position.copy(V(.33,.925,.24).sub(bindRoot));patientActor.group.quaternion.identity();resetActor(patientActor);
   for(const side of ['L','R']){const hip=world(patientActor,'upperleg01.'+side),l1=V(...boneDefs.get('upperleg01.'+side).head).distanceTo(V(...boneDefs.get('lowerleg01.'+side).head)),l2=V(...boneDefs.get('lowerleg01.'+side).head).distanceTo(V(...boneDefs.get('foot.'+side).head));const knee=hip.clone().add(V(side==='L'?.025:-.025,-.055,l1*.993));aim(patientActor,'upperleg01.'+side,'lowerleg01.'+side,knee);const actualKnee=world(patientActor,'lowerleg01.'+side);aim(patientActor,'lowerleg01.'+side,'foot.'+side,actualKnee.clone().add(V(0,-l2,.015)));setWorldQ(patientActor,'foot.'+side,Q())}
   patientActor.bones.get('spine03').rotation.x=lean*.48;patientActor.bones.get('spine01').rotation.x=lean*.52;patientActor.bones.get('neck01').rotation.y=yaw*.55;patientActor.bones.get('head').rotation.y=yaw*.45;patientActor.group.updateMatrixWorld(true);
-  // Keep the actual skinned support vertices above the cushion, including at maximum impact.
-  patientActor.skeleton.update();let low=Infinity;for(const i of patientActor.support){let p=V().fromBufferAttribute(patientActor.mesh.geometry.attributes.position,i);patientActor.mesh.applyBoneTransform(i,p);patientActor.mesh.localToWorld(p);if(p.x>table.left&&p.x<table.right&&p.z>table.back&&p.z<table.front)low=Math.min(low,p.y)}if(Number.isFinite(low)&&low<table.top+.008)patientActor.group.position.y+=table.top+.008-low;patientActor.group.updateMatrixWorld(true);
-  for(const side of ['L','R']){const shoulder=world(patientActor,'upperarm01.'+side),hand=V(.33+(side==='L'?.18:-.18),.86,.69);solve(patientActor,'upperarm01.'+side,'lowerarm01.'+side,'wrist.'+side,hand,V(side==='L'?.2:-.2,-.5,.1));}
+  // Seat the lowest skinned point of the hips or thighs on the cushion, in both directions.
+  let low=Infinity;
+  const p=V(),m=patientActor.mesh;
+  for(const i of patientActor.support){
+   p.fromBufferAttribute(m.geometry.attributes.position,i);
+   m.applyBoneTransform(i,p);p.applyMatrix4(m.matrixWorld);
+   if(p.x>table.left&&p.x<table.right&&p.z>table.back&&p.z<table.front)low=Math.min(low,p.y);
+  }
+  const shift=Number.isFinite(low)?table.top+.001-low:0;
+  patientActor.group.position.y+=shift;
+  patientActor.group.updateMatrixWorld(true);
+  for(const side of ['L','R']){
+   const s=side==='L'?1:-1;
+   placeHand(patientActor,side,V(.33+s*.14,1.027+shift,.605),
+    V(-s*.04,-.126,1).normalize(),V(s*.10,1,.126),V(s*.55,-.85,-.3),-.113,[.6,.55]);
+  }
  }
- let angle=.52;function frame(t){now=t;const dt=Math.min((t-lastFrame)/1000,.04)||.016;lastFrame=t;if(state==='charging'&&$('overlay').hidden){power=Math.min(100,(t-chargeAt)/1000*(100+patient*20));$('needle').style.left=power+'%';$('powerText').textContent=Math.round(power)+' %';if(power>=100)release()}if(state==='result'&&t>=autoAt&&$('overlay').hidden)next();
-  const sec=t/1000,demo=state==='idle',phase=sec%5.2,z=demo?Math.floor(sec/5.2)%3:zone,back=z===2,age=demo?phase-2.8:(t-resultAt)/1000;let pressure=state==='charging'?power/100:demo?ease(phase/2.7)*.7:0,hit=0;if((demo||state==='result')&&age>=0&&age<1.5){const strength=demo?1:resultKind==='soft'?.15:1;hit=(age<.075?ease(age/.075):age<.19?1:1-ease((age-.19)/.48))*strength;pressure*=1-ease(age/.4)}if(reduced)hit*=.2;
-  const torsoLean=(back?.13:0)+pressure*.025+hit*(back?.17:.012);seatPatient(torsoLean,z===0?-pressure*.035+hit*.31:0);
-  const head=world(patientActor,'head'),upperBack=world(patientActor,'spine01'),lowerBack=world(patientActor,'spine02');leo.group.position.set(-.105,0,back?.25:.35);leo.group.rotation.y=Math.PI/2;resetActor(leo);leo.bones.get('spine03').rotation.z=-.045;leo.bones.get('spine01').rotation.z=-.035-pressure*.025;leo.group.updateMatrixWorld(true);
-  let palms,forwards,normals;if(z===0){palms=[head.clone().add(V(-.077,.052,.032)),head.clone().add(V(.012,-.012,.112))];forwards=[V(.12,1,.08),V(.08,.98,-.05)];normals=[V(-1,0,.15),V(0,0,1)]}
-  else if(z===1){palms=[upperBack.clone().add(V(-.12,.11,.04)),upperBack.clone().add(V(.08,.11,.04))];forwards=[V(0,.4,-1),V(0,.4,-1)];normals=[V(0,1,.2),V(0,1,.2)]}
-  else{palms=[backContact(lowerBack.clone().add(V(-.02,.045,-.075)),torsoLean),backContact(upperBack.clone().add(V(-.05,.035,-.075)),torsoLean)];forwards=[V(0,Math.cos(torsoLean),Math.sin(torsoLean)),V(0,Math.cos(torsoLean),Math.sin(torsoLean))];normals=[V(0,Math.sin(torsoLean),-Math.cos(torsoLean)),V(0,Math.sin(torsoLean),-Math.cos(torsoLean))]}
-  for(let i=0;i<2;i++)placeHand(leo,i===0?'L':'R',palms[i],forwards[i],normals[i],V(-.16,-.25,i===0?-.25:.25),z===0?.13:.06);
-  // Turn Léo's imported head toward the patient without moving the pelvis or feet.
-  leo.bones.get('neck01').rotation.y=-.16;leo.bones.get('head').rotation.x=.05;leo.group.updateMatrixWorld(true);
-  const wanted=back?2.48:.52;angle+=(wanted-angle)*(1-Math.exp(-dt*4));const mobile=canvas.clientWidth<750,dist=mobile?2.45:3.1,target=V(.16,1.22,.31);camera.position.set(target.x+Math.sin(angle)*dist,1.95,target.z+Math.cos(angle)*dist);camera.lookAt(target);renderer.render(scene,camera);
-  $('viewLabel').textContent=(back?'DOS · MAINS ARTICULÉES':z===0?'NUQUE · MAINS ARTICULÉES':'ÉPAULES · MAINS ARTICULÉES')+(hit>.5?' · CRAC !':'');canvas.setAttribute('aria-label','Modèles humains MakeHuman articulés : '+(back?'manipulation du dos en vue arrière':z===0?'manipulation de la tête en vue de trois quarts':'manipulation des épaules')+'.');requestAnimationFrame(frame);
+ // Each wrist approaches the matching side of the patient from behind.
+ function poseLeo(z,pressure,hit){
+  leo.group.position.set(z===0?.196:.235,0,-.398);
+  leo.group.rotation.y=.135;resetActor(leo);
+  const bend=(z===0?.477:.38)+pressure*.046+hit*(z===2?.14:.045);
+  leo.bones.get('spine05').rotation.x=bend*.66;
+  leo.bones.get('spine03').rotation.x=bend*.34;
+  leo.bones.get('neck01').rotation.x=-bend*.54+(z===2?.38:z===1?.18:.065);
+  leo.bones.get('head').rotation.x=-bend*.35;
+  leo.group.updateMatrixWorld(true);
+  // Local coordinates follow the skinned head and ribcage throughout the snap.
+  for(let i=0;i<2;i++){
+   const side=i?'R':'L',sign=i?-1:1;
+   let center,offset,forward,normal,pole,curl;
+   if(z===0){
+    center='head';offset=V(sign*.114,-.026,-.057);
+    forward=V(-sign*.04,.26,1);normal=V(sign,0,.14);
+    pole=V(sign*.62,-.85,-.15);curl=[.064,.058,-.047,-.071];
+   }else if(z===1){
+    center='spine01';offset=V(sign*.155,.226,.030);
+    forward=V(sign*-.05,-.085,1);normal=V(sign*.113,1,.08);
+    pole=V(sign*.74,-.45,-.25);curl=[-.223,-.261,-.239,-.168];
+   }else{
+    center='spine01';offset=V(sign*.079,i?-.078:.006,i?-.062:-.070);
+    forward=V(sign*.02,1,i?-.048:.01);normal=V(0,0,-1);
+    pole=V(sign*.48,-1,-.30);curl=[i?.087:-.018,.16,.145,.08];
+   }
+   const rot=patientActor.bones.get(center).getWorldQuaternion(Q());
+   const palm=world(patientActor,center).add(offset.applyQuaternion(rot));
+   forward.applyQuaternion(rot).normalize();normal.applyQuaternion(rot).normalize();
+   placeHand(leo,side,palm,forward,normal,pole,curl,[[.76,.59],[.77,.84],[i?.60:.48,.77]][z]);
+  }
  }
- function resize(){const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);newWindow();update();resize();$('action').disabled=false;$('bootNote').hidden=true;requestAnimationFrame(frame);
+ let lastView='',lastPose='',lastAspect=0;
+ function frame(t){
+  now=t;
+  if(state==='charging'&&$('overlay').hidden){
+   power=Math.min(100,(t-chargeAt)/1000*(100+patient*20));
+   $('needle').style.left=power+'%';$('powerText').textContent=Math.round(power)+' %';
+   if(power>=100)release();
+  }
+  if(state==='result'&&t>=autoAt&&$('overlay').hidden)next();
+  const demo=state==='idle',sec=t/1000,phase=sec%5.2;
+  const z=demo?Math.floor(sec/5.2)%3:zone,back=z===2;
+  if(demo&&z!==zone){zone=z;update()}
+  const age=demo?phase-2.8:(t-resultAt)/1000;
+  let pressure=demo?ease(phase/2.7)*.7:(state==='charging'||state==='result')?power/100:0,hit=0;
+  if((demo||state==='result')&&age>=0){
+   const strength=demo||resultKind!=='soft'?1:.15;
+   hit=(age<.075?ease(age/.075):age<.19?1:1-ease((age-.19)/.48))*strength;
+   pressure*=1-ease(age/.4);
+  }
+  if(reduced)hit*=.2;
+  const view=(demo?'DÉMO  ·  ':'')+zoneNames[z].toUpperCase()+(hit>.5?'  ·  CRAC !':'');
+  if(lastView!==view){
+   lastView=view;$('viewLabel').textContent=view;
+   canvas.setAttribute('aria-label',["Léo maintient les deux côtés de la tête, le visage reste dégagé.","Léo pose une main sur chaque épaule depuis l’arrière.","Les deux mains de Léo suivent le dos du patient."][z]);
+  }
+  // Avoid recalculating a static pose while waiting for the next tap.
+  const key=z+'|'+pressure+'|'+hit;
+  if(key!==lastPose||lastAspect!==camera.aspect){
+   lastPose=key;lastAspect=camera.aspect;
+   const torsoLean=(back?.13:0)+pressure*.025+hit*(back?.17:z===1?.106:.012);
+   seatPatient(torsoLean,z===0?-.056+pressure*.078-hit*.33:0);
+   poseLeo(z,pressure,hit);
+   // A fixed shot per gesture prevents the camera sweeping through the arms.
+   const angle=back?2.27:z===1?-.53:-.305;
+   const dist=Math.max(1.65,1.56/camera.aspect);
+   const target=V(.305,1.295,.16);
+   camera.position.set(target.x+Math.sin(angle)*dist,back?2.10:z===1?2.17:1.85,target.z+Math.cos(angle)*dist);
+   camera.lookAt(target);renderer.render(scene,camera);
+  }
+  requestAnimationFrame(frame);
+ }
+ function resize(){lastPose='';const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}window.addEventListener('resize',resize);canvas.addEventListener('webglcontextrestored',resize);window.addEventListener('pageshow',resize);newWindow();update();resize();$('action').disabled=false;$('bootNote').hidden=true;requestAnimationFrame(frame);
 }
 start3D().catch(error=>{console.error(error);$('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement interrompu</strong><p>Le modèle humain n’a pas pu démarrer. Recharge cette page dans Safari avec une connexion Internet.</p>';$('status').textContent='Modèle humain indisponible : recharge la page.'});
 
