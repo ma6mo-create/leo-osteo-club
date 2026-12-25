@@ -16,8 +16,8 @@
 @media(max-width:700px){.game:not(.playing) .patient-card{display:grid}.left,.playing .left{left:10px;right:10px;top:77px;width:auto!important}.patient-card{padding:9px 10px;gap:2px 8px;border-radius:11px;max-width:none}.patient-card .eyebrow{font-size:9px;letter-spacing:.6px}.patient-card h2{font-size:15px}.patient-card p{font-size:10px}.zones{gap:3px}.zones button{font-size:10px;min-width:43px;min-height:38px;padding:5px}.right{top:151px;right:13px;line-height:1}.right small{display:none}.lives{font-size:18px}.stage{inset:183px 0 221px}.dock{bottom:max(16px,env(safe-area-inset-bottom));padding:12px}.statusline{bottom:222px;font-size:10px}#viewLabel{bottom:252px!important;right:12px!important;font-size:9px!important}.foot{bottom:0;font-size:8px;max-width:96%;left:2%}.reaction{top:24%;font-size:11px}.crac{top:58%}.boot-note{top:42%}}
 @media(max-height:650px){.left,.playing .left{top:73px}.patient-card p{display:none}.patient-card{padding:6px 10px}.stage{inset:145px 0 200px}.right{top:128px}.dock{bottom:10px;gap:7px}.action{min-height:44px}.statusline{bottom:202px}#viewLabel{bottom:230px!important}.foot{display:none}}
 /* Leave the upper body free of labels and put the score effect below the hands. */
-.stage{overflow:hidden}
-#viewLabel{left:24px;right:auto!important;top:177px;bottom:auto!important;padding:4px 10px!important;font-weight:650}
+.stage{overflow:hidden;top:211px}
+#viewLabel{left:24px;right:auto!important;top:182px;bottom:auto!important;padding:4px 10px!important;font-weight:650}
 .crac{top:81%;left:50%}
 .crac b{font-size:clamp(22px,min(7vw,4.3dvh),44px);letter-spacing:-1px;text-shadow:2px 3px 0 #174543,0 5px 16px #0a292955}
 .crac small{font-size:clamp(12px,1.9dvh,16px);margin-top:5px}
@@ -26,21 +26,34 @@
 .reaction.show~.statusline{visibility:hidden}
 @media(min-width:701px) and (max-width:970px){.patient-card{max-width:calc(100% - 160px)}.patient-card h2{font-size:16px}.patient-card p{font-size:11px}.zones button{min-width:54px}.right{right:20px}}
 @media(max-width:700px){
+ .game{--dock-inset:max(16px,env(safe-area-inset-bottom));--message-offset:calc(var(--dock-inset) + 169px)}
+ .dock{bottom:var(--dock-inset)}
  #viewLabel{top:151px;left:12px}
- .reaction,.statusline{bottom:max(182px,calc(env(safe-area-inset-bottom) + 165px));font-size:10px}
- .stage{bottom:max(212px,calc(env(safe-area-inset-bottom) + 195px))}
+ .reaction,.statusline{bottom:var(--message-offset);font-size:10px}
+ .stage{top:183px;bottom:calc(var(--message-offset) + 31px)}
  .patient-card{grid-template-columns:minmax(0,1fr) auto}
  .patient-card .eyebrow,.patient-card h2,.patient-card p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 }
-@media(max-height:650px){
- #viewLabel{top:121px;left:12px}
- .stage{top:147px;bottom:192px}
- .statusline,.reaction{bottom:166px}
+@media(max-height:650px) and (max-width:700px){
+ .game{--dock-inset:max(10px,env(safe-area-inset-bottom));--message-offset:calc(var(--dock-inset) + 152px)}
+ .dock{padding:9px 11px}
+ .dock .action{padding:8px}
+ .meter-footer{margin-top:6px}
+ #viewLabel{top:131px}
+ .stage{top:157px}
  .patient-card{padding:4px 8px}
  .patient-card h2{font-size:14px}
- .right{top:122px}
+ .right{top:132px}
 }
-@media(max-height:650px) and (min-width:701px){.stage{top:150px;bottom:153px}.right{top:84px}.statusline,.reaction{bottom:121px}.left{top:80px}.zones button{min-height:32px;padding:4px}#viewLabel{top:127px}}
+@media(max-height:650px) and (min-width:701px){
+ .stage{top:166px;bottom:176px}
+ .right{top:86px}
+ .statusline,.reaction{bottom:140px}
+ .left{top:84px}
+ .patient-card{padding:4px 8px}
+ .zones button{min-height:32px;padding:4px}
+ #viewLabel{top:139px}
+}
 </style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
 <div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div class="eyebrow" id="patientCount">5 PATIENTS · 15 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">Une garde pour battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
 <div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Léo s’occupe du geste. Toi, du timing.</div>
