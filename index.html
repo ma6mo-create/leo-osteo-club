@@ -61,7 +61,7 @@ function loft(rings,steps=40){let v=[],n=[],ind=[];for(let r of rings)for(let j=
 const torsoMesh=loft([[.12,.205,.137],[.19,.224,.15],[.30,.23,.158],[.43,.244,.165],[.57,.266,.174],[.70,.288,.178],[.78,.310,.166],[.83,.278,.14],[.88,.18,.095],[.93,.077,.071]]);
 const headMesh=loft([[-.225,.055,.065,.045],[-.20,.098,.098,.035],[-.15,.13,.12,.018],[-.08,.154,.145,.003],[0,.163,.155,0],[.08,.158,.152,-.006],[.16,.142,.133,-.015],[.205,.10,.095,-.016],[.23,.015,.015,-.014]]);
 
-const scalpMesh=(()=>{let v=[],n=[],ind=[],w=48,h=16;for(let i=0;i<=h;i++)for(let j=0;j<=w;j++){let a=j/w*Math.PI*2,front=Math.max(0,Math.sin(a)),back=Math.max(0,-Math.sin(a)),edge=.045+.075*front-.11*back,phi=i/h*Math.acos(edge/.234),x=.166*Math.sin(phi)*Math.cos(a),y=.234*Math.cos(phi),z=.158*Math.sin(phi)*Math.sin(a)-.014;v.push(x,y,z);n.push(x/.166,y/.234,(z+.014)/.158)}for(let i=0;i<h;i++)for(let j=0;j<w;j++){let a=i*(w+1)+j,b=a+w+1;ind.push(a,b,a+1,b,b+1,a+1)}return mesh(v,n,ind)})();
+const scalpMesh=(()=>{let v=[],n=[],ind=[],w=48,h=16;for(let i=0;i<=h;i++)for(let j=0;j<=w;j++){let a=j/w*Math.PI*2,front=Math.max(0,Math.sin(a)),back=Math.max(0,-Math.sin(a)),edge=.045+.075*front-.11*back,phi=i/h*Math.acos(edge/.234),x=.181*Math.sin(phi)*Math.cos(a),y=.248*Math.cos(phi),z=.181*Math.sin(phi)*Math.sin(a)-.014;v.push(x,y,z);n.push(x/.166,y/.234,(z+.014)/.158)}for(let i=0;i<h;i++)for(let j=0;j<w;j++){let a=i*(w+1)+j,b=a+w+1;ind.push(a,b,a+1,b,b+1,a+1)}return mesh(v,n,ind)})();
 const limbMesh=loft([[-1,.61,.65],[-.78,.80,.79],[-.25,.98,.98],[.30,1,1],[.72,.86,.87],[1,.64,.68]],24);
 function surface(m,c){drawMesh(m,parent,c)}
 function segment(a,b,r,c,depth=r){let d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d),y=norm(d),x=norm(cross(Math.abs(y[2])>.95?[1,0,0]:[0,0,1],y)),z=cross(x,y),mat=[x[0]*r,x[1]*r,x[2]*r,0,y[0]*len/2,y[1]*len/2,y[2]*len/2,0,z[0]*depth,z[1]*depth,z[2]*depth,0,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,1];drawMesh(limbMesh,mul(parent,mat),c)}
@@ -139,7 +139,7 @@ function characterScene(t){let demo=state==='idle',phase=t%5.2,z=demo?Math.floor
  bone([leoX-.045,2.09,leoZ+.112],[leoX+.04,2.025,leoZ+.164],.013,'#244c54');bone([leoX+.04,2.025,leoZ+.164],[leoX+.12,2.09,leoZ+.112],.013,'#244c54');
  box([leoX+.15,1.92,leoZ+.167],[.045,.065,.005],'#dee6dd');box([leoX+.15,1.955,leoZ+.174],[.032,.006,.003],'#8b9e8b');bone([leoX-.13,1.62,leoZ+.142],[leoX-.04,1.60,leoZ+.149],.0028,'#4f787b');
  let targets,handR;
- if(z===0){targets=[point(headWorld,[-.145,-.032,.018]),point(headWorld,[.086,-.122,.112])];handR=[mul(rot(headYaw,1),mul(rot(-.15,0),rot(-.85,2))),mul(rot(headYaw,1),mul(rot(.18,0),rot(.85,2)))]}
+ if(z===0){targets=[point(headWorld,[-.150,-.040,.025]),point(headWorld,[.086,-.107,.161])];handR=[mul(rot(headYaw,1),mul(rot(-1.25,1),rot(-.12,2))),mul(rot(headYaw,1),mul(rot(.12,0),rot(-.24,2)))]}
  else if(z===1){targets=[point(root,[-.255,.835,.015]),point(root,[.255,.835,.015])];handR=[rot(Math.PI/2,0),rot(Math.PI/2,0)]}
  else{targets=[point(root,[-.095,.72,-.210]),point(root,[.095,.47,-.202])];handR=[mul(rot(Math.PI,1),rot(.10,2)),mul(rot(Math.PI,1),rot(-.26,2))]}
  const shoulders=[[leoX-.23+leanIn,2.045+breathe,leoZ],[leoX+.29+leanIn,2.045+breathe,leoZ]];
