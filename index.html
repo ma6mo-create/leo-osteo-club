@@ -739,7 +739,7 @@ function softwareRenderer(T,canvas){
    v[l+1]=height*.5*(1-(view[1]*X+view[5]*Y+view[9]*Z+view[13])*iz);
    v[l+2]=iz;
    const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz+.00001);
-   v[l+3]=.55+inv*(.065*ny+.60*Math.max(0,-.51*nx+.58*ny+.64*nz)+.31*Math.max(0,.42*nx+.46*ny-.76*nz));
+   v[l+3]=(.55+inv*(.065*ny+.60*Math.max(0,-.51*nx+.58*ny+.64*nz)+.31*Math.max(0,.42*nx+.46*ny-.76*nz)))*(1-.58*(g.attributes.contact?.array[i]||0));
   }
   for(let k=0;k<ids.length;k+=3){
    const i=ids[k],j=ids[k+1],l=ids[k+2],A=i*4,B=j*4,C=l*4;
@@ -948,6 +948,7 @@ async function start3D(){
  function decorate(actor,p){
   const id=p===leoLook?0:roster.indexOf(p)+1,look=features[id];
   const g=actor.mesh.geometry,pos=g.attributes.position,col=g.attributes.color,original=baseGeo.attributes.position;
+  const nail=new T.Color(0xf4bba5);
   const skin=new T.Color(look[9]),hair=new T.Color(look[10]),shirt=new T.Color(look[11]),trim=new T.Color(look[12]),pants=new T.Color(p.pants);
   const fabric=g.attributes.fabricTone,c=new T.Color(),hcol=new T.Color(),n=baseGeo.attributes.normal;
   const waist=[.015,-.044,-.078,.105,-.08,-.135,-.05,.083,-.075][id];
@@ -1008,8 +1009,22 @@ async function start3D(){
    const noise=Math.sin(x*442+y*631+z*317)*Math.cos(x*376-y*285+z*389);
    c.copy(skin).multiplyScalar(1+.05*noise);
    if(ax>.38){
+    const segment=data.bones[data.skinIndices[4*i]];
     const groove=Math.sin(218*y-66*x+191*z)*.5+.5;
-    c.multiplyScalar(1-.15*groove*groove+.10*ny-.10*ny*ny);
+    c.multiplyScalar(1-.105*groove*groove+.08*ny-.075*ny*ny);
+    // Follow the actual phalanx and the nail bed on the dorsal surface.
+    if(segment.name.startsWith('finger')){
+     const [a,b,d]=segment.head,[e,f,g]=segment.tail;
+     const tx=e-a,ty=f-b,tz=g-d;
+     const distance=((x-a)*tx+(y-b)*ty+(z-d)*tz)/(tx*tx+ty*ty+tz*tz);
+     const rim=bump(distance,.035,.135);
+     c.r*=1+.045*rim;c.g*=1-.105*rim;c.b*=1-.086*rim;
+     if(segment.name[8]==='3'){
+      const facing=segment.name[6]==='1'?nz*.31+ny*.94:nx*Math.sign(x)*.78+ny*.62;
+      const plate=smooth(.52,.93,facing)*smooth(.36,.61,distance)*(1-smooth(.89,1.04,distance));
+      c.lerp(nail,plate*(.25+.16*smooth(.78,.94,distance)));
+     }
+    }
    }
    if(y>1.55){
     const beard=(1-smooth(1.625,1.664,y))*smooth(1.555,1.585,y)*smooth(.028,.077,z);
@@ -1141,6 +1156,7 @@ async function start3D(){
   for(const def of data.bones){const b=bones.get(def.name),p=def.parent&&boneDefs.get(def.parent);b.position.copy(V(...def.head).sub(p?V(...p.head):V()));if(def.parent)bones.get(def.parent).add(b);else group.add(b)}
   geo.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
   geo.setAttribute('nativePosition',baseGeo.attributes.position);
+  geo.setAttribute('contact',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count),1));
   geo.setAttribute('fabricTone',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count),1));
   geo.setAttribute('portrait',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
   const skin=material('#ffffff',.79);skin.vertexColors=true;
@@ -1148,13 +1164,13 @@ async function start3D(){
    uHair:{value:new T.Color()},uPortraits:{value:atlas.map},uPerson:{value:0},uTrim:{value:new T.Color()}};
   skin.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,uniforms);
-   shader.vertexShader='attribute vec3 nativePosition;attribute float fabricTone;attribute vec3 portrait;varying vec3 vPortrait;varying vec3 vNative;varying float vFabric;\n'+shader.vertexShader;
-   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNative=nativePosition;vFabric=fabricTone;vPortrait=portrait;');
-   shader.fragmentShader=FABRIC+'\n'+shader.fragmentShader;
-   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=paintActor(diffuseColor.rgb);');
+   shader.vertexShader='attribute float contact;varying float vContact;attribute vec3 nativePosition;attribute float fabricTone;attribute vec3 portrait;varying vec3 vPortrait;varying vec3 vNative;varying float vFabric;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvContact=contact;vNative=nativePosition;vFabric=fabricTone;vPortrait=portrait;');
+   shader.fragmentShader='varying float vContact;'+FABRIC+'\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=paintActor(diffuseColor.rgb)*(1.0-vContact);');
    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(0.89,0.68, vPortrait.z);');
   };
-  skin.customProgramCacheKey=()=> 'leo-portraits-v3';
+  skin.customProgramCacheKey=()=> 'leo-contact-v1';
   const mesh=new T.SkinnedMesh(geo,skin);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);group.updateMatrixWorld(true);
   const skeleton=new T.Skeleton(data.bones.map(d=>bones.get(d.name)));mesh.bind(skeleton);mesh.normalizeSkinWeights();
   for(const side of ['L','R']){
@@ -1210,10 +1226,7 @@ async function start3D(){
  }
  function handFrame(side){let wrist=V(...boneDefs.get('wrist.'+side).head),f=V(...boneDefs.get('finger3-1.'+side).head).sub(wrist).normalize(),right=V(...boneDefs.get('finger2-1.'+side).head).sub(V(...boneDefs.get('finger5-1.'+side).head)).normalize(),normal=right.clone().cross(f).normalize().multiplyScalar(side==='R'?-1:1);return{f,normal}}
  function basis(f,n){let up=f.clone().normalize(),z=n.clone().addScaledVector(up,-n.dot(up)).normalize(),x=up.clone().cross(z).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,up,z))}
- function placeHand(a,side,palm,forward,normal,pole,curl,thumb){
-  const frame=handFrame(side),q=basis(forward,normal).multiply(basis(frame.f,frame.normal).invert());
-  const wrist=palm.clone().addScaledVector(forward,-.055);
-  solve(a,'upperarm01.'+side,'lowerarm01.'+side,'wrist.'+side,wrist,pole);
+ function rollHand(a,side,q){
   // Rotate the forearm around its axis to distribute pronation up to the wrist.
   const lower=a.bones.get('lowerarm01.'+side);
   const from=world(a,'lowerarm01.'+side),dir=world(a,'wrist.'+side).sub(from).normalize();
@@ -1224,6 +1237,13 @@ async function start3D(){
   setWorldQ(a,'lowerarm01.'+side,Q().setFromAxisAngle(dir,roll*.41).multiply(current));
   setWorldQ(a,'lowerarm02.'+side,Q().setFromAxisAngle(dir,roll*.90).multiply(current));
   setWorldQ(a,'wrist.'+side,q);
+ }
+ function placeHand(a,side,palm,forward,normal,pole,curl,thumb){
+  a.bones.get('wrist.'+side).scale.setScalar(wristScale);
+  const frame=handFrame(side),q=basis(forward,normal).multiply(basis(frame.f,frame.normal).invert());
+  const wrist=palm.clone().addScaledVector(forward,-.055);
+  solve(a,'upperarm01.'+side,'lowerarm01.'+side,'wrist.'+side,wrist,pole);
+  rollHand(a,side,q);
   const s=side==='L'?1:-1;
   a.bones.get('finger1-1.'+side).quaternion.setFromAxisAngle(frame.f,-s*thumb[0]).premultiply(Q().setFromAxisAngle(frame.normal,s*thumb[1]));
   for(let finger=2;finger<=5;finger++)for(let j=1;j<=3;j++){
@@ -1232,7 +1252,6 @@ async function start3D(){
    b.quaternion.setFromAxisAngle(axis,(Array.isArray(curl)?curl[finger-2]:curl)*(j===2?1.4:1));
    if(j===1)b.quaternion.premultiply(Q().setFromAxisAngle(frame.normal,s*[0,0,.045,-.08,-.22,-.36][finger]));
   }
-  a.group.updateMatrixWorld(true);
  }
  function seatPatient(lean,yaw,z,nod){const bindRoot=V(...boneDefs.get('root').head);patientActor.group.position.copy(V(.33,.925,.24).sub(bindRoot));patientActor.group.quaternion.identity();resetActor(patientActor);
   for(const side of ['L','R']){const hip=world(patientActor,'upperleg01.'+side),l1=V(...boneDefs.get('upperleg01.'+side).head).distanceTo(V(...boneDefs.get('lowerleg01.'+side).head)),l2=V(...boneDefs.get('lowerleg01.'+side).head).distanceTo(V(...boneDefs.get('foot.'+side).head));const knee=hip.clone().add(V(side==='L'?.025:-.025,-.055,l1*.993));aim(patientActor,'upperleg01.'+side,'lowerleg01.'+side,knee);const actualKnee=world(patientActor,'lowerleg01.'+side);aim(patientActor,'lowerleg01.'+side,'foot.'+side,actualKnee.clone().add(V(0,-l2,.015)));setWorldQ(patientActor,'foot.'+side,Q())}
@@ -1268,13 +1287,13 @@ async function start3D(){
   }
  }
  // Each wrist approaches the matching side of the patient from behind.
- function poseLeo(z,pressure,hit){
-  leo.group.position.set(z===0?.196:.235,0,-.398);
+ function poseLeo(z,pressure,hit,shock){
+  leo.group.position.set(z===0?.25:.278,0,z===2?-.29-.089*hit:-.396);
   leo.group.rotation.y=.135;resetActor(leo);
   const bend = (z===0 ? .477 : z===2 ? .57 : .38) + pressure*.046
     + hit*(z===2 ? .28 : z===0 ? .15 : .126);
   // Follow the far ear with the shoulder so the forearm clears the patient.
-  const turn = z===0 ? -.36*hit : 0;
+  const turn = z===0 ? -.21*hit : 0;
   leo.bones.get('spine02').rotation.y=turn;
   leo.bones.get('neck01').rotation.y=-turn*.93;
   if(z===0)leo.bones.get('clavicle.L').rotation.y=-.16*hit;
@@ -1286,24 +1305,25 @@ async function start3D(){
   // Local coordinates follow the skinned head and ribcage throughout the snap.
   for(let i=0;i<2;i++){
    const side=i?'R':'L',sign=i?-1:1;
-   let center,offset,forward,normal,pole,curl;
+   let center,offset,forward,normal,pole;
    if(z===0){
-    center='head';offset=V(sign*.114,-.026,-.057);
-    forward=V(-sign*.04,.26,1);normal=V(sign,0,.14);
-    pole=V(sign*.62,-.85+(i?0:hit*1.10),-.15);curl=[.064,.058,-.047,-.071];
+    center='head';offset=V(sign*.095,-.026,-.027);
+    forward=V(-sign*.04,.045,1);normal=V(sign,0,.033);
+    pole=V(sign*.77,-.56+(i?0:hit*1.15),-.34);
    }else if(z===1){
-    center='spine01';offset=V(sign*.155,.226,.030);
-    forward=V(sign*-.05,-.085,1);normal=V(sign*.113,1,.08);
-    pole=V(sign*.74,-.45,-.25);curl=[-.223,-.261,-.239,-.168];
+    center='spine01';offset=V(sign*.184,.215,.041);
+    forward=V(sign*.078,-.085,1);normal=V(sign*.24,1,.08);
+    pole=V(sign*.74,-.45,-.25);
    }else{
-    center='spine01';offset=V(sign*.079,i?-.078:.006,i?-.062:-.070);
-    forward=V(sign*.02,1,i?-.048:.01);normal=V(0,0,-1);
-    pole=V(sign*.48,-1,-.30);curl=[i?.087:-.018,.16,.145,.08];
+    center='spine01';offset=V(sign*(i?.094:.079),i?-.072:.006,i?-.062:-.070);
+    forward=V(sign*(i?-.39:-.115),1,.016);normal=V(0,0,-1);
+    pole=V(sign*.23,-1,-.08);
    }
    const rot=patientActor.bones.get(center).getWorldQuaternion(Q());
+   if(z===0)rot.premultiply(Q().setFromAxisAngle(AY,hit*(i?.57:.33)));
    const palm=world(patientActor,center).add(offset.applyQuaternion(rot));
    forward.applyQuaternion(rot).normalize();normal.applyQuaternion(rot).normalize();
-   placeHand(leo,side,palm,forward,normal,pole,curl,[[.76,.59],[.77,.84],[i?.60:.48,.77]][z]);
+   grip(z,side,palm,forward,normal,pole,shock);
   }
  }
  // Body-local coordinates keep the same rig usable face up, face down,
@@ -1320,34 +1340,26 @@ async function start3D(){
  function pivot(n,x,y=0,z=0){bone(n).rotation.set(x,y,z,'YXZ')}
  function aimLocal(n,end,x,y,z){aim(pa,n,end,world(pa,n).add(vec(x,y,z)))}
  function palmPatient(side,dir,out){
+  bone('wrist.'+side).scale.setScalar(wristScale);
   const hh=handFrame(side);
-  setWorldQ(pa,'wrist.'+side,basis(dir,out).multiply(basis(hh.f,hh.normal).invert()));
+  const d=side==='L'?1:-1;
+  bone('finger1-1.'+side).quaternion.setFromAxisAngle(hh.f,-.48*d).premultiply(Q().setFromAxisAngle(hh.normal,d*.34));
+  rollHand(pa,side,basis(dir,out).multiply(basis(hh.f,hh.normal).invert()));
   for(let i=2;i<=5;i++)for(let j=1;j<=3;j++){
    const n='finger'+i+'-'+j+'.'+side,d=boneDefs.get(n);
    const axis=V(...d.tail).sub(V(...d.head)).cross(hh.normal).normalize();
-   bone(n).quaternion.setFromAxisAngle(axis,-.085-.014*i);
+   bone(n).quaternion.setFromAxisAngle(axis,(j===1?.006:j===2?-.077:-.033)-.017*(i-2));
+   if(j===1)bone(n).quaternion.premultiply(Q().setFromAxisAngle(hh.normal,(side==='L'?1:-1)*[0,0,.027,-.074,-.179,-.26][i]));
   }
  }
  // Move the skinned surface itself to the cushion rather than using a
  // single estimated pelvis height. This also catches heels, elbows and toes.
  const surface=new Float32Array(data.positions.length);
- function topAt(v){
-  let best=-1;
-  for(let i=0;i<surface.length;i+=3){
-   const dx=surface[i]-v.x,dz=surface[i+2]-v.z;
-   if(dx*dx+dz*dz<.00135)best=Math.max(best,surface[i+1]);
-  }
-  if(best>0)v.y=best+.024;
-  return v;
- }
  function settle(){
-  pa.group.updateMatrixWorld(true);
-  const m=pa.mesh,p=V(),attr=m.geometry.attributes.position;
+  bakeSkin(pa,allVertices,surface);
   let h=Infinity;
-  for(let i=0;i<attr.count;i++){
-   p.fromBufferAttribute(attr,i);m.applyBoneTransform(i,p);p.applyMatrix4(m.matrixWorld);
-   p.toArray(surface,3*i);
-   if(p.x>table.left-.006&&p.x<table.right+.006&&p.z>table.back-.004&&p.z<table.front+.004)h=Math.min(h,p.y);
+  for(let i=0;i<surface.length;i+=3){
+   if(surface[i]>table.left-.006&&surface[i]<table.right+.006&&surface[i+2]>table.back-.004&&surface[i+2]<table.front+.004)h=Math.min(h,surface[i+1]);
   }
   if(Number.isFinite(h)){
    const dy=table.top+.002-h;
@@ -1356,7 +1368,192 @@ async function start3D(){
   }
   pa.group.updateMatrixWorld(true);
  }
- function patientPose(id,h,load){
+ // Contact is computed in metres on the posed, dressed mesh, including fingers.
+ // The bind matrices of both actors are identity. Reuse their world skin matrices.
+ const handAreas={L:[],R:[]},handSide=new Int8Array(data.positions.length/3);
+ for(let i=0;i<handSide.length;i++){
+  const b=data.bones[data.skinIndices[4*i]].name;
+  if(!/^(finger|metacarpal|wrist|lowerarm)/.test(b))continue;
+  const side=b.slice(-1);
+  handAreas[side].push(i);
+  handSide[i]=b.startsWith('finger')?+b[6]:b.startsWith('lowerarm')?-1:0;
+ }
+ const allVertices=Array.from({length:handSide.length},(_,i)=>i);
+ function bakeSkin(a,indices,buf){
+  a.group.updateMatrixWorld(true);
+  a.skeleton.update();
+  const m=a.skeleton.boneMatrices,P=a.mesh.geometry.attributes.position.array,I=data.skinIndices,W=a.mesh.geometry.attributes.skinWeight.array;
+  for(let k=0;k<indices.length;k++){
+   const i=indices[k],o=3*i,x=P[o],y=P[o+1],z=P[o+2];
+   let u=0,v=0,w=0;
+   for(let j=i*4;j<i*4+4;j++){
+    const g=W[j],r=I[j]*16;
+    if(!g)continue;
+    u+=g*(m[r]*x+m[r+4]*y+m[r+8]*z+m[r+12]);
+    v+=g*(m[r+1]*x+m[r+5]*y+m[r+9]*z+m[r+13]);
+    w+=g*(m[r+2]*x+m[r+6]*y+m[r+10]*z+m[r+14]);
+   }
+   buf[o]=u;buf[o+1]=v;buf[o+2]=w;
+  }
+ }
+ const handSkin=new Float32Array(surface.length),proj=new Float32Array(surface.length);
+ const Wd=112,Ht=166,grid=new Float32Array(Wd*Ht),fac=450,cx=56,cy=94;
+ // Draw a small orthographic depth image of the patient as seen from the palm.
+ // Only the foremost triangle can stop a finger approaching along this normal.
+ function contactMap(p,u,v,n){
+  grid.fill(-1);
+  const tri=data.indices;
+  for(let i=0;i<surface.length;i+=3){
+   const x=surface[i]-p.x,y=surface[i+1]-p.y,z=surface[i+2]-p.z;
+   proj[i]=cx+fac*(u.x*x+u.y*y+u.z*z);
+   proj[i+1]=cy+fac*(v.x*x+v.y*y+v.z*z);
+   proj[i+2]=n.x*x+n.y*y+n.z*z;
+  }
+  for(let t=0;t<tri.length;t+=3){
+   const a=3*tri[t],b=3*tri[t+1],c=3*tri[t+2];
+   const x=proj[a],X=proj[b],xx=proj[c];
+   if(Math.max(x,X,xx)<0||Math.min(x,X,xx)>Wd-1)continue;
+   const y=proj[a+1],Y=proj[b+1],yy=proj[c+1];
+   if(Math.max(y,Y,yy)<0||Math.min(y,Y,yy)>Ht-1)continue;
+   const z=proj[a+2],Z=proj[b+2],zz=proj[c+2];
+   if(Math.max(z,Z,zz)<-.14||Math.min(z,Z,zz)>.185)continue;
+   const dx=X-x,dy=Y-y,ex=xx-x,ey=yy-y,det=dx*ey-ex*dy;
+   if(Math.abs(det)<.00001)continue;
+   const x0=Math.max(0,Math.ceil(Math.min(x,X,xx))),x1=Math.min(Wd-1,Math.floor(Math.max(x,X,xx)));
+   const y0=Math.max(0,Math.ceil(Math.min(y,Y,yy))),y1=Math.min(Ht-1,Math.floor(Math.max(y,Y,yy)));
+   const du=ey/det,dv=-dy/det,fu=-ex/det,fv=dx/det;
+   for(let j=y0;j<=y1;j++){
+    let a1=du*(x0-x)+fu*(j-y),b1=dv*(x0-x)+fv*(j-y);
+    for(let i=x0;i<=x1;i++,a1+=du,b1+=dv){
+     if(a1<-.00001||b1<-.00001||a1+b1>1.00001)continue;
+     const h=z+(Z-z)*a1+(zz-z)*b1,k=j*Wd+i;
+     if(h>grid[k])grid[k]=h;
+    }
+   }
+  }
+ }
+ function heightAt(x,y){
+  if(x<0||y<0||x>=Wd-1||y>=Ht-1)return -1;
+  const k=(x|0)+Wd*(y|0);
+  return Math.max(grid[k],grid[k+1],grid[k+Wd],grid[k+Wd+1]);
+ }
+ // Sample inside the larger palm triangles as well as at their vertices.
+ // An ear or a bent knuckle can otherwise pass between two vertices.
+ const palmFaces={L:[],R:[]};
+ const part=new Int8Array(handSide.length);
+ for(const side of ['L','R']){
+  const sign=side==='L'?1:-1;
+  for(const j of handAreas[side])part[j]=sign;
+  for(let t=0;t<data.indices.length;t+=3){
+   const a=data.indices[t],b=data.indices[t+1],c=data.indices[t+2];
+   if(part[a]!==sign||part[b]!==sign||part[c]!==sign)continue;
+   if(handSide[a]!==0&&handSide[b]!==0&&handSide[c]!==0)continue;
+   palmFaces[side].push(a*3,b*3,c*3);
+  }
+ }
+ const gaps=new Float32Array(7);
+ function checkContact(side,p,u,v,n){
+  const set=handAreas[side];
+  bakeSkin(leo,set,handSkin);
+  gaps.fill(-1);
+  for(let k=0;k<set.length;k++){
+   const i=set[k],j=i*3;
+   const x=handSkin[j]-p.x,y=handSkin[j+1]-p.y,z=handSkin[j+2]-p.z;
+   const a=cx+fac*(u.x*x+u.y*y+u.z*z),b=cy+fac*(v.x*x+v.y*y+v.z*z);
+   const h=n.x*x+n.y*y+n.z*z;
+   proj[j]=a;proj[j+1]=b;proj[j+2]=h;
+   let d=heightAt(a,b)-h;
+   if(n.y>.04&&handSkin[j]>table.left&&handSkin[j]<table.right&&handSkin[j+2]>table.back&&handSkin[j+2]<table.front)
+    d=Math.max(d,(table.top-handSkin[j+1])/n.y);
+   const group=handSide[i]<0?6:handSide[i];
+   if(d>gaps[group])gaps[group]=d;
+  }
+  const faces=palmFaces[side];
+  for(let j=0;j<faces.length;j+=3){
+   const a=faces[j],b=faces[j+1],c=faces[j+2];
+   const x=(proj[a]+proj[b]+proj[c])/3,y=(proj[a+1]+proj[b+1]+proj[c+1])/3;
+   const d=heightAt(x,y)-(proj[a+2]+proj[b+2]+proj[c+2])/3;
+   gaps[0]=Math.max(gaps[0],d);
+  }
+ }
+ const wristScale=.927;
+ function grip(id,side,p,f,n,pole,shock){
+  const isHead=id===0||id===3||id===4;
+  const round=id>=9&&id<=18&&id!==12&&id!==13;
+  const v=f.clone().projectOnPlane(n).normalize(),u=v.clone().cross(n).normalize();
+  contactMap(p,u,v,n);
+  const centre=heightAt(cx,cy);
+  const bend=round?-.13:isHead?.0:.065;
+  const curls=[bend,bend,bend,bend-.014];
+  const thumb=[.7,.56];
+  let pitch=round?-.09:-.036;
+  let dist=Math.max(-.06,centre)+.031;
+  const palm=V(),direction=V(),out=V();
+  const pose=()=>{
+   direction.copy(v).multiplyScalar(Math.cos(pitch)).addScaledVector(n,Math.sin(pitch));
+   out.copy(n).multiplyScalar(Math.cos(pitch)).addScaledVector(v,-Math.sin(pitch));
+   palm.copy(p).addScaledVector(n,dist).addScaledVector(direction,-.018);
+   placeHand(leo,side,palm,direction,out,pole,curls,thumb);
+  };
+  for(let it=0;it<3;it++){
+   pose();checkContact(side,p,u,v,n);
+   // Gaps are signed penetrations. First align the palm and flex each
+   // digit independently, then move out by the largest residual overlap.
+   const wrist=gaps[6],base=Math.max(gaps[0],gaps[1]),pad=Math.max(base,wrist);
+   const tips=Math.max(gaps[2],gaps[3],gaps[4],gaps[5]);
+   const correction=Math.max(tips,pad)+.0023;
+   if(it===2){
+    dist+=clamp(correction,-.038,.105)+(isHead?.00125:0)+.043*shock;
+    break;
+   }
+   const delta=clamp((tips-pad)*2.6,-.044,.117);
+   pitch+=clamp((wrist-base)*.62,-.032,.045)+delta;
+   for(let j=0;j<4;j++){
+    const x=clamp((gaps[j+2]-pad)*4.6,-.09,.13);
+    curls[j]=clamp(curls[j]+x,round?-.30:-.16,.191);
+   }
+   dist+=clamp(Math.max(pad,tips-.012)+.0023,-.035,.11);
+  }
+  pose();
+ }
+ // Short-range occlusion under the palm and phalanges. It fades as Léo
+ // releases the limb. Both renderers use the same weights.
+ const shadeData=pa.mesh.geometry.attributes.contact;
+ const occlusion=shadeData.array,contactDots=[];
+ for(const side of ['L','R']){
+  const set=[];
+  for(let finger=1;finger<=5;finger++){
+   for(let j=1;j<=3;j++){
+    const b=leo.bones.get('finger'+finger+'-'+j+'.'+side);
+    set.push({b,point:V(),radius:finger===1?.015:j===1?.014:.010});
+   }
+  }
+  contactDots.push({set,w:leo.bones.get('wrist.'+side),p:V(),k:leo.bones.get('finger3-1.'+side)});
+ }
+ function shadeHands(){
+  occlusion.fill(0);
+  for(const {set,w,p,k} of contactDots){
+   p.setFromMatrixPosition(w.matrixWorld).lerp(V().setFromMatrixPosition(k.matrixWorld),.65);
+   for(const dot of set)dot.point.setFromMatrixPosition(dot.b.matrixWorld);
+   for(let j=0;j<surface.length;j+=3){
+    const x=surface[j],y=surface[j+1],z=surface[j+2];
+    const dx=x-p.x,dy=y-p.y,dz=z-p.z,r=dx*dx+dy*dy+dz*dz;
+    if(r>.027)continue;
+    let value=.31*Math.max(0,1-r/.0069);
+    for(let h=0;h<set.length;h++){
+     const dot=set[h],cp=dot.point;
+     const a=x-cp.x,b=y-cp.y,c=z-cp.z,d=a*a+b*b+c*c;
+     if(d<.0026){
+      const f=Math.min(1,Math.max(0,1-(Math.sqrt(d)-dot.radius)*26));
+      value=Math.max(value,.46*f*f);
+     }
+    }
+    if(value>occlusion[j/3])occlusion[j/3]=value;
+   }
+  }
+  shadeData.needsUpdate=true;
+ }
+ function patientPose(id,h,load,shock,face){
   const prone=(id>=6&&id<=8)||id===17||id===18,side=id===12||id===13,seated=id>=19;
   resetActor(pa);
   const f=seated?AX:side?AZ:prone?V(0,-1,0):AY,up=seated?AY:V(-1,0,0);
@@ -1421,15 +1618,15 @@ async function start3D(){
    let n=[sign,0,0];
    if(side){
     if(sign<0){a=[.19,-.20,.93];b=[.08,-.9,-.012];n=[-1,-.2,0]}
-    else {a=[.10,-.90,.62];b=[-.32,-.87,.28];n=[.45,0,.88]}
+    else {a=[.29,-.90,.68];b=[-.048,-.87,.30];n=[1,0,.09]}
    }else if(seated){
-    const rest=world(pa,thigh).add(vec(.045*sign,.084,.306));
-    placeHand(pa,suffix,rest,vec(-.12*sign,-.12,1).normalize(),vec(.15*sign,1,.08),vec(.41*sign,-.7,-.4),-.09,[.62,.52]);
+    const rest=world(pa,thigh).add(vec(.055*sign,.157,.284));
+    placeHand(pa,suffix,rest,vec(-.08*sign,.008,1).normalize(),vec(.15*sign,1,.08),vec(.93*sign,-.56,-.4),.061,[.62,.52]);
     continue;
    }else if(suffix==='L'&&id>=14&&id<=16){
     const a1=id===14?.83+.91*drive:.57;
     const a2=id===15?.55+1.25*drive:id===14?a1+.24:1.04;
-    a=[.02,-Math.cos(a1),Math.sin(a1)];b=[-.25,-Math.cos(a2),Math.sin(a2)];
+    a=[.26,-Math.cos(a1),Math.sin(a1)];b=[.045,-Math.cos(a2),Math.sin(a2)];
     n=[1,.1,.14];
    }
    aimLocal(arm,elbow,...a);aimLocal(elbow,hand,...b);
@@ -1440,6 +1637,8 @@ async function start3D(){
    }
    palmPatient(suffix,dir,normal);
   }
+  bone('neck02').rotation.x-=shock*.09;
+  face();
   settle();
   if(!seated){
    const head=joint('head',0,.034,0);
@@ -1449,68 +1648,74 @@ async function start3D(){
  }
  // Palm targets are rebuilt from the posed skeleton at every instant.
  // A contact carries a local surface normal and a finger direction.
- function targets(id){
+ function targets(id,amp){
   const at=(b,x,y,z)=>joint(b,x,y,z);
   const from=(b,c,s)=>world(pa,b).lerp(world(pa,c),s);
-  const on=(p,x,y,z)=>p.add(V(x,y,z));
   const top=(p,f=[0,-.1,1])=>[p,V(...f).normalize(),AY.clone()];
-  const touch=(p,f)=>top(topAt(p),f);
-  const wrap=(p,f,n)=>[p,V(...f).normalize(),V(...n).normalize()];
   const local=(b,o,f,n)=>{
    const q=bone(b).getWorldQuaternion(Q());
    return [joint(b,...o),V(...f).applyQuaternion(q).normalize(),V(...n).applyQuaternion(q).normalize()];
   };
+  // The plane of each support follows the shaft or the joint angle.
+  // Facing the practitioner, with fingers passing over the limb.
+  function crossGrip(point,along,bias,skew=0){
+   const n=V(-along.y,along.x,0).normalize().multiplyScalar(Math.sign(bias));
+   n.z=-Math.abs(bias);n.normalize();
+   const v=AZ.clone().addScaledVector(along.clone().normalize(),skew);
+   return [point,v.normalize(),n];
+  }
   if(id===3||id===4)return [1,-1].map(s=>{
-   const turn=id===3&&s<0?.53*amp:0;
+   const turn=id===3?(s<0?.79:.44)*amp:0;
    const rotate=v=>v.applyAxisAngle(AY,turn).toArray();
-   return local('head',rotate(V(s*.106,id===4?.019:.008,-.043)),rotate(V(-s*.037,-.45,.71)),rotate(V(s,.04,.03)));
+   return local('head',rotate(V(s*.092,.009,.012)),rotate(V(-s*.02,-1,-.15)),rotate(V(s,.02,.19)));
   });
-  if(id===5)return [1,-1].map(s=>touch(at('spine01',s*.163,.136+.064*amp,.138),[1,-.18,0]));
-  if(id===6)return [touch(at('spine01',.059,.004,-.071)),touch(at('spine01',-.068,.1,-.062),[.18,-.22,1])];
-  if(id===7)return [touch(at('spine02',.055,.005,-.077)),touch(at('spine01',-.047,-.027,-.068))];
-  if(id===8)return [touch(at('root',.065,.004,-.042)),touch(at('spine04',-.061,.034,-.074))];
-  if(id===12)return [touch(at('root',.197,.019,.102)),touch(at('spine01',.19,.137,.021),[.14,0,1])];
-  if(id===13)return [touch(at('spine04',.177,.06,.021)),touch(at('spine01',.183,-.043,.018))];
+  if(id===5)return [1,-1].map(s=>local('spine01',[s*.197,.111+.043*amp,.11],[-s*.06,-1,0],[s*.41,-.24,1]));
+  if(id===6)return [local('spine01',[.068,-.024,-.071],[1,-.12,.035],[0,0,-1]),local('spine01',[-.052,.13,-.062],[1,.08,0],[0,.08,-1])];
+  if(id===7)return [top(at('spine02',.055,-.022,-.077),[.11,0,1]),top(at('spine01',-.047,.001,-.068),[-.16,0,1])];
+  if(id===8)return [top(at('root',.04,.004,-.042)),top(at('spine04',-.061,.034,-.074))];
+  if(id===12)return [top(at('root',.197,.019,.102)),top(at('spine01',.19,.121,.045),[.17,0,1])];
+  if(id===13)return [top(at('spine04',.177,.06,.021)),top(at('spine01',.19,.076,.102))];
   if(id===9||id===10||id===11){
-   const knee=world(pa,'lowerleg01.L'),ankle=world(pa,'foot.L');
-   const shin=knee.clone().lerp(ankle,id===11?.78:.62);
-   return [wrap(on(shin,.006,.032,-.035),[.04,-.65,.77],[.16,.7,-.73]),
-     top(on(knee,-.018,.071,.006),[.32,-.23,1])];
+   const knee=world(pa,'lowerleg01.L'),ankle=world(pa,'foot.L'),hip=world(pa,'upperleg01.L');
+   const shin=knee.clone().lerp(ankle,id===11?.70:.65);
+   const axis=ankle.clone().sub(knee);
+   const bisect=knee.clone().sub(hip).normalize().add(axis.clone().normalize());
+   return [crossGrip(shin,axis,.14,-.18),crossGrip(knee,bisect,.14,.12)];
   }
   if(id>=14&&id<=16){
    const lower='lowerarm01.L',w='wrist.L';
-   
-   const b=id===16?from(lower,w,.46):from('upperarm01.L',lower,.75);
-   const c=from(lower,w,id===14?.71:.96);
+   const fore=world(pa,w).sub(world(pa,lower));
+   const up=world(pa,lower).sub(world(pa,'upperarm01.L'));
    if(id===16){
     const hand=from(w,'finger3-1.L',.62);
-    return [wrap(on(hand,.028,.009,-.014),[-.3,-.26,1],[.8,.45,.14]),wrap(on(b,-.035,.013,.006),[.26,-.12,1],[-.95,.28,.05])];
+    return [crossGrip(hand,world(pa,'finger3-1.L').sub(world(pa,w)),-.26,-.06),crossGrip(from(lower,w,.39),fore,.23,.13)];
    }
-   return [wrap(on(c,.029,.012,-.026),[-.12,-.42,1],[.76,.42,-.36]),
-    wrap(on(b,-.037,.022,0),[.23,-.35,1],[-.9,.34,.03])];
+   return [crossGrip(from(lower,w,id===14?.73:.85),fore,-.17,id===14?-.19+.35*amp:-.18),crossGrip(from('upperarm01.L',lower,id===15?.59:.81),up,id===15?.51:.19,.13)];
   }
   if(id===17||id===18){
-   const foot=world(pa,'foot.R');
-   const far=from('lowerleg01.R','foot.R',.64);
-   const toes=foot.clone().lerp(world(pa,'toe1-1.R'),.66);
-   if(id===18)return [wrap(on(toes,.019,.034,0),[-.24,-.36,1],[.62,.79,0]),wrap(on(foot,-.038,.016,0),[.04,-.1,1],[-.73,.57,.06])];
-   return [wrap(on(foot,.033,.005,-.02),[0,-.45,1],[.8,.29,-.09]),top(on(far,-.045,.015,.002))];
+   const foot=world(pa,'foot.R'),shin=world(pa,'lowerleg01.R');
+   const far=shin.clone().lerp(foot,id===17?.5:.665);
+   const toes=world(pa,'toe1-1.R'),sole=toes.clone().sub(foot),calf=foot.clone().sub(shin);
+   return [crossGrip(foot.clone().lerp(toes,id===18?.6:.27),sole,.32,-.28),crossGrip(far,calf,.19,.07)];
   }
-  return [1,-1].map(s=>local('spine01',[s*.15,.223,.014],[-s*.07,-.12,1],[s*.10,1,.14]));
+  return [1,-1].map(s=>local('spine01',[s*.188,.205,.045],[s*.066,-.12,1],[s*.23,1,.06]));
  }
- let amp=0,impactPoint=V();
+ const impactPoint=V();
  function guide(id,h,load,shock){
   const headEnd=id===3||id===4||id===5||id>=19;
-  amp=h;
-  const grips=targets(id);
+  const grips=targets(id,h);
+  if(id===20){
+   for(let i=0;i<2;i++)grips[i][1].applyAxisAngle(AY,(i?.70:.35)*h);
+  }
   impactPoint.copy(grips[0][0]).lerp(grips[1][0],.5);
   const height=impactPoint.y;
   const bend=id>=19?.45+.05*h:clamp(.46+(1.26-height)*1.10+(id===12?.135:0)+load*.046+h*.045,.18,1.04);
   resetActor(leo);
   const x=impactPoint.x;
-  const setback=id===10?.10+.18*h:id>=14&&id<=16?.156:id>=17?.092:id===11?.08:0;
-  leo.group.position.set(headEnd?(id>=19?-.917:-.893):x,0,headEnd?(id>=19?impactPoint.z:.105):-.456-setback);
+  const setback=id===10?.10+.18*h:id>=14&&id<=16?.281+.065*h:id>=17?.227+.056*h:id===11?.14:id===9?.083:id>=6&&id<=8?.074:id===13?.047:0;
+  leo.group.position.set(headEnd?(id>=19?-1.046+(id===20?.044*h:0):id===5?-.957:-.997):x,0,headEnd?(id>=19?impactPoint.z:.105):-.456-setback);
   leo.group.rotation.set(0,headEnd?Math.PI/2:id>=19?.2:0,0);
+  if(id===20){leo.bones.get('spine02').rotation.y=-.41*h;leo.bones.get('clavicle.L').rotation.y=-.19*h;}
   leo.bones.get('spine05').rotation.x=bend*.62;
   leo.bones.get('spine03').rotation.x=bend*.38;
   leo.bones.get('neck01').rotation.x=.32-bend*.39;
@@ -1519,9 +1724,10 @@ async function start3D(){
   for(let i=0;i<2;i++){
    const side=i?'R':'L',s=i?-1:1;
    const [p,f,n]=grips[i];
-   const pole=V(s*.78,id>=5&&id<=8?.03:-.52,-.35).applyQuaternion(leo.group.quaternion);
-   const curl=id>=19?-.21:id<5?-.10:id===5?-.11:id>=9&&id!==12&&id!==13?-.20:-.068;
-   placeHand(leo,side,p.clone().addScaledVector(n,.043*shock),f,n,pole,curl,[.72,.63]);
+   const wide=id>=14&&id<=18?.48:id>=6&&id<=8?.6:.66;
+   const up=id===3||id===4?-.53:id>=6&&id<=8?.02:id===13?.15:id===20&&i?-.28:id>=19?.08:id===12?-.45:id>=14&&id<=18?-.34:-.17;
+   const pole=V(s*wide,id===14&&!i?-.26+.54*h:up,-.55).applyQuaternion(leo.group.quaternion);
+   grip(id,side,p,f,n,pole,shock);
   }
  }
  function frameTable(id){
@@ -1602,21 +1808,26 @@ async function start3D(){
     painted=atlas.ready;decorate(leo,leoLook);patientActor.profile=null;
    }
    if(patientActor.profile!==appearance){decorate(patientActor,appearance);showPortrait(appearance)}
+   const face=()=>expression(patientActor,tense,relief,Math.max(blink,hit*.96),0);
    pad.position.set(0,-4,0);
    if(z<3){
     seatPatient(torsoLean,yaw,z,nod);
-    poseLeo(z,pressure,hit);
+    bone('neck02').rotation.x-=shock*.09;
+    face();
+    bakeSkin(pa,allVertices,surface);
+    poseLeo(z,pressure,hit,shock);
     impactPoint.copy(world(leo,'wrist.L')).lerp(world(leo,'wrist.R'),.5);
    }else{
-    patientPose(z,hit,pressure);
+    patientPose(z,hit,pressure,shock,face);
     guide(z,hit,pressure,shock);
    }
    if(broken){
-    pa.bones.get('neck02').rotation.x-=shock*.09;
+
     leo.bones.get('head').rotation.x-=shock*.18;
    }
-   expression(patientActor,tense,relief,Math.max(blink,hit*.96),0);expression(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25);
+   expression(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25);
    // Keep the camera still. Frame the face more tightly and show the back in profile.
+   shadeHands();
    if(z>=3)frameTable(z);else{
    const angle = back ? 2.19 : z===1 ? -.53 : -.265;
    const dist = z===0 ? Math.max(1.16,1.10/camera.aspect)
