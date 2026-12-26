@@ -150,7 +150,7 @@
 .zones button.done:after{content:'✓';position:absolute;right:-2px;top:-4px;background:#d5fa72;color:#183e33;border:1px solid #63804f;border-radius:50%;width:13px;height:13px;line-height:13px;font-size:10px;font-weight:900}
 .lastLine{font-size:13px;color:#f4f5e7;margin:7px 0 11px}
 </style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="leaderboard" aria-label="Classement" title="Classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v5c0 5-2.4 7-6 7s-6-2-6-7V3ZM6 5H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5M12 15v5m-4 1h8"/></svg></button><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
-<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div id="portrait" aria-hidden="true" hidden></div><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Qui va craquer ?</h2><p id="patientInfo">La table part favorite.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
+<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div id="portrait" aria-hidden="true" hidden></div><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Léo fait craquer.</h2><p id="patientInfo">Les dos aussi.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
 <div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Arrête le curseur au milieu du vert.</div>
 <div class="dock">
  <div id="gauge">
@@ -165,69 +165,69 @@
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('scene');
 const roster=[
- {name:'Alex, le sportif',info:'28 ans · Après les squats',quote:"J’ai dit « facile ». Il y avait du monde.",skin:'#b97b55',hair:'#342c27',shirt:'#687d78',pants:'#344f68',style:'crop',beard:.4,build:.05,jaw:.07,nose:.12,age:0,eyes:'#6d5338',cut:'tank',
+ {name:'Alex, le sportif',info:'28 ans · Après les squats',quote:"Le développé couché, je le préfère à deux.",skin:'#b97b55',hair:'#342c27',shirt:'#687d78',pants:'#344f68',style:'crop',beard:.4,build:.05,jaw:.07,nose:.12,age:0,eyes:'#6d5338',cut:'tank',
   lines:{
-   perfect:"Une de plus ? Promis, je ne filme pas.",
-   good:["Je peux enfin admirer mon autre profil.", "Ah, ça, c’est de la prise en main.", "Je dirai que j’ai fait ça tout seul."],
-   near:["J’ai senti un truc. Surtout dans l’ego.", "J’ai connu des poignées de main plus fermes.", "On compte ça comme une demi-série ?"],
-   miss:"Je retire ce que j’ai dit sur « facile ».",
-   leo:"Léo — Les cris, je les compte aussi ?"
+   perfect:"Mon point faible ? Vos mains fortes.",
+   good:["Je faisais le dur. Me voilà tout souple.", "J’ai de la carrure. Vous, de l’allure.", "Vous me faites fondre sans cardio."],
+   near:["Vous me tournez autour. J’aime bien.", "J’aime bien qu’on me serre. La main, déjà.", "Pas mal pour une première approche."],
+   miss:"J’ai dit « serrez », pas « essorez » !",
+   leo:"Léo — Ce regard, ça compte en cardio ?"
   }},
- {name:'Hugo, le développeur',info:'34 ans · Nuit devant l’écran',quote:"J’ai passé la nuit avec elle. Ma souris.",skin:'#e1b99c',hair:'#60432e',shirt:'#44566c',pants:'#3f4853',style:'side',beard:.1,build:-.06,jaw:-.08,nose:-.09,age:.1,eyes:'#657c8b',cut:'tee',glasses:true,
+ {name:'Hugo, le développeur',info:'34 ans · Nuit devant l’écran',quote:"J’ai un faible pour les interfaces tactiles.",skin:'#e1b99c',hair:'#60432e',shirt:'#44566c',pants:'#3f4853',style:'side',beard:.1,build:-.06,jaw:-.08,nose:-.09,age:.1,eyes:'#657c8b',cut:'tee',glasses:true,
   lines:{
    perfect:"On peut sauvegarder cette position ?",
-   good:["Ah, le mode paysage !", "Vous avez trouvé la touche Échap.", "Ça remarche. Surtout, ne touchez plus à rien."],
-   near:["Je suis encore en mode portrait.", "Ça charge… Ah non, ça bloque.", "Vous avez essayé de me redémarrer ?"],
-   miss:"On peut faire Ctrl + Z sur une vertèbre ?",
-   leo:"Léo — Le prochain clic, c’est moi."
+   good:["Ah… on est passés en mode paysage.", "Vous savez où poser les doigts. Sans clavier.", "Ce soir, je désactive le mode mains libres."],
+   near:["On se connecte, mais à bas débit.", "Une touche de plus et je craquais.", "J’ai senti le courant. Alternatif."],
+   miss:"Je voulais un crush, pas un crash.",
+   leo:"Léo — Un déclic… On tente le double ?"
   }},
- {name:'Max, le déménageur',info:'42 ans · Un piano au 5ᵉ',quote:"Elle m’a fait monter cinq fois. Sans ascenseur.",skin:'#986647',hair:'#221e1b',shirt:'#586047',pants:'#3d4541',style:'buzz',beard:.85,build:.09,jaw:.09,nose:.15,age:.25,eyes:'#392f29',cut:'tee',
+ {name:'Max, le déménageur',info:'42 ans · Du 5ᵉ au 7ᵉ étage',quote:"Mon premier cinq à sept… avec un piano.",skin:'#986647',hair:'#221e1b',shirt:'#586047',pants:'#3d4541',style:'buzz',beard:.85,build:.09,jaw:.09,nose:.15,age:.25,eyes:'#392f29',cut:'tee',
   lines:{
-   perfect:"On remonte le lit comme ça aussi ?",
-   good:["La tête passe. Reste le piano.", "Vous m’enlevez un sacré poids.", "Là, même le sommier aurait applaudi."],
-   near:["Ça coince encore dans le virage.", "Un peu plus haut. Comme au cinquième.", "Il reste un carton tout en bas."],
-   miss:"J’ai déjà entendu ça sur une armoire.",
-   leo:"Léo — Pour le retour, je vous laisse le piano."
+   perfect:"Vous me transportez. C’est mon métier !",
+   good:["Le courant passe. Le canapé aussi ?", "Un poids en moins. Un faible en plus.", "D’habitude, c’est moi qui fais grincer le lit."],
+   near:["J’ai failli perdre la tête de lit.", "Vous avez les bras. Il manque l’étreinte.", "Pas tout à fait le septième. Étage."],
+   miss:"Même la commode était plus commode.",
+   leo:"Léo — On s’emballe ? J’ai gardé les cartons."
   }},
- {name:'Thomas, le cycliste',info:'31 ans · 180 km à vélo',quote:"Entre ma selle et moi, c’est tendu.",skin:'#c79069',hair:'#936345',shirt:'#a6563c',pants:'#343f50',style:'crest',beard:.17,build:-.075,jaw:-.03,nose:.03,age:.05,eyes:'#57776c',cut:'sport',
+ {name:'Thomas, le cycliste',info:'31 ans · 180 km à vélo',quote:"Un tour de reins. Mon premier sans vélo.",skin:'#c79069',hair:'#936345',shirt:'#a6563c',pants:'#343f50',style:'crest',beard:.17,build:-.075,jaw:-.03,nose:.03,age:.05,eyes:'#57776c',cut:'sport',
   lines:{
-   perfect:"On se refait un tour en tête à tête ?",
-   good:["Je peux enfin voir qui me double.", "Je viens de lâcher le guidon. Enfin.", "J’avais la selle entre les omoplates."],
-   near:["Je vois la roue. Il me manque le reste.", "Vous avez gardé les petites vitesses ?", "Je réclame la photo-finish."],
-   miss:"C’était la chaîne, rassurez-moi.",
-   leo:"Léo — Dernière ligne droite. Restez en selle."
+   perfect:"J’étais en solo. Je signe pour le tandem.",
+   good:["Vous me faites tourner la tête sans virage.", "Je lâche le guidon. Vous gardez la main.", "Je ne dis jamais non à un tour de plus."],
+   near:["Le col est ouvert. Celui de ma chemise.", "Vous pouvez passer la seconde, Léo.", "J’ai senti la montée. J’attends le sommet."],
+   miss:"J’espérais un coup de cœur. J’ai déraillé.",
+   leo:"Léo — Une échappée à deux, ça vous dit ?"
   }},
- {name:'Sofia, la danseuse',info:'29 ans · Répétition de ballet',quote:"Je mène ou je vous laisse faire ?",skin:'#bc8260',hair:'#35231f',shirt:'#a36e85',pants:'#423d51',style:'bob',beard:0,build:-.085,jaw:-.15,nose:-.09,age:0,eyes:'#573b30',cut:'tank',feminine:true,
+ {name:'Sofia, la danseuse',info:'29 ans · Répétition de ballet',quote:"C’est un pas de deux ou un premier pas ?",skin:'#bc8260',hair:'#35231f',shirt:'#a36e85',pants:'#423d51',style:'bob',beard:0,build:-.085,jaw:-.15,nose:-.09,age:0,eyes:'#573b30',cut:'tank',feminine:true,
   lines:{
-   perfect:"Bis ! Le public, c’est moi.",
-   good:["Vous en faites tourner, des têtes.", "Gardez les mains là, je mets la musique.", "Pour le porté, on inverse ?"],
-   near:["Le regard y était. Le reste arrive.", "On n’a pas tout à fait le même tempo.", "Un peu timide, ce cambré."],
-   miss:"On dira que c’est du contemporain.",
-   leo:"Léo — Le dernier, on le fait sans musique ?"
+   perfect:"Vous avez le rythme dans la peau. La mienne.",
+   good:["Vous me faites valser sans bouger les pieds.", "Gardez les mains là, je mets la musique.", "Vous avez un faible pour les dos nus ?"],
+   near:["Je tourne, mais je n’ai pas perdu la tête.", "On se frôle. C’est déjà un début.", "J’attendais un slow. Vous êtes pressé ?"],
+   miss:"Pour un pas de deux, je me sens bien seule.",
+   leo:"Léo — Pour la suite, je vous dois un slow."
   }},
- {name:'Nadia, l’infirmière',info:'38 ans · Une longue garde',quote:"Pour une fois, c’est moi qui sonne.",skin:'#825236',hair:'#1f1b1c',shirt:'#b78d4a',pants:'#314b4d',style:'curl',beard:0,build:.025,jaw:-.1,nose:.07,age:.1,eyes:'#47332b',cut:'tee',feminine:true,
+ {name:'Nadia, l’infirmière',info:'38 ans · Une longue garde',quote:"Vous prenez ma tension ou vous la créez ?",skin:'#825236',hair:'#1f1b1c',shirt:'#b78d4a',pants:'#314b4d',style:'curl',beard:0,build:.025,jaw:-.1,nose:.07,age:.1,eyes:'#47332b',cut:'tee',feminine:true,
   lines:{
-   perfect:"J’allais dire « encore ». Pur réflexe.",
-   good:["Tiens, mon pouls vient de changer.", "Je baisse la garde. C’est rare.", "Je prolonge ma pause. Ne bougez pas."],
-   near:["J’ai eu un petit frisson. Le courant d’air ?", "C’est la dose d’essai ?", "Il faut sonner deux fois pour la suite ?"],
-   miss:"Le bip, c’est moi ou la machine ?",
-   leo:"Léo — Je vous garde encore une minute."
+   perfect:"Vous êtes de garde ou je vous garde ?",
+   good:["C’est vous ou j’ai un coup de chaud ?", "Je baisse la garde. Vous prenez la relève ?", "J’ai des frissons. Et pas de fièvre."],
+   near:["Mon pouls hésite entre vous et le café.", "Il manque une petite dose de vous.", "Un peu court pour une garde de nuit."],
+   miss:"Vous m’avez coupé le souffle. Au sens propre.",
+   leo:"Léo — Votre pouls me fait des avances."
   }},
- {name:'Michel, le retraité',info:'67 ans · Après le jardinage',quote:"Toute la matinée à quatre pattes. Au jardin.",skin:'#dfb39a',hair:'#b5ad9e',shirt:'#7b6557',pants:'#535064',style:'recede',beard:.29,build:.065,jaw:.03,nose:.17,age:.95,eyes:'#75847b',cut:'polo',
+ {name:'Michel, le retraité',info:'67 ans · Après le jardinage',quote:"Avec la voisine, on a des plants ce soir.",skin:'#dfb39a',hair:'#b5ad9e',shirt:'#7b6557',pants:'#535064',style:'recede',beard:.29,build:.065,jaw:.03,nose:.17,age:.95,eyes:'#75847b',cut:'polo',
   lines:{
-   perfect:"J’avais plus fait ce bruit depuis 1982.",
-   good:["Ah, je revois la voisine par-dessus la haie.", "Je vais pouvoir lever le coude ce soir.", "Je me redresse. Les tomates, demain."],
-   near:["Je vois la haie, mais pas la voisine.", "Ça tire encore un peu côté clôture.", "Il va falloir repasser au printemps."],
-   miss:"Ça, c’est le bruit de mon portail.",
-   leo:"Léo — Pour les haies, je ne fais pas de devis."
+   perfect:"Je rougis avant mes tomates. Une première.",
+   good:["Je retrouve la vue. Sur la voisine.", "Vous avez la main verte. Je refleuris.", "Même mes roses n’ont pas ce piquant."],
+   near:["Je vois la haie. La voisine, pas encore.", "Vous me faites de l’effet. De serre, surtout.", "Ça bourgeonne… Patience."],
+   miss:"Et moi qui avais rangé le râteau…",
+   leo:"Léo — On sème un peu, beaucoup, à la folie ?"
   }},
- {name:'Camille, la prof',info:'53 ans · 120 copies à corriger',quote:"Je vous préviens, je note le doigté.",skin:'#edc0a8',hair:'#995d41',shirt:'#597c92',pants:'#4c514b',style:'sweep',beard:0,build:-.018,jaw:-.08,nose:-.04,age:.48,eyes:'#667e6b',cut:'polo',feminine:true,
+ {name:'Camille, la prof',info:'53 ans · 120 copies à corriger',quote:"Je vouvoie toujours au premier cours. Et toi ?",skin:'#edc0a8',hair:'#995d41',shirt:'#597c92',pants:'#4c514b',style:'sweep',beard:0,build:-.018,jaw:-.08,nose:-.04,age:.48,eyes:'#667e6b',cut:'polo',feminine:true,
   lines:{
-   perfect:"Je ne mets jamais vingt. D’habitude.",
-   good:["Vous avez toute mon attention, Léo.", "Belle tenue. Surtout la mienne.", "Très bien. Refaites-le au tableau."],
-   near:["Bonne idée. À creuser.", "Je sens du potentiel sous vos doigts.", "Il manque un petit quelque chose en bas."],
-   miss:"Léo, vous resterez après le cours.",
-   leo:"Léo — Et si je rate, j’ai droit au rattrapage ?"
+   perfect:"Six sur six. Et mon numéro dans la marge.",
+   good:["Vous conjuguez « plaire » à tous les temps.", "J’aime assez vos travaux pratiques.", "Je mets « très bien ». Vous signez où ?"],
+   near:["Vous me troublez… Hors sujet, mais joli.", "J’ai un faible pour les mains levées.", "Le point est bon. Il manque l’exclamation."],
+   miss:"Je voulais un accent aigu, pas un cri.",
+   leo:"Léo — On passe à l’accord des corps ?"
   }}
 ];
 const leoLook={name:'Léo',skin:'#c88e6d',hair:'#38291f',shirt:'#235b63',pants:'#273a43',style:'sweep',beard:.36,build:.04,jaw:.045,nose:.025,age:.16,eyes:'#507767',cut:'scrub'};
@@ -242,7 +242,7 @@ const zoneNames=['Nuque','Épaules','Dos'];
 // Each patient has a signature perfect and miss. Follow-ups use the chosen
 // body part, even when the player changes the order of the three gestures.
 let heardPerfect=false,heardMiss=false;
-const secondMiss=['C’est bien ma tête que vous tenez ?', 'Vous cherchez les épaules de qui ?', 'La table aussi a pris rendez-vous ?'];
+const secondMiss=['Je voulais un tête-à-tête, pas un casse-tête.', 'Un peu froid, ce rapprochement.', 'Pour le dos, revoyez le dosage.'];
 function patientReply(perfect,green,miss){
  const lines=patients[patient].lines;
  if(perfect&&!heardPerfect){heardPerfect=true;return lines.perfect}
@@ -417,13 +417,13 @@ function help(){
 function showBoard(end=false){
  const rank=topScores.indexOf(lastEntry)+1;
  const summary=end?'<div class="ranks"><span>'+perfects+' CRAC'+(perfects===1?'':'S')+' PARFAIT'+(perfects===1?'':'S')+'</span><span>'+(patient*3+done.length)+' / 24 GESTES</span></div>':'';
- const aside=!end?'':lives===0?'La table demande un deuxième avis.':
-  perfects>=5?'Huit patients, neuf demandes de rappel.':
-  'Tout le monde est debout. Même la table a tenu.';
+ const aside=!end?'':lives===0?'Trois rendez-vous manqués. On reste amis ?':
+  perfects>=5?'Tout le monde veut vous revoir. Même sans avoir mal.':
+  'Les dos se délient. Les liens se resserrent.';
  const tag=end&&rank?'<label class="initials">Ton pseudo <input id="alias" maxlength="16" placeholder="Joueur" autocapitalize="words" autocomplete="off" enterkeyhint="done"></label>':'';
  const table=topScores.length?'<ol class="leaders">'+topScores.map((r,i)=>
   '<li class="'+(r===lastEntry?'personal':'')+'"><span>'+(i+1)+'</span><b id="player'+i+'"></b><strong>'+fmt(r.score)+' pts</strong></li>'
- ).join('')+'</ol>':'<p class="empty">Personne n’a encore craqué. Termine une partie pour ouvrir le classement.</p>';
+ ).join('')+'</ol>':'<p class="empty">La première place est libre. Léo aussi, paraît-il. Termine une partie pour entrer au classement.</p>';
  const label=end?(rank===1?'1ʳᵉ PLACE':rank?'N° '+rank+' DU CLASSEMENT':'PARTIE TERMINÉE'):'TOP 10';
  const title=end?fmt(score)+' pts':'Classement';
  const archive=Number.isSafeInteger(priorBest)&&priorBest>0?'<div class="boardLabel"><span>Ancienne jauge</span><span>Record de '+fmt(priorBest)+' pts</span></div>':'';
@@ -446,7 +446,7 @@ function showBoard(end=false){
 function finish(){
  if(state==='ended')return;
  state='ended';autoAt=Infinity;
- setButton('Rejouer','La table est encore chaude');
+ setButton('Rejouer','Pour le plaisir de se revoir');
  $('crac').classList.remove('show');$('reaction').classList.remove('show');
  $('status').textContent='Partie terminée · '+fmt(score)+' pts';
  if(storageOK)loadScores();
