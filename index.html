@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e33"><title>Léo Ostéo Club — modèles humains articulés</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e33"><title>Léo Ostéo Club — Les consultations de Léo</title><style>
 :root{--ink:#102e33;--lime:#dcff73;--cream:#f5f5e9;--orange:#ffb75c}*{box-sizing:border-box}body{margin:0;background:#102e33;color:var(--cream);font:16px/1.4 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:4px}button:disabled{cursor:default}button,body{-webkit-tap-highlight-color:transparent}.game{height:100svh;min-height:590px;position:relative;overflow:hidden;background:#aec1ba}.stage{position:absolute;inset:60px 0 100px}canvas{width:100%;height:100%;display:block}.vignette{pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,#0c282e44,transparent 40%),linear-gradient(0deg,#0a292f88,transparent 28%,transparent 80%,#0a292f33)}header{position:absolute;top:0;left:0;right:0;height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:24px;background:#102e33;box-shadow:0 4px 30px #061c2933;z-index:4}.brand{display:flex;align-items:center;gap:12px}.brandmark{color:var(--lime);border:1px solid #dcff7355;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:32px Georgia}.brand strong{font-size:20px;letter-spacing:2px}.brand small{display:block;font-size:10px;letter-spacing:3px;color:#b6c8c6}.scores{display:flex;gap:28px;align-items:center}.metric small{display:block;font-size:10px;color:#acc3c3;letter-spacing:1.5px}.metric b{font-size:23px;font-variant-numeric:tabular-nums}.metric.combo b{color:var(--lime)}.icon{border:1px solid #ffffff30;background:#ffffff09;color:#e9f0dd;border-radius:50%;width:37px;height:37px;font-size:18px}.icon[aria-pressed=true]{color:#ffbc89}.toptools{display:flex;gap:9px}.left{position:absolute;left:32px;top:110px;z-index:2;width:265px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:750;text-transform:uppercase;color:#27565c}.welcome h1{font-size:clamp(43px,4.8vw,76px);letter-spacing:-4px;line-height:.98;margin:12px 0 20px;color:#103338;font-weight:850}.welcome h1 span{color:#f7fae6;text-shadow:0 2px 10px #12363333}.welcome p{color:#24484b;max-width:240px;font-size:15px;font-weight:500}.demo{display:inline-flex;background:#ffffff90;border:1px solid #ffffff80;border-radius:30px;padding:6px 11px;margin-bottom:14px;color:#24494b;font-size:11px;letter-spacing:1px}.live{width:6px;height:6px;background:#527663;border-radius:50%;margin:5px 7px 0 0;animation:blink 2s infinite}.patient-card{color:#103338;background:#f7f9ebef;border:1px solid #ffffff99;border-radius:17px;padding:18px;box-shadow:0 8px 30px #133b3020;backdrop-filter:blur(12px)}.patient-card h2{font-size:23px;line-height:1.1;letter-spacing:-.6px;margin:8px 0}.patient-card p{font-size:13px;margin:0;color:#49615f}.patient-card .quote{font-style:italic;font-size:13px;margin-top:10px;min-height:35px}.progress{display:flex;gap:5px;margin-top:14px}.progress span{height:5px;flex:1;border-radius:5px;background:#164c4230}.progress .done{background:#649547}.progress .current{background:#d69a37}.zones{display:flex;gap:5px;margin-top:12px}.zones button{flex:1;border:0;border-radius:7px;background:#e0e8d9;padding:8px 3px;color:#30554d;font-size:11px;font-weight:650}.zones button.active{background:#173e3c;color:#e9ffab}.zones button:disabled:not(.active){opacity:.45}.welcome~.patient-card{margin-top:20px}.playing .welcome{display:none}.playing .patient-card{margin-top:0}.right{position:absolute;right:30px;top:110px;z-index:2;text-align:right}.lives{color:#124344;font-size:26px;letter-spacing:4px;text-shadow:0 1px 0 #fff5}.right small{font-size:10px;letter-spacing:1.6px;color:#21494d}.challenge{margin-top:22px;background:#123c3edd;color:#edf4e3;padding:12px 16px;border-radius:12px;text-align:left;font-size:12px;max-width:180px}.challenge b{display:block;font-size:17px;color:var(--lime);margin-top:3px}.reaction{position:absolute;z-index:3;left:57%;top:21%;transform:translateX(-50%);max-width:310px;background:#fcfcefe8;color:#193e3d;border:1px solid #fff;border-radius:20px 20px 20px 3px;padding:12px 19px;font-size:15px;font-weight:650;box-shadow:0 6px 25px #193c3520;transition:opacity .2s,transform .2s;opacity:0;pointer-events:none}.reaction.show{opacity:1;transform:translate(-50%,-8px)}.crac{position:absolute;left:59%;top:43%;z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%);white-space:nowrap}.crac b{font-size:clamp(50px,7vw,105px);line-height:1;font-weight:950;letter-spacing:-5px;color:var(--lime);-webkit-text-stroke:1px #174543;text-shadow:4px 5px 0 #174543,0 8px 28px #0a292955;display:block;transform:rotate(-8deg)}.crac small{display:block;margin-top:16px;font-size:21px;font-weight:800;color:white;text-shadow:0 2px 10px #0008}.crac.show{animation:cracPop 1.2s both}.dock{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 48px));z-index:4;display:grid;grid-template-columns:1fr 270px;gap:26px;background:#102e33f5;border:1px solid #ffffff30;border-radius:21px;padding:20px 24px;box-shadow:0 12px 50px #05242e55;backdrop-filter:blur(16px)}.meter-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}.meter-header b{font-size:16px;font-weight:650}.meter-header span{font-size:13px;font-variant-numeric:tabular-nums;color:#b8d0cc}.meter{height:22px;position:relative;background:linear-gradient(90deg,#36575b,#527264 55%,#bba361 86%,#e87c62 96%);border-radius:5px}.sweet{position:absolute;top:-3px;bottom:-3px;background:#d8ff77;border:1px solid #f4ffcc;border-radius:3px;box-shadow:0 0 15px #d8ff7730}.sweet:after{content:'';position:absolute;left:50%;height:100%;width:2px;background:#42714e}.needle{position:absolute;left:0;top:-7px;bottom:-7px;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 7px #001d22}.meter-footer{display:flex;justify-content:space-between;color:#b6c9c4;font-size:10px;letter-spacing:.7px;margin-top:10px}.action{border:0;color:#143d35;background:var(--lime);font-size:17px;font-weight:800;letter-spacing:-.2px;border-radius:12px;box-shadow:0 4px 0 #97b744;touch-action:none;user-select:none;position:relative}.action small{display:block;font-size:11px;font-weight:550;letter-spacing:.2px;margin-top:3px;color:#416137}.action:active{transform:translateY(3px);box-shadow:0 1px 0 #97b744}.action:disabled{background:#b7c891;box-shadow:0 4px 0 #7c9679}.statusline{position:absolute;bottom:164px;left:50%;transform:translateX(-50%);z-index:3;background:#0d3339e6;border-radius:22px;padding:7px 18px;font-size:12px;white-space:nowrap;color:#eaf3da;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis}.foot{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;color:#c2d0bf;letter-spacing:.4px}.overlay{position:fixed;inset:0;background:#0b272fd9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:22px;z-index:10}.overlay[hidden]{display:none}.modal{max-width:470px;width:100%;background:#163a3e;border:1px solid #d6edc333;border-radius:25px;padding:32px;text-align:center;box-shadow:0 20px 100px #001b2955}.modal .eyebrow{color:var(--lime)}.modal h2{font-size:39px;line-height:1.05;letter-spacing:-1.7px;margin:14px 0 20px}.modal p{color:#ccded6;font-size:15px}.modal .action{width:100%;padding:17px;margin-top:15px}.bigscore{font-size:65px;letter-spacing:-3px;font-weight:850;color:var(--lime)}.textbtn{border:0;background:none;color:#c3d4c6;padding:16px 5px 0;text-decoration:underline;font-size:13px}.ranks{display:flex;justify-content:center;gap:8px;margin:14px 0}.ranks span{background:#d8ff7716;border:1px solid #d8ff7733;border-radius:10px;padding:8px 14px;color:var(--lime);font-size:12px}.burst{animation:hudPop .3s}.charging .needle{box-shadow:0 0 15px #dcff73}.charging .action{background:#f4ffb6}.playing .demo{display:none}@keyframes blink{50%{opacity:.3}}@keyframes hudPop{50%{transform:scale(1.2)}}@keyframes cracPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(10deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}32%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1.05)}}@media(max-width:1000px){header{padding:0 22px}.left{left:22px;width:220px;top:100px}.welcome h1{font-size:54px}.welcome p{font-size:13px;max-width:200px}.right{right:22px;top:100px}.challenge{display:none}.patient-card{padding:14px}.scores{gap:20px}.dock{grid-template-columns:1fr 240px}}@media(max-width:700px){.game{min-height:580px}header{height:68px;padding:0 14px;gap:12px}.brandmark{height:35px;width:35px;font-size:26px;border-radius:10px}.brand strong{font-size:16px}.brand small{font-size:8px;letter-spacing:2px}.scores{gap:14px}.metric small{font-size:8px}.metric b{font-size:20px}.record{display:none}.toptools{gap:5px}.icon{height:30px;width:30px;font-size:15px}.left{left:14px;top:85px;width:166px}.welcome h1{font-size:42px;letter-spacing:-2px;margin:7px 0 10px}.welcome p{font-size:12px}.demo{font-size:9px;padding:4px 8px;margin-bottom:5px}.patient-card{padding:11px;border-radius:12px}.patient-card h2{font-size:18px}.patient-card p{font-size:11px}.patient-card .quote{font-size:11px;min-height:30px;margin-top:6px}.zones{gap:3px;margin-top:8px}.zones button{font-size:9px;padding:6px 2px}.progress{margin-top:10px}.patient-card .eyebrow{font-size:9px}.welcome~.patient-card{margin-top:12px}.right{right:14px;top:83px}.lives{font-size:21px;letter-spacing:2px}.right small{font-size:8px}.stage{inset:95px -25px 125px}.reaction{left:65%;top:30%;font-size:12px;max-width:180px;padding:9px 11px}.crac{left:60%;top:48%}.crac b{font-size:56px;letter-spacing:-3px}.crac small{font-size:17px}.dock{bottom:22px;width:calc(100% - 22px);padding:16px;grid-template-columns:1fr;gap:14px;border-radius:17px}.action{padding:12px;font-size:16px}.action small{font-size:10px;display:inline;margin-left:8px}.meter-header{margin-bottom:9px}.meter-header b{font-size:13px}.meter-header span{font-size:11px}.meter{height:18px}.meter-footer{margin-top:8px;font-size:8px}.statusline{bottom:214px;font-size:10px;padding:6px 12px}.foot{font-size:8px;bottom:5px}.playing .patient-card .quote{display:none}.playing .left{width:170px}.modal{padding:25px}.modal h2{font-size:34px}.modal p{font-size:14px}}@media(max-width:700px){.game:not(.playing) .patient-card{display:none}}@media(prefers-reduced-motion:reduce){.crac.show{animation:none;opacity:1}.live{animation:none}}
 
 /* Compact controls remain above mobile preview and browser toolbars. */
@@ -54,10 +54,32 @@
  .zones button{min-height:32px;padding:4px}
  #viewLabel{top:139px}
 }
+
+.patient-card:has(#portrait:not([hidden])){grid-template-columns:62px minmax(0,1fr) auto;gap:3px 13px}
+#portrait{grid-row:1/span 3;grid-column:1;aspect-ratio:1;width:100%;align-self:center;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px;box-shadow:inset 0 0 0 1px #102e331f}
+.patient-card:has(#portrait:not([hidden])) :is(.eyebrow,h2,p){grid-column:2}
+.patient-card:has(#portrait:not([hidden])) .zones{grid-column:3}
+@media(max-width:700px){
+ .patient-card:has(#portrait:not([hidden])){grid-template-columns:44px minmax(0,1fr) auto;gap:2px 7px;padding:9px}
+ .patient-card .eyebrow{letter-spacing:.3px;font-size:8px}
+ .patient-card h2{font-size:14px}
+ .patient-card .zones button{min-width:39px;padding:3px;flex:0 0 auto;white-space:nowrap}
+ .patient-card .zones button:nth-child(2){min-width:48px}
+ .foot{letter-spacing:.25px;padding:0 4px;bottom:1px}
+ #portrait{border-radius:7px}
+}
+@media(min-width:371px) and (max-width:401px){.patient-card h2{font-size:13px;letter-spacing:-.55px}.patient-card p{font-size:9.5px}}
+@media(max-width:370px),(max-height:650px){
+ #portrait{display:none}
+ .patient-card:has(#portrait:not([hidden])){grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:5px 7px}
+ .patient-card:has(#portrait:not([hidden])) :is(.eyebrow,h2,p){grid-column:1}
+ .patient-card:has(#portrait:not([hidden])) .zones{grid-column:2}
+}
+@media(min-width:701px) and (max-width:970px){.patient-card:has(#portrait:not([hidden])){grid-template-columns:48px minmax(0,1fr) auto;gap:2px 8px}}
 </style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
-<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">Une garde pour battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
+<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div id="portrait" aria-hidden="true" hidden></div><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">À toi de battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
 <div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Léo s’occupe du geste. Toi, du timing.</div>
-<div class="dock"><div><div class="meter-header"><b id="instruction">Prêt à faire craquer le record ?</b><span id="powerText">0 %</span></div><div class="meter"><div class="sweet" id="sweet"></div><div class="needle" id="needle"></div></div><div class="meter-footer"><span>TROP TIMIDE</span><span>LE BON CRAC</span><span>TROP FORT</span></div></div><button class="action" id="action">Ouvrir le cabinet<small>Souris · tactile · espace</small></button></div><div class="foot">Arcade fictive · gestes exagérés pour le jeu · aucune technique médicale réelle</div></div>
+<div class="dock"><div><div class="meter-header"><b id="instruction">Prêt à faire craquer le record ?</b><span id="powerText">0 %</span></div><div class="meter"><div class="sweet" id="sweet"></div><div class="needle" id="needle"></div></div><div class="meter-footer"><span>TROP TIMIDE</span><span>LE BON CRAC</span><span>TROP FORT</span></div></div><button class="action" id="action">Ouvrir le cabinet<small>Souris · tactile · espace</small></button></div><div class="foot">Jeu fictif · Gestes exagérés, à ne pas reproduire.</div></div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="eyebrow" id="modalLabel">LE BON TIMING</div><h2 id="modalTitle">Léo fait le geste.<br>Tu donnes le tempo.</h2><div id="modalBody"></div><button class="action" id="modalAction">C’est parti</button><button class="textbtn" id="modalClose">Retour au cabinet</button></div></div>
 <script>
 'use strict';
@@ -65,7 +87,7 @@ const $=id=>document.getElementById(id),canvas=$('scene');
 const roster=[
  {name:'Alex, le sportif',info:'28 ans · Après les squats',quote:'« J’ai un peu chargé… »',skin:'#b97b55',hair:'#342c27',shirt:'#687d78',pants:'#344f68',style:'crop',beard:.4,build:.05,jaw:.07,nose:.12,age:0,eyes:'#6d5338',cut:'tank'},
  {name:'Hugo, le développeur',info:'34 ans · Journée sur écran',quote:'« Promis, demain je me lève. »',skin:'#e1b99c',hair:'#60432e',shirt:'#44566c',pants:'#3f4853',style:'side',beard:.1,build:-.06,jaw:-.08,nose:-.09,age:.1,eyes:'#657c8b',cut:'tee',glasses:true},
- {name:'Max, le déménageur',info:'42 ans · Cinq étages sans ascenseur',quote:'« Plus jamais de piano ! »',skin:'#986647',hair:'#221e1b',shirt:'#586047',pants:'#3d4541',style:'buzz',beard:.85,build:.09,jaw:.09,nose:.15,age:.25,eyes:'#392f29',cut:'tee'},
+ {name:'Max, le déménageur',info:'42 ans · Cinq étages à pied',quote:'« Plus jamais de piano ! »',skin:'#986647',hair:'#221e1b',shirt:'#586047',pants:'#3d4541',style:'buzz',beard:.85,build:.09,jaw:.09,nose:.15,age:.25,eyes:'#392f29',cut:'tee'},
  {name:'Thomas, le cycliste',info:'31 ans · 180 km à vélo',quote:'« C’était censé être une récup. »',skin:'#c79069',hair:'#936345',shirt:'#a6563c',pants:'#343f50',style:'crest',beard:.17,build:-.075,jaw:-.03,nose:.03,age:.05,eyes:'#57776c',cut:'sport'},
  {name:'Sofia, la danseuse',info:'29 ans · Répétition de ballet',quote:'« Tout le corps se réveille ! »',skin:'#bc8260',hair:'#35231f',shirt:'#a36e85',pants:'#423d51',style:'bob',beard:0,build:-.085,jaw:-.15,nose:-.09,age:0,eyes:'#573b30',cut:'tank',feminine:true},
  {name:'Nadia, l’infirmière',info:'38 ans · Une longue garde',quote:'« Enfin une pause ! »',skin:'#825236',hair:'#1f1b1c',shirt:'#b78d4a',pants:'#314b4d',style:'curl',beard:0,build:.025,jaw:-.1,nose:.07,age:.1,eyes:'#47332b',cut:'tee',feminine:true},
@@ -75,7 +97,7 @@ const roster=[
 const leoLook={name:'Léo',skin:'#c88e6d',hair:'#38291f',shirt:'#235b63',pants:'#273a43',style:'sweep',beard:.36,build:.04,jaw:.045,nose:.025,age:.16,eyes:'#507767',cut:'scrub'};
 let patients=roster.slice();
 function shufflePatients(){
- const previous=patients[0];
+ const previous=state==='idle'?null:patients[0];
  patients=roster.slice();
  for(let i=patients.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[patients[i],patients[j]]=[patients[j],patients[i]]}
  if(patients[0]===previous)[patients[0],patients[1]]=[patients[1],patients[0]];
@@ -110,6 +132,8 @@ $('sound').onclick=()=>{muted=!muted;initAudio();$('sound').textContent=muted?'�
 // The same local asset is instantiated twice with independent skeletons.
 // Draw the very same skinned meshes with a depth buffer when WebGL is disabled.
 function softwareRenderer(T,canvas){
+  function sm(a,b,t){const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)}
+
  const ctx=canvas.getContext('2d',{alpha:false});
  if(!ctx)throw Error('Affichage 3D indisponible');
  const vp=new T.Matrix4(),snapshots=new WeakMap();
@@ -144,7 +168,7 @@ function softwareRenderer(T,canvas){
    b.rgb=rgb;b.colorVersion=attribute.version;
    b.normal=g.attributes.normal.array;
   }
-  const rgb=b.rgb,look=mesh.userData.look,native=g.attributes.nativePosition?.array,fabric=g.attributes.fabricTone?.array;
+  const rgb=b.rgb,look=mesh.userData.look,uv=g.attributes.portrait?.array,native=g.attributes.nativePosition?.array,fabric=g.attributes.fabricTone?.array;
   const bones=mesh.skeleton,weights=g.attributes.skinWeight?.array,idx=g.attributes.skinIndex?.array;
   if(bones)bones.update();
   // MakeHuman binds at the origin. The bone palette already includes world transforms.
@@ -171,7 +195,7 @@ function softwareRenderer(T,canvas){
    v[l+1]=height*.5*(1-(view[1]*X+view[5]*Y+view[9]*Z+view[13])*iz);
    v[l+2]=iz;
    const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz+.00001);
-   v[l+3]=.49+inv*(.08*ny+.67*Math.max(0,-.39*nx+.79*ny+.47*nz)+.23*Math.max(0,.58*nx+.62*ny-.52*nz));
+   v[l+3]=.55+inv*(.065*ny+.60*Math.max(0,-.51*nx+.58*ny+.64*nz)+.31*Math.max(0,.42*nx+.46*ny-.76*nz));
   }
   for(let k=0;k<ids.length;k+=3){
    const i=ids[k],j=ids[k+1],l=ids[k+2],A=i*4,B=j*4,C=l*4;
@@ -192,20 +216,47 @@ function softwareRenderer(T,canvas){
      const f=v[A+3]*u+v[B+3]*q+v[C+3]*r,t=o*4;
      if(look){const ia=i*3,ib=j*3,ic=l*3;
       const xx=native[ia]*u+native[ib]*q+native[ic]*r,aa=Math.abs(xx),yy=native[ia+1]*u+native[ib+1]*q+native[ic+1]*r,zz=native[ia+2]*u+native[ib+2]*q+native[ic+2]*r;
-      const cut=look.cut, sm=(a,b,t)=>{const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)};
-      const neck=1.526+((cut===0?1.55-.13*Math.max(0,1-aa/.08):1.511+.023*sm(.04,.092,aa))-1.526)*sm(-.02,.04,zz);
-      const sleeve=cut===2?.167+.022*sm(1.39,1.49,yy):cut===3?.26:.253;
-      let color=null,shade=f*(fabric[i]*u+fabric[j]*q+fabric[l]*r);
+      const cut=look.cut,id=look.id;
+      let color=-1,shade=f*(fabric[i]*u+fabric[j]*q+fabric[l]*r);
       if(yy<.105)color=0xd4d1c6;
-      else if(yy<1.005&&aa<.31){color=look.pants;if(yy>.983)shade*=.7;}
-      else if(yy>=1.005&&yy<neck&&aa<sleeve){
-       color=look.shirt;if(yy>neck-.012)shade*=.73;
-       if(cut===3&&Math.abs(aa-.145)<.009)color=0xded7be;
-       if(cut===4&&aa<.008&&yy>1.36&&zz>0)shade*=.63;
-       if(cut===0&&zz>.08&&xx>.065&&xx<.139&&yy>1.36&&yy<1.409&&(yy>1.4||xx<.073||xx>.131))shade*=.7;
+      else if(yy<1.005&&aa<.31){color=look.pants;if(yy>.983)shade*=.7}
+      else if(yy<1.56&&yy>=1.005){
+       let neck=cut===0?1.41+.144*Math.min(1,aa/.081):cut===2?1.427+.112*sm(.007,.099,aa):cut===3?1.492+.066*sm(.012,.109,aa):cut===4?1.452+.10*Math.min(1,aa/.069):1.522+.035*sm(.015,.123,aa);
+       const back=1.504+.048*sm(.019,.091,aa);
+       neck=back+(neck-back)*sm(-.014,.041,zz);
+       const sleeve=cut===2?.177+.018*(1-sm(1.25,1.365,yy)):Math.max(.185,.274+.36*(yy-1.35))+(cut===0?.012:0);
+       if(yy<neck&&(aa<sleeve)){
+        color=look.shirt;
+        const seam=Math.min(neck-yy,sleeve-aa);
+        if(seam<.017)shade*=.76;
+        if(Math.abs(seam-.008)<.0016)color=look.trim;
+        if(cut===3){
+         if(aa>.155)color=0x293f53;
+         if(Math.abs(aa-.146+.05*(yy-1.3))<.008||zz>.04&&Math.abs(yy-1.332)<.016)color=look.trim;
+         if(aa<.002&&zz>.06)shade*=.4;
+        }
+        if(cut===4&&aa<.011&&yy>1.322&&zz>.06){shade*=.7;if(Math.hypot(aa,(yy-1.331)%.043-.015)<.004)color=look.trim}
+        if(id===7)shade*=1+.055*Math.cos(xx*145)+.055*Math.cos(yy*145);
+        if(id===1&&Math.abs(yy-1.315)<.007&&zz>.05)color=look.trim;
+        if(cut===0&&zz>.08&&xx>.054&&xx<.136&&yy>1.28&&yy<1.372){if(yy>1.36&&yy<1.363)color=look.trim;else if(yy>1.365||xx<.058||xx>.132)shade*=.7}
+        if(id===0&&zz>.064&&xx<-.055&&xx>-.118&&((Math.abs(xx+.103)<.003&&Math.abs(yy-1.358)<.015)||(Math.abs(yy-1.345)<.003&&Math.abs(xx+.095)<.011)))color=look.trim;
+       }
       }
-      if(color!==null){pixels[t]=(color>>16)*shade;pixels[t+1]=((color>>8)&255)*shade;pixels[t+2]=(color&255)*shade;}
-      else{pixels[t]=(rgb[ia]*u+rgb[ib]*q+rgb[ic]*r)*f;pixels[t+1]=(rgb[ia+1]*u+rgb[ib+1]*q+rgb[ic+1]*r)*f*.985;pixels[t+2]=(rgb[ia+2]*u+rgb[ib+2]*q+rgb[ic+2]*r)*f*.95}
+      if(color>=0){pixels[t]=(color>>16)*shade;pixels[t+1]=((color>>8)&255)*shade;pixels[t+2]=(color&255)*shade}
+      else{
+       const wgt=uv[ia+2]*u+uv[ib+2]*q+uv[ic+2]*r,tex=look.atlas;
+       let k=0,mix=0;
+       if(wgt>.01&&tex.pixels){
+        const tx=Math.floor((uv[ia]*u+uv[ib]*q+uv[ic]*r)*tex.side);
+        const ty=Math.floor((uv[ia+1]*u+uv[ib+1]*q+uv[ic+1]*r)*tex.side);
+        k=(ty*tex.side+tx)*4;mix=wgt;
+       }
+       for(let ch=0;ch<3;ch++){
+        let d=rgb[ia+ch]*u+rgb[ib+ch]*q+rgb[ic+ch]*r;
+        if(mix)d+=mix*(tex.pixels[k+ch]*1.045-d);
+        pixels[t+ch]=d*(f+mix*(.13-.085*f));
+       }
+      }
      }else if(rgb){const ia=i*3,ib=j*3,ic=l*3;
       pixels[t]=(rgb[ia]*u+rgb[ib]*q+rgb[ic]*r)*f;
       pixels[t+1]=(rgb[ia+1]*u+rgb[ib+1]*q+rgb[ic+1]*r)*f*.985;
@@ -233,9 +284,26 @@ function softwareRenderer(T,canvas){
 }
 
 async function start3D(){
- $('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement des modèles humains</strong><p>Huit patients, mains articulées et expressions faciales…</p>';
+ $('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement des modèles humains</strong><p>Léo prépare le cabinet…</p>';
  const T=await import('./vendor/three.module.js');
  const response=await fetch('./assets/makehuman-male.json');if(!response.ok)throw Error('Le modèle humain ne peut pas être chargé');const data=await response.json();
+ // Load the painted albedo once. A missing texture must never disable play.
+ const atlas={map:new T.DataTexture(new Uint8Array([255,255,255,255]),1,1),pixels:null,side:0,ready:false};
+ async function loadPaint(){
+  const res=await fetch('./assets/visages-v1.b64');
+  if(!res.ok)throw Error('Portraits indisponibles');
+  const img=new Image();img.src='data:image/jpeg;base64,'+(await res.text()).trim();
+  await img.decode();
+  const map=new T.Texture(img);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
+  atlas.side=img.naturalWidth;atlas.map=map;atlas.src=img.src;
+  if(!gl){
+   const buf=document.createElement('canvas');buf.width=buf.height=atlas.side;
+   const pen=buf.getContext('2d');pen.drawImage(img,0,0);
+   atlas.pixels=pen.getImageData(0,0,buf.width,buf.height).data;
+  }
+  atlas.ready=true;
+ }
+
  const contextOptions={alpha:true,antialias:true,depth:true,stencil:true};
  const gl=canvas.getContext('webgl2',contextOptions)||canvas.getContext('webgl',contextOptions);
  let renderer;
@@ -243,16 +311,19 @@ async function start3D(){
   renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
   renderer.outputColorSpace=T.SRGBColorSpace;
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  }else renderer=softwareRenderer(T,canvas);
- const scene=new T.Scene();scene.background=new T.Color('#c4d0cc');scene.fog=new T.Fog('#c4d0cc',6,15);const camera=new T.PerspectiveCamera(34,1,.05,30);
- scene.add(new T.HemisphereLight('#f6f3e9','#91847e',1.38));const key=new T.DirectionalLight('#fff2de',3.5);key.position.set(-2.5,5,3);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.6;key.shadow.camera.bottom=-2.6;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);const fill=new T.DirectionalLight('#e5f0ff',1.1);fill.position.set(2.8,3,-2.5);scene.add(fill);
+ const loadingPaint=loadPaint().catch(()=>{});
+ await Promise.race([loadingPaint,new Promise(resolve=>setTimeout(resolve,2300))]);
+ const scene=new T.Scene();scene.background=new T.Color('#bfcac2');scene.fog=new T.Fog('#c4d0cc',6,15);const camera=new T.PerspectiveCamera(34,1,.05,30);
+ scene.add(new T.HemisphereLight('#fff5ed','#b59891',1.57));const key=new T.DirectionalLight('#ffe8cb',2.35);key.position.set(-3.8,4.6,4.7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.6;key.shadow.camera.bottom=-2.6;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);const fill=new T.DirectionalLight('#dceaff',1.54);fill.position.set(2.8,3,-2.5);scene.add(fill);
+ const edgeLight=new T.DirectionalLight('#ffdfae',1.65);edgeLight.position.set(-1.5,2.5,-4.5);scene.add(edgeLight);
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
  const material=(color,roughness=.8)=>new T.MeshStandardMaterial({color,roughness,metalness:0});
  function cube(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
  function rod(a,b,r,color){const av=V(...a),bv=V(...b),d=bv.clone().sub(av),m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),material(color,.4));m.position.copy(av.add(bv).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;scene.add(m);return m}
- cube(0,-.04,0,12,.08,12,'#b4b2a0');cube(0,2,-2.8,10,4,.10,'#cad6cf');cube(-2.6,2,0,.08,4,6,'#b2c5bd');
+ cube(0,-.04,0,12,.08,12,'#ad9e8d');cube(0,2,-2.8,10,4,.10,'#d1c3ac');cube(-2.6,2,0,.08,4,6,'#91a79f');
  cube(-1.4,1.9,-2.73,1.5,1.5,.025,'#eaf3e1');for(const x of [-2.16,-1.4,-.64])cube(x,1.9,-2.69,.026,1.55,.03,'#7c9b94');cube(-1.4,1.9,-2.68,1.53,.028,.03,'#7c9b94');
  cube(1.7,.44,-2.1,1.0,.88,.48,'#8c816b');cube(1.7,.90,-2.1,1.08,.04,.52,'#ddd1b7');
  // The patient sits on the long edge. Léo stands behind the bench, with space for his knees.
@@ -267,113 +338,259 @@ async function start3D(){
  // Original art direction: grounded proportions, sculpted faces and hand-painted material detail.
  const smooth=(lo,hi,v)=>ease((v-lo)/(hi-lo));
  const bump=(v,c,w)=>Math.exp(-Math.pow((v-c)/w,2));
+ // Coordinates on the original 1254 px colour atlas. Map the same reference
+ // landmarks onto neutral vertices before posing. UVs travel with the skeleton.
+ // Centreline, eyes, half interpupillary distance, nose base, lips, chin, brow,
+ // hairline, half cheek width, skin, hair, fabric, contrast trim.
+ const features=[
+  [223,173,55,248,287,376,155,68,113,0xc38864,0x38241c,0x154e54,0x9ed3bf],
+  [632,165,57,237,280,370,142,47,114,0x92583d,0x231816,0x294c54,0xe5b876],
+  [1052,170,54,249,290,372,151,58,112,0xcb9777,0x623a24,0x334865,0xbcc7cd],
+  [226,579,56,660,698,811,559,471,121,0xae7150,0x2b201c,0x5b6148,0xdbb47b],
+  [635,586,55,660,703,796,566,475,113,0xcc9270,0x884522,0xb4492d,0xffdeb0],
+  [1054,603,55,681,725,795,575,473,110,0xb47756,0x372119,0x85445c,0xf2cc9c],
+  [226,1019,58,1094,1139,1221,989,878,111,0x8e4f35,0x231818,0xb07b32,0x502f2c],
+  [632,999,62,1079,1129,1236,977,842,125,0xbd835f,0xa09280,0x724638,0xd8bf8f],
+  [1052,1014,58,1097,1144,1226,986,885,114,0xd79c7e,0x753c25,0x42697a,0xead4ac]
+ ];
+ function sampleChart(anchors,val){
+  for(let i=2;i<anchors.length;i+=2)if(val<=anchors[i]){
+   const s=clamp((val-anchors[i-2])/(anchors[i]-anchors[i-2]));
+   return lerp(anchors[i-1],anchors[i+1],s);
+  }
+  return anchors[anchors.length-1];
+ }
+ function fitFace(a,id){
+  const [cx,ey,dx,nose,lip,chin,brow,line,cw]=features[id];
+  const face=a.mesh.geometry.attributes.portrait,P=baseGeo.attributes.position;
+  const row=Math.floor(id/3)*418;
+  const vertical=[1.55,chin+8,1.569,chin-5,1.586,chin-(chin-lip)*.32,1.616,lip,1.638,nose,1.686,ey,1.705,brow,1.748,line+8,1.777,lerp(line,row,.58),1.81,row+3];
+  const mouthWidths=[45,49,44,47,46,47,49,55,49];
+  for(let i=0;i<P.count;i++){
+   const x=P.getX(i),y=P.getY(i),z=P.getZ(i),ax=Math.abs(x);
+   if(y<1.49||z<-.052||ax>.148){face.setXYZ(i,0,0,0);continue}
+   const jaw=smooth(1.565,1.657,y),mouth=bump(y,1.616,.016),eyes=bump(y,1.686,.015);
+   let width=cw*(.79+.21*jaw);
+   const offset=sampleChart([0,0,.017,dx*.557,.031,dx,.047,Math.min(width*.84,dx*1.51),.065,width*.93,.084,width*1.02],ax);
+   const centre=lerp(cx, [224,634,1054,229,636,1056,228,635,1055][id],smooth(1.686,1.644,y));
+   const du=lerp(offset,ax*mouthWidths[id]/.027,mouth*(1-smooth(.024,.046,ax)));
+   const dY=1.686-y;
+   const eyeGate=smooth(.013,.023,ax)*(1-smooth(.039,.051,ax))*eyes;
+   let v=sampleChart(vertical,y);
+   if(id===7&&y>1.721)v=lerp(v,Math.max(v,862),smooth(1.72,1.775,y));
+   // Only the lid margins receive paint. The irises are separate 3D components.
+   v=lerp(v,ey+(dY<0?-1:1)*(.5+Math.max(8.6,Math.abs(dY)*1540)),eyeGate);
+   const side=1-smooth(.061,.077,ax);
+   let w=side*smooth(.065,.115,z)*smooth(1.555,1.573,y);
+   const crown=smooth(1.72,1.761,y);
+   w=lerp(w,(1-smooth(.052,.075,ax))*smooth(.072,.115,z)*(1-smooth(1.776,1.801,y)),crown);
+   if(y<1.635)w*=1-smooth(.044+.016*jaw,.060+.018*jaw,ax);
+   if(z<.11&&y>1.699)w*=smooth(.066,.112,z);
+   face.setXYZ(i,(centre+Math.sign(x)*du+.5)/1254,(v+.5)/1254,w);
+  }
+  face.needsUpdate=true;
+ }
  function hairMask(p,x,y,z){
-  const a=Math.abs(x),front=smooth(.075,.129,z),side=smooth(.056,.089,a);
-  let edge=1.683+front*.087+side*.031;
-  if(p.style==='buzz')edge+=.014;
-  if(p.style==='recede')edge+=front*(.031+.034*side);
-  if(p.style==='side')edge+=front*(.008+.017*Math.sin(x*28));
-  if(p.style==='crest')edge+=front*.012*Math.cos(x*36);
-  if(p.style==='sweep')edge+=front*(.024*Math.sin(x*28)-.009);
-  if(p.style==='bob')edge-= (1-front)*.045+side*.008;
-  if(p.style==='curl')edge-= (1-front)*.011;
-  return smooth(edge-.003,edge+.003,y)*(1-smooth(.096,.11,a));
+  const a=Math.abs(x),front=smooth(.068,.132,z),side=smooth(.046,.075,a);
+  let edge=1.632+front*.113+side*.013;
+  edge+=.023*bump(z,.052,.033)*side;
+  if(p.style==='buzz'||p.style==='crop')edge+=.006;
+  if(p.style==='recede')edge+=.007+front*(.075-.025*side);
+  if(p.style==='side')edge+=front*(.002+.009*Math.sin(x*42));
+  if(p.style==='sweep')edge+=front*(.006*Math.sin(x*50)-.003);
+  if(p.feminine)edge-=.007*(1-front);
+  return smooth(edge-.005,edge+.003,y)*(1-smooth(.076,.084,a))*smooth(1.59,1.63,y);
  }
  function decorate(actor,p){
+  const id=p===leoLook?0:roster.indexOf(p)+1,look=features[id];
   const g=actor.mesh.geometry,pos=g.attributes.position,col=g.attributes.color,original=baseGeo.attributes.position;
-  const skin=new T.Color(p.skin),hair=new T.Color(p.hair),shirt=new T.Color(p.shirt),pants=new T.Color(p.pants);
-  const fabric=g.attributes.fabricTone;
-  const shoe=new T.Color('#d7d4c8'),lip=new T.Color(p.feminine?'#9e5c58':'#98574b'),brow=hair.clone().multiplyScalar(.67),seam=shirt.clone().multiplyScalar(.62);
-  const pink=new T.Color('#b86c5b'),dark=new T.Color('#48322d'),c=new T.Color(),hcol=new T.Color();
+  const skin=new T.Color(look[9]),hair=new T.Color(look[10]),shirt=new T.Color(look[11]),trim=new T.Color(look[12]),pants=new T.Color(p.pants);
+  const fabric=g.attributes.fabricTone,c=new T.Color(),hcol=new T.Color(),n=baseGeo.attributes.normal;
+  const waist=[.015,-.044,-.078,.105,-.08,-.135,-.05,.083,-.075][id];
+  const chest=[.09,.127,-.066,.118,-.016,-.06,-.008,.022,-.058][id];
+  const arm=[.13,.17,-.09,.15,-.028,-.19,-.09,-.025,-.131][id];
+  const cranial=[.03,.035,-.04,.053,-.028,-.066,-.033,.04,-.052][id];
+  const noseSize=[.99,1.165,.96,1.08,.92,.84,1.12,1.12,.87][id];
+  const chin=[.002,.000,-.004,-.008,.002,.009,.006,-.007,.005][id];
   for(let i=0;i<pos.count;i++){
-   const x=original.getX(i),y=original.getY(i),z=original.getZ(i),a=Math.abs(x);
-   const n=baseGeo.attributes.normal,ny=n.getY(i),nz=n.getZ(i);
-   const h=hairMask(p,x,y,z),front=smooth(.075,.141,z),facial=smooth(1.55,1.59,y)*(1-smooth(1.722,1.755,y))*front;
-   const lower=bump(y,1.616,.043),nose=bump(a,0,.027)*bump(y,1.663,.029)*front;
-   const body=bump(y,1.16,.13)*(1-smooth(.15,.239,a));
-   // The hands, ear contact, shoulder and spine support surfaces retain the tested dimensions.
-   let px=x*(1+p.jaw*facial*lower+p.build*body),py=y,pz=z+p.nose*.018*nose;
-   if(p.feminine){px*=1-.105*facial*lower;py+=.006*facial*lower;pz+=.032*bump(y,1.34,.065)*bump(a,.085,.058)*smooth(.06,.15,z)}
-   const volume=p.style==='curl'?.022:p.style==='bob'?.017:p.style==='sweep'?.015:p.style==='crest'?.025:p.style==='side'?.012:.002;
-   // Extra hair volume concentrated at the crown, away from Léo's fingers.
-   const top=h*smooth(1.738,1.787,y),wave=p.style==='curl'?(.75+.25*Math.cos(x*155+z*128)):(.85+.15*Math.cos(x*82+z*42));
-   px+=n.getX(i)*volume*top*wave;py+=ny*volume*top*wave;pz+=nz*volume*top*wave;
-   pos.setXYZ(i,px,py,pz);
-   const texture=Math.sin(x*245+y*339+z*195)*Math.sin(x*117-y*217+z*281);
-   c.copy(skin).multiplyScalar(1+.055*texture);
-   if(y>1.575&&y<1.75&&front>0){
-    const cheek=bump(a,.051,.027)*bump(y,1.658,.036)*front;
-    c.lerp(pink,.22*cheek);
-    const eye=bump(a,.035,.025)*bump(y,1.684,.012)*front;
-    c.lerp(dark,eye*(.15+.27*p.age));
-    const arch=1.710+.006*bump(a,.033,.020);
-    const eyebrow=bump(y,arch,p.feminine?.0027:.0046)*smooth(.012,.023,a)*(1-smooth(.054,.066,a))*smooth(.115,.145,z);
-    c.lerp(brow,Math.min(1,eyebrow*1.7));
-    const mouth=bump(y,1.619+.004*smooth(0,.025,a),.0055)*(1-smooth(.019,.031,a))*smooth(.145,.16,z);
-    c.lerp(lip,mouth*(p.feminine?1:.8));
-    const moustache=bump(y,1.636,.008)*smooth(.003,.012,a)*(1-smooth(.022,.038,a))*front;
-    const beard=(1-smooth(1.637,1.656,y))*smooth(1.568,1.592,y)*smooth(.026,.098,z);
-    c.lerp(hair,Math.min(.86,p.beard*(beard*.94+moustache*.83)*(.87+.13*texture)));
-    const crease=(bump(y,1.735,.002)+bump(y,1.748,.002))*(1-smooth(.033,.059,a))*front;
-    c.lerp(dark,Math.min(.25,crease*p.age*.17));
+   const x=original.getX(i),y=original.getY(i),z=original.getZ(i),ax=Math.abs(x),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
+   const h=hairMask(p,x,y,z),front=smooth(.066,.140,z),face=smooth(1.546,1.58,y)*(1-smooth(1.725,1.768,y))*front;
+   const lower=bump(y,1.609,.039),nose=bump(ax,0,.023)*bump(y,1.658,.025)*front;
+   let X=x*(1+(p.jaw-(p.feminine?.047:0))*face*lower+cranial*face+.06*bump(y,1.65,.02)*face*smooth(.023,.054,ax));
+   let Y=y+chin*face*smooth(1.656,1.572,y);
+   let Z=z+(noseSize-1)*.032*nose;
+   X+=x*(noseSize-1)*nose;
+   // Widen temples and jaw in different proportions. Profile the bridge and brow.
+   Z+=front*((p.feminine?-.003:.002)*bump(y,1.706,.012)+.002*bump(y,1.617,.017));
+   if(id===3||id===7||id===0){
+    const beard=(1-smooth(1.62,1.65,y))*smooth(1.55,1.575,y)*smooth(.04,.13,z)*(id===3?.009:id===7?.007:.003);
+    X+=nx*beard;Y+=ny*beard;Z+=nz*beard;
    }
-   if(h>.001){const streak=.82+.17*Math.cos(x*143+z*77+Math.sin(y*130)*1.8)+.045*texture;hcol.copy(hair).multiplyScalar(streak);c.lerp(hcol,h)}
-   const fold=.96+.13*Math.sin(y*61+x*21+z*18)*Math.sin(x*32-z*23);
-   fabric.setX(i,fold+.022*texture);
-   col.setXYZ(i,c.r,c.g,c.b);
+   // Tailoring: a relaxed fabric envelope over the torso. Preserve support points
+   // at the hips, ears, top of the shoulders and the two contact patches on the back.
+   const body=smooth(.94,1.04,y)*(1-smooth(1.425,1.51,y))*(1-smooth(.145,.203,ax));
+   const mid=bump(y,1.15,.145),pec=bump(y,1.355,.105);
+   X+=x*body*(waist*mid+chest*pec);
+   const outside=smooth(.187,.277,ax)*(1-smooth(.405,.57,ax))*smooth(1.05,1.23,y)*(1-smooth(1.409,1.49,y));
+   const muscle=outside*arm*.057;
+   X+=nx*muscle;Y+=ny*muscle;Z+=nz*muscle;
+   const chestFront=body*smooth(.035,.114,z);
+   Z+=chestFront*(.015+.091*(mid*waist+pec*chest)+.006*bump(ax,0,.043));
+   if(p.feminine){
+    const neckline=smooth(1.51,1.557,y)*(1-smooth(1.572,1.617,y));
+    X*=1-.105*neckline;
+    Z+=.030*bump(y,1.336,.084)*(.52+.48*bump(ax,.073,.063))*chestFront;
+   }
+   const drape=Math.sin(y*136+ax*36+Math.sin(ax*30+y*7)*2.6);
+   const crease=Math.pow(.5+.5*drape,3)*bump(y,1.16,.16);
+   // Smooth the chest under the jersey and lift it away from the skin.
+   const panel=chestFront*bump(y,1.344,.096)*(1-smooth(.103,.148,ax));
+   const envelope=.162+.012*pec+.071*chest-.033*Math.pow(ax/.129,2)
+    +(p.feminine?.017*bump(y,1.34,.085):0);
+   Z+=panel*.90*(envelope-Z);
+   Z+=chestFront*(.005*crease+.003*bump(ax,.114,.027)*Math.sin(120*y+ax*36));
+   const sleeve=p.cut!=='tank'?smooth(.193,.23,ax)*(1-smooth(.272,.311,ax))*smooth(1.21,1.353,y)*(1-smooth(1.417,1.497,y)):0;
+   const creaseSleeve=.006*sleeve*(1+.46*Math.sin(132*(ax-.34*y)+z*33));
+   Y+=ny*creaseSleeve;X+=nx*creaseSleeve;Z+=nz*creaseSleeve;
+   const top=h*smooth(1.699,1.79,y),lift=[.017,.003,.011,.003,.015,.009,.015,.001,.015][id];
+   const sweep=([-.016,.001,.018,0,-.01,.001,.002,0,.012][id]);
+   X+=sweep*top*smooth(1.752,1.798,y);
+   const curl=(id===1||id===6||id===4)?.002:.0008;
+   const strand=top*curl*Math.sin(x*219+z*84+y*19);
+   Y+=strand;
+   Z+=strand+.005*top;
+   X+=nx*lift*top;Y+=ny*lift*top;Z+=nz*lift*top;
+   pos.setXYZ(i,X,Y,Z);
+   const noise=Math.sin(x*442+y*631+z*317)*Math.cos(x*376-y*285+z*389);
+   c.copy(skin).multiplyScalar(1+.05*noise);
+   if(ax>.38){
+    const groove=Math.sin(218*y-66*x+191*z)*.5+.5;
+    c.multiplyScalar(1-.15*groove*groove+.10*ny-.10*ny*ny);
+   }
+   if(y>1.55){
+    const beard=(1-smooth(1.625,1.664,y))*smooth(1.555,1.585,y)*smooth(.028,.077,z);
+    c.lerp(hair,beard*([.66,.14,.06,.91,.54,0,0,.79,0][id]));
+    if(!atlas.ready){
+     const br=bump(y,1.707+.004*bump(ax,.033,.021),.0045)*smooth(.01,.021,ax)*(1-smooth(.052,.063,ax))*front;
+     c.lerp(hair,br).lerp(new T.Color(0x934d43),bump(y,1.617,.005)*(1-smooth(.018,.032,ax))*front);
+    }
+    const streak=.82+.19*Math.sin(x*623+z*271+Math.sin(y*143))+.2*noise;
+    hcol.copy(hair).multiplyScalar(streak);c.lerp(hcol,h);
+   }
+   const fold=1-.25*crease+.04*drape+.04*noise;
+   fabric.setX(i,fold);col.setXYZ(i,c.r,c.g,c.b);
   }
   pos.needsUpdate=true;col.needsUpdate=true;fabric.needsUpdate=true;g.computeVertexNormals();
+  fitFace(actor,id);
   const cut=({scrub:0,tee:1,tank:2,sport:3,polo:4})[p.cut];
-  actor.mesh.userData.look={cut,shirt:shirt.getHex(),pants:pants.getHex()};
-  actor.uniforms.uCut.value=cut;actor.uniforms.uShirt.value.copy(shirt);actor.uniforms.uPants.value.copy(pants);
-  // Original hairstyles built into the 3D head rig, with the sides kept clear for the hands.
-  const head=actor.bones.get('head');
-  for(const m of actor.accessories){head.remove(m);m.geometry.dispose();m.material.dispose()}
-  actor.accessories=[];
-  function accessory(geo,color,x,y,z,sx=1,sy=1,sz=1,rot=0){
-   const m=new T.Mesh(geo,material(color,.92));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rot;head.add(m);actor.accessories.push(m);return m;
-  }
-  if(p.feminine){
-   const high=p.style==='bob', curly=p.style==='curl';
-   const size=high?.047:curly?.039:.043;
-   const bunGeo=new T.SphereGeometry(size,24,16),bp=bunGeo.attributes.position;
-   for(let i=0;i<bp.count;i++){
-    const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),r=1+.055*Math.sin(x*340+y*170+z*250);
-    bp.setXYZ(i,x*r,y*r,z*r);
-   }
-   bunGeo.computeVertexNormals();
-   accessory(bunGeo,p.hair,0,high?.145:.111,-.075,1,curly?1:.88,.92);
-   accessory(new T.SphereGeometry(.028,20,12),'#342b2c',0,high?.136:.108,-.043,1,.42,1);
-  }
-  if(p.glasses){
-   for(const side of [-1,1])accessory(new T.TorusGeometry(.024,.0019,6,32),'#323637',side*.032,.041,.115,1,.63,1);
-   accessory(new T.BoxGeometry(.016,.003,.003),'#323637',0,.043,.115);
-  }
-
+  actor.mesh.userData.look={cut,id,shirt:shirt.getHex(),pants:pants.getHex(),trim:trim.getHex(),atlas};
+  actor.uniforms.uCut.value=cut;actor.uniforms.uPerson.value=id;actor.uniforms.uShirt.value.copy(shirt);
+  actor.uniforms.uHair.value.copy(hair);actor.uniforms.uPants.value.copy(pants);actor.uniforms.uTrim.value.copy(trim);
+  actor.uniforms.uPortraits.value=atlas.map;
+  if(!atlas.ready){g.attributes.portrait.array.fill(0);g.attributes.portrait.needsUpdate=true}
   for(const m of actor.irises)m.material.color.set(p.eyes);
   actor.profile=p;
+  styleHead(actor,p,id,hair);
  }
- // Subtle expressions on the existing facial rig, alongside the original full-body animation.
- function expression(a,tense,relief,blink,concentration){
-  for(const side of ['L','R']){
-   const s=side==='L'?1:-1;
-   for(const name of ['oculi01','oculi02','oris03','oris04','levator04','risorius03']){
-    const b=a.bones.get(name+'.'+side),def=boneDefs.get(name+'.'+side),pr=boneDefs.get(def.parent);
-    b.position.copy(V(...def.head).sub(V(...pr.head)));
-    if(name==='oculi01')b.position.y+=.0025*tense-.0018*concentration-.0021*blink;
-    if(name==='oculi02')b.position.y-=.0016*blink+.0015*tense;
-    if(name==='oris03'){b.position.x+=s*(.0035*relief-.001*tense);b.position.y+=.004*relief-.002*tense;}
-    if(name==='oris04')b.position.y+=.0012*relief;
-    if(name==='levator04')b.position.y+=.002*relief+.001*tense;
-    if(name==='risorius03')b.position.x+=s*.0025*relief;
+ // Sweep tapered elliptical locks along the skull, batching the entire haircut
+ // into a single mesh that moves with the head. No billboard or camera-facing plane.
+ function styleHead(actor,p,id,hair){
+  const head=actor.bones.get('head'),pivot=V(...boneDefs.get('head').head);
+  for(const m of actor.accessories){head.remove(m);m.geometry.dispose();m.material.dispose()}
+  actor.accessories=[];
+  function onHead(geo,col,x=0,y=0,z=0,scale=[1,1,1]){
+   const mat=material(col,.78);mat.vertexColors=!!geo.attributes.color;
+   const m=new T.Mesh(geo,mat);m.position.set(x,y,z).sub(pivot);m.scale.set(...scale);
+   m.castShadow=true;head.add(m);actor.accessories.push(m);return m;
+  }
+  const positions=[],colors=[],index=[];
+  function lock(curve,radius,tone,ratio=.54,steps=11,sides=7){
+   const start=positions.length/3;
+   let across=V(1,0,0);
+   for(let k=0;k<=steps;k++){
+    const t=k/steps,point=curve(t),tangent=curve(t+.001).sub(curve(t-.001)).normalize();
+    if(Math.abs(across.dot(tangent))>.98)across=V(0,0,1);
+    const up=V().crossVectors(tangent,across).normalize();
+    across=V().crossVectors(up,tangent).normalize();
+    const w=radius*(.06+.94*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(t,.86))),.49));
+    for(let j=0;j<sides;j++){
+     const a=Math.PI*2*j/sides,Q=point.clone().addScaledVector(across,w*Math.cos(a)).addScaledVector(up,w*ratio*Math.sin(a));
+     positions.push(Q.x,Q.y,Q.z);
+     const f=tone*(.87+.15*Math.cos(2*a-.6)+.11*Math.sin(j*5.21+k*.44));
+     colors.push(hair.r*f,hair.g*f,hair.b*f);
+     if(k>0){
+      const A=start+(k-1)*sides+j,B=start+(k-1)*sides+(j+1)%sides;
+      index.push(A,B,A+sides,B,B+sides,A+sides);
+     }
+    }
    }
   }
-  a.bones.get('jaw').rotation.x=.055*tense+.018*relief;
+  // Flow follows the upper scalp only. The painted hairline blends into the mesh at the temples.
+  if(id===0||id===2||id===4||id===8){
+   const dir=id===2||id===8?1:-1;
+   for(let k=0;k<32;k++){
+    const u=2*k/31-1, noise=Math.sin(k*18.73);
+    lock(t=>{
+     const x=.059*u+dir*.013*Math.sin(2.1*t);
+     const h=Math.sqrt(Math.max(.05,1-Math.pow(x/.086,2)));
+     const theta=.71-1.57*t;
+     const wav=.0016*Math.cos(28*u+6*t);
+     return V(x,1.696+(.116+.010*Math.sin(Math.PI*t)+wav)*Math.cos(theta)*h,.055+.112*Math.sin(theta)*h);
+    },.0067,1+.41*noise,.76,12,7);
+   }
+  }
+  if(p.feminine){
+   const bun=id===5||id===6;
+   const cY=id===5?1.796:id===6?1.786:1.718;
+   if(bun){
+    const radius=id===6?.054:.045;
+    onHead(new T.SphereGeometry(radius,24,16),hair,0,cY,-.015,[1.03,.93,.86]);
+    for(let j=0;j<28;j++){
+     const phase=j*2*Math.PI/28;
+     lock(t=>{const a=phase+t*3.6,r=(radius+.005*Math.sin(phase*14+t*8))*Math.sin(t*Math.PI);
+      return V(Math.cos(a)*r,cY+Math.cos(t*Math.PI)*radius*.98,-.015+Math.sin(a)*r*.87)},id===6?.008:.0055,1.05+.39*Math.cos(j*2.2),.78,10,6);
+    }
+   }
+   for(const side of [-1,1]){
+    onHead(new T.SphereGeometry(.0037,12,10),0xf1c880,side*.080,1.642,.063);
+   }
+  }
+  if(index.length){
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(index);geo.computeVertexNormals();
+   onHead(geo,0xffffff);
+  }
+  if(p.glasses){
+   for(const side of [-1,1]){
+    const ring=onHead(new T.TorusGeometry(.0235,.0016,6,36),0x3c2b24,side*.032,1.687,.164,[1,.677,1]);ring.rotation.y=side*.17;
+    const stem=onHead(new T.BoxGeometry(.0024,.003,.061),0x453936,side*.063,1.692,.131);stem.rotation.y=-side*.245;
+   }
+   onHead(new T.BoxGeometry(.017,.0026,.0025),0x3b2b28,0,1.69,.1685);
+  }
+ }
+ function expression(a,tense,relief,blink,focus){
+  for(const side of ['L','R']){
+   const s=side==='L'?1:-1;
+   for(const name of ['oculi01','oculi02','orbicularis03','orbicularis04','oris03','oris04','levator04','risorius03']){
+    const b=a.bones.get(name+'.'+side),def=boneDefs.get(name+'.'+side),pr=boneDefs.get(def.parent);
+    b.position.copy(V(...def.head).sub(V(...pr.head)));
+    if(name==='oculi01')b.position.y+=.0028*tense-.0022*focus+.001*relief;
+    if(name==='oculi02')b.position.y-=.0016*blink+.0018*tense;
+    if(name==='orbicularis03'){b.position.y-=(a===leo?.00139:.00212)+.0064*blink+.00094*tense;b.position.z+=.0008*blink}
+    if(name==='orbicularis04'){b.position.y+=.00094+.00225*blink+.0012*relief;b.position.z+=.0005*blink}
+    if(name==='oris03'){b.position.x+=s*(.004*relief-.001*tense);b.position.y+=.0055*relief-.0016*tense}
+    if(name==='oris04')b.position.y+=.0017*relief;
+    if(name==='levator04')b.position.y+=.0025*relief+.001*tense;
+    if(name==='risorius03')b.position.x+=s*.0025*relief;
+   }
+   const eye=a.bones.get('eye.'+side);
+   eye.rotation.set(a===leo?.143+.052*focus:.058-.038*relief,(a===leo?.04:-.06)-s*.028,0);
+  }
+  a.bones.get('jaw').rotation.x=.053*tense+.015*relief;
   a.group.updateMatrixWorld(true);
  }
 
- const FABRIC='varying vec3 vNative;varying float vFabric;\nuniform vec3 uShirt;uniform vec3 uPants;uniform float uCut;\nfloat fabricBump(float v,float c,float w){float d=(v-c)/w;return exp(-d*d);}\nvec3 clothes(vec3 skin){\n float a=abs(vNative.x);float y=vNative.y;float z=vNative.z;\n if(y<.105)return vec3(.66,.64,.58)*vFabric;\n if(y<1.005&&a<.31)return uPants*vFabric*(1.-.38*fabricBump(y,.995,.012));\n float neck=uCut<.5?1.55-.13*max(0.,1.-a/.080):1.511+.023*smoothstep(.04,.092,a);\n neck=mix(1.526,neck,smoothstep(-.02,.04,z));\n float sleeve=uCut>1.5&&uCut<2.5?.167+.022*smoothstep(1.39,1.49,y):uCut>2.5&&uCut<3.5?.26:.253;\n if(y>=1.005&&y<neck&&a<sleeve){\n  vec3 c=uShirt*vFabric*(1.-.31*fabricBump(y,neck-.006,.005));\n  if(uCut>2.5&&uCut<3.5)c=mix(c,vec3(.72,.69,.56),.86*fabricBump(a,.145,.007));\n  if(uCut>3.5&&a<.008&&y>1.36&&z>0.)c*=.63;\n  if(uCut<.5&&z>.08&&vNative.x>.065&&vNative.x<.139&&y>1.36&&y<1.409)c*=1.-.33*max(fabricBump(y,1.404,.003),max(fabricBump(vNative.x,.069,.003),fabricBump(vNative.x,.135,.003)));\n  return c;\n }\n return skin;\n}\n';
-
+ const FABRIC = "varying vec3 vNative;\nvarying vec3 vPortrait;\nvarying float vFabric;\nuniform vec3 uShirt, uPants, uTrim, uHair;\nuniform sampler2D uPortraits;\nuniform float uCut, uPerson;\nfloat band(float v,float w){return 1.-smoothstep(w*.65,w,abs(v));}\nfloat dotAt(vec2 p,vec2 c,float r){return 1.-smoothstep(r*.7,r,length(p-c));}\nfloat pigment(vec3 p){\n vec3 v=fract(p*vec3(133.7,239.3,312.9));\n v+=dot(v,v.yzx+31.33);\n return fract((v.x+v.y)*v.z)-.5;\n}\nvec3 paintActor(vec3 skin){\n float x=vNative.x,a=abs(x),y=vNative.y,z=vNative.z;\n float grain=pigment(vNative*4.13);\n float front=smoothstep(.005,.084,z);\n float neck=1.522+.035*smoothstep(.015,.123,a);\n if(uCut<.5)neck=1.41+.144*min(1.,a/.081);\n if(abs(uCut-2.)<.1)neck=1.427+.112*smoothstep(.007,.099,a);\n if(abs(uCut-3.)<.1)neck=1.492+.066*smoothstep(.012,.109,a);\n if(abs(uCut-4.)<.1)neck=1.452+.1*min(1.,a/.069);\n neck=mix(1.504+.048*smoothstep(.019,.091,a),neck,smoothstep(-.014,.041,z));\n float shortEdge=a-.36*(y-1.35);\n float sleeve=abs(uCut-2.)<.1?.177+.018*(1.-smoothstep(1.25,1.365,y)):max(.185,.274+.36*(y-1.35));\n if(uCut<.5)sleeve+=.012;\n if(y<.105)return vec3(.66,.64,.58)*vFabric;\n if(y<1.005&&a<.31)return uPants*vFabric*(1.-.38*band(y-.995,.013)+.06*grain);\n if(y>=1.005&&y<neck&&(a<sleeve)){\n  float fold=.027*sin(147.*x+24.*y+sin(y*80.));\n  float stitch=.5+.5*sin(1470.*x+1170.*y);\n  float edge=min(neck-y,sleeve-a);\n  vec3 c=uShirt;\n  if(uCut<.5){\n   // Teal crossover scrub top, contrasting welt and embroidered pocket.\n   c*=1.-.28*band(neck-y-.024,.0024)*front;\n   float placket=band(y-1.41+1.76*x,.015)*band(y-1.405,.063)*front;\n   c=mix(c,c*.7,placket);\n   vec2 pocket=vec2(abs(x-.095),abs(y-1.326));\n   if(front>.5&&pocket.x<.041&&pocket.y<.046){\n    c*=.92+.16*band(y-1.365,.004)-.35*max(band(pocket.x-.04,.002),band(pocket.y-.045,.002));\n    if(y>1.36&&y<1.362)c=mix(c,uTrim,.78);\n   }\n   if(x<-.055&&x>-.118&&front>.45){\n    float mark=band(x+.103,.003)*band(y-1.358,.015)+band(y-1.345,.003)*band(x+.095,.011)+dotAt(vec2(x,y),vec2(-.077,1.346),.0038);\n    c=mix(c,uTrim,clamp(mark,0.,1.));\n   }\n  }else if(uPerson==1.){\n   c*=1.+.068*sin(a*579.);\n   c=mix(c,uTrim,.76*band(y-1.315,.007)*front);\n   c*=1.-.28*band(y-1.294,.009)*front;\n  }else if(uPerson==2.){\n   c=mix(c,uTrim,.24*band(y-1.31,.044)*front);\n   c*=1.-.33*band(a-.151+.21*(y-1.4),.004);\n  }else if(uPerson==3.){\n   c*=1.-.26*band(shortEdge-.26,.011);\n   if(z>.082&&x>.053&&x<.141&&y<1.388&&y>1.306)c*=.83-.27*band(y-1.377,.009);\n  }else if(uCut==3.){\n   c=mix(c,uTrim,.91*band(a-.146+.05*(y-1.3),.009));\n   c=mix(c,vec3(.025,.055,.08),.89*smoothstep(.15,.17,a));\n   c=mix(c,uTrim,.93*band(y-1.332,.016)*front);\n   c*=1.-.7*band(x,.0021)*front;\n   c=mix(c,vec3(.55),.65*band(x,.004)*band(y-1.448,.008)*front);\n  }else if(uPerson==5.){\n   c*=.93+.075*sin(a*552.);\n   c=mix(c,uTrim,.58*band(a-.136,.003));\n  }else if(uPerson==6.){\n   c=mix(c,uTrim,.93*band(shortEdge-.26,.006));\n   c*=1.-.22*band(y-1.30,.013);\n  }else if(uCut>3.5){\n   if(uPerson==7.){\n    c*=1.+.09*cos(x*145.)+.095*cos(y*145.);\n    c+=uTrim*.105*(band(sin(x*72.),.15)+band(sin(y*72.),.15));\n   }\n   if(a<.011&&y>1.322&&front>.6){\n    c*=.66;\n    c=mix(c,vec3(.61,.52,.36),dotAt(vec2(a,mod(y-1.331,.043)),vec2(0.,.015),.004));\n   }\n   if(front>.34&&a>.013&&a<.104&&y>1.42+abs(a-.062)*1.5)c*=.67+.22*band(y-1.427-abs(a-.062)*1.5,.009);\n  }\n  c*=1.+fold+.065*grain;\n  c*=1.-.32*band(edge-.014,.003)+.12*band(edge-.004,.003);\n  c=mix(c,uTrim,.5*band(edge-.008,.002)*(.74+.26*stitch));\n  c*=1.-.21*band(z+.05,.018)*smoothstep(1.36,1.48,y);\n  return c*vFabric;\n }\n if(y>1.55){\n  float weight=clamp(vPortrait.z,0.,1.);\n  vec3 pigmentColor=texture2D(uPortraits,vPortrait.xy).rgb;\n  // The texture carries local pigment and small-scale occlusion. Dynamic\n  // lights still model the cheekbones, jaw and the shadows cast by the hands.\n  vec3 mixed=mix(skin,pigmentColor*1.06,weight);\n  float strand=sin(1210.*x+384.*y+191.*z+sin(78.*z)*8.);\n  mixed*=1.+.098*grain+.058*strand*smoothstep(1.716,1.77,y);\n  return mixed;\n }\n return skin*(1.+.055*grain);\n}\n";
  function makeActor(role){
   const group=new T.Group(),bones=new Map(),geo=baseGeo.clone(),irises=[];scene.add(group);
   for(const def of data.bones){const b=new T.Bone();b.name=def.name;bones.set(def.name,b)}
@@ -381,27 +598,48 @@ async function start3D(){
   geo.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
   geo.setAttribute('nativePosition',baseGeo.attributes.position);
   geo.setAttribute('fabricTone',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count),1));
-  const skin=material('#ffffff',.83);skin.vertexColors=true;
-  const uniforms={uCut:{value:0},uShirt:{value:new T.Color('#235b63')},uPants:{value:new T.Color('#273a43')}};
+  geo.setAttribute('portrait',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
+  const skin=material('#ffffff',.79);skin.vertexColors=true;
+  const uniforms={uCut:{value:0},uShirt:{value:new T.Color()},uPants:{value:new T.Color()},
+   uHair:{value:new T.Color()},uPortraits:{value:atlas.map},uPerson:{value:0},uTrim:{value:new T.Color()}};
   skin.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,uniforms);
-   shader.vertexShader='attribute vec3 nativePosition;attribute float fabricTone;varying vec3 vNative;varying float vFabric;\n'+shader.vertexShader;
-   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNative=nativePosition;vFabric=fabricTone;');
+   shader.vertexShader='attribute vec3 nativePosition;attribute float fabricTone;attribute vec3 portrait;varying vec3 vPortrait;varying vec3 vNative;varying float vFabric;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNative=nativePosition;vFabric=fabricTone;vPortrait=portrait;');
    shader.fragmentShader=FABRIC+'\n'+shader.fragmentShader;
-   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=clothes(diffuseColor.rgb);');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=paintActor(diffuseColor.rgb);');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(0.89,0.68, vPortrait.z);');
   };
-  skin.customProgramCacheKey=()=> 'leo-clothes-v2';
-
+  skin.customProgramCacheKey=()=> 'leo-portraits-v3';
   const mesh=new T.SkinnedMesh(geo,skin);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);group.updateMatrixWorld(true);
   const skeleton=new T.Skeleton(data.bones.map(d=>bones.get(d.name)));mesh.bind(skeleton);mesh.normalizeSkinWeights();
   for(const side of ['L','R']){
-   const eye=new T.Group(),ball=new T.Mesh(new T.SphereGeometry(.0095,20,14),material('#e6ddd0',.42)),iris=new T.Mesh(new T.SphereGeometry(.005,20,12),material('#536458',.32));
-   iris.scale.z=.22;iris.position.z=.0085;const pupil=new T.Mesh(new T.SphereGeometry(.0018,14,10),material('#172422',.2));pupil.scale.z=.25;pupil.position.z=.009;eye.add(ball,iris,pupil);bones.get('eye.'+side).add(eye);irises.push(iris);
+   // An eyeball seated just behind the lid margins, with a limbal ring, iris and catchlight.
+   const eye=new T.Group();eye.position.y=-.00225;
+   const ball=new T.Mesh(new T.SphereGeometry(.01485,20,14),material('#b1a69b',.52));
+   const gaze=new T.Group();gaze.position.z=.01435;
+   function disc(rad,z,color){
+    const m=new T.Mesh(new T.SphereGeometry(rad,18,10),material(color,.42));
+    m.scale.z=.125;m.position.z=z;gaze.add(m);return m;
+   }
+   disc(.0062,0,'#211d1c');const iris=disc(.00547,.00035,'#573a25');
+   disc(.0033,.00097,'#0b0c10');
+   const glint=disc(.00085,.00157,'#fffff2');glint.position.set(-.0015,.00125,.00157);
+   eye.add(ball,gaze);bones.get('eye.'+side).add(eye);irises.push(iris);
   }
   const support=[];if(role==='patient')for(let i=0;i<data.positions.length/3;i++){let x=data.positions[i*3],y=data.positions[i*3+1];if(Math.abs(x)<.24&&y>.56&&y<1.04)support.push(i)}
   return {role,group,bones,mesh,skeleton,support,irises,uniforms,accessories:[],profile:null};
  }
- const patientActor=makeActor('patient'),leo=makeActor('therapist');decorate(leo,leoLook);decorate(patientActor,patients[0]);
+ const patientActor=makeActor('patient'),leo=makeActor('therapist');decorate(leo,leoLook);
+ let painted=atlas.ready;
+ function showPortrait(appearance){
+  const el=$('portrait');
+  if(!atlas.ready){el.hidden=true;return}
+  const id=roster.indexOf(appearance)+1;
+  el.style.backgroundImage='url("'+atlas.src+'")';
+  el.style.backgroundPosition=((id%3)*50)+'% '+(Math.floor(id/3)*50)+'%';
+  el.hidden=false;
+ }
  function resetActor(a){for(const b of a.bones.values())b.quaternion.identity()}
  function world(a,name){return a.bones.get(name).getWorldPosition(V())}
  function setWorldQ(a,name,q){const b=a.bones.get(name),pq=b.parent.getWorldQuaternion(Q());b.quaternion.copy(pq.invert().multiply(q))}
@@ -549,33 +787,38 @@ async function start3D(){
    pressure*=1-drive;
   }
   if(reduced)pressure*=.2;
-  const view=(demo?'DÉMO  ·  ':'')+zoneNames[z].toUpperCase()+(hit>.5?'  ·  CRAC !':'');
+  const appearance=demo?roster[(Math.floor(sec/5.2)+4)%roster.length]:patients[patient];
+  const view=(demo?appearance.name.split(',')[0].toUpperCase()+'  ·  ':'')+zoneNames[z].toUpperCase()+(hit>.5?'  ·  CRAC !':'');
   if(lastView!==view){
    lastView=view;$('viewLabel').textContent=view;
    canvas.setAttribute('aria-label',["La tête tourne entre les mains de Léo, le visage reste dégagé.","Léo pose une main sur chaque épaule depuis l’arrière.","Le dos se courbe vers l’avant et se redresse sous les mains de Léo."][z]);
   }
   // Avoid recalculating a static pose while waiting for the next tap.
-  const appearance=demo?roster[Math.floor(sec/15.6)%roster.length]:patients[patient];
-  const blink=1-ease(Math.abs((sec%4.7)-2.2)/.12);
+
+  const blink=1-ease(Math.abs((sec%4.7)-2.2)/.115);
+  const leoBlink=1-ease(Math.abs((sec%4.1)-1.42)/.107);
   const relief=(demo||resultKind==='good')&&age>=0?ease((age-.23)/.25)*(1-ease((age-1.15)/.43)):0;
   const tense=Math.min(1,pressure*.88+hit*((!demo&&resultKind==='bad')?1:.5));
-  const key=z+'|'+pressure+'|'+hit+'|'+nod+'|'+appearance.name+'|'+Math.round(blink*6)+'|'+Math.round(relief*12);
+  const key=atlas.ready+'|'+z+'|'+pressure+'|'+hit+'|'+nod+'|'+appearance.name+'|'+Math.round(blink*6)+'|'+Math.round(leoBlink*6)+'|'+Math.round(relief*12);
   if(key!==lastPose||lastAspect!==camera.aspect){
    lastPose=key;lastAspect=camera.aspect;
    // Counterturn slightly during the charge, then rotate into the opposite pose.
    const torsoLean = back ? .075 + .065*pressure + .69*hit
      : z===1 ? .032*pressure + .218*hit : .022*pressure + .026*hit;
    const yaw = z===0 ? -.035 + .32*pressure - .823*hit : 0;
-   if(patientActor.profile!==appearance){decorate(patientActor,appearance)}
+   if(painted!==atlas.ready){
+    painted=atlas.ready;decorate(leo,leoLook);patientActor.profile=null;
+   }
+   if(patientActor.profile!==appearance){decorate(patientActor,appearance);showPortrait(appearance)}
    seatPatient(torsoLean,yaw,z,nod);
    poseLeo(z,pressure,hit);
-   expression(patientActor,tense,relief,blink,0);expression(leo,hit*.28,relief*.5,blink*.9,pressure*.75+.15);
+   expression(patientActor,tense,relief,Math.max(blink,hit*.96),0);expression(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25);
    // Keep the camera still. Frame the face more tightly and show the back in profile.
-   const angle = back ? 2.19 : z===1 ? -.53 : -.325;
-   const dist = z===0 ? Math.max(1.21,1.16/camera.aspect)
-     : back ? Math.max(1.52,1.61/camera.aspect) : Math.max(1.62,1.48/camera.aspect);
-   const target = z===0 ? V(.284,1.40,.185) : V(.305,1.295,back ? .26 : .16);
-   const eyeY = back ? 1.98 : z===1 ? 2.17 : 1.79;
+   const angle = back ? 2.19 : z===1 ? -.53 : -.265;
+   const dist = z===0 ? Math.max(1.16,1.10/camera.aspect)
+     : back ? Math.max(1.52,1.61/camera.aspect) : Math.max(1.55,1.42/camera.aspect);
+   const target = z===0 ? V(.286,1.426,.185) : V(.305,1.295,back ? .26 : .16);
+   const eyeY = back ? 1.98 : z===1 ? 2.10 : 1.686;
    camera.position.set(target.x+Math.sin(angle)*dist,eyeY,target.z+Math.cos(angle)*dist);
    camera.lookAt(target);renderer.render(scene,camera);
   }
