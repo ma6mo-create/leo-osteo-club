@@ -55,14 +55,31 @@
  #viewLabel{top:139px}
 }
 </style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
-<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div class="eyebrow" id="patientCount">5 PATIENTS · 15 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">Une garde pour battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
+<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">Une garde pour battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
 <div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Léo s’occupe du geste. Toi, du timing.</div>
 <div class="dock"><div><div class="meter-header"><b id="instruction">Prêt à faire craquer le record ?</b><span id="powerText">0 %</span></div><div class="meter"><div class="sweet" id="sweet"></div><div class="needle" id="needle"></div></div><div class="meter-footer"><span>TROP TIMIDE</span><span>LE BON CRAC</span><span>TROP FORT</span></div></div><button class="action" id="action">Ouvrir le cabinet<small>Souris · tactile · espace</small></button></div><div class="foot">Arcade fictive · gestes exagérés pour le jeu · aucune technique médicale réelle</div></div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="eyebrow" id="modalLabel">LE BON TIMING</div><h2 id="modalTitle">Léo fait le geste.<br>Tu donnes le tempo.</h2><div id="modalBody"></div><button class="action" id="modalAction">C’est parti</button><button class="textbtn" id="modalClose">Retour au cabinet</button></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('scene');
-const patients=[{name:'Alex, le sportif',info:'28 ans · Le lendemain des squats',quote:'« Je crois que j’ai un peu chargé… »',skin:['#eac3a2','#c58d69','#965e42'],hair:'#42332c',pants:'#344f68',beard:true},{name:'Hugo, le développeur',info:'34 ans · 12 heures devant l’écran',quote:'« Promis, demain je me lève. »',skin:['#f1ceb5','#d49d7b','#ac7257'],hair:'#332c2b',pants:'#3f4853',glasses:true},{name:'Max, le déménageur',info:'42 ans · Un piano, cinq étages',quote:'« L’ascenseur ? Quel ascenseur ? »',skin:['#c79571','#986345','#63432f'],hair:'#2f2926',pants:'#576147',beard:true},{name:'Thomas, le cycliste',info:'31 ans · La petite sortie de 180 km',quote:'« C’était censé être une récup. »',skin:['#e5b48c','#ba8058','#87513c'],hair:'#765336',pants:'#343f50'},{name:'Nico, l’ostéo',info:'39 ans · Le boss final',quote:'« Alors Léo, montre-moi ce que tu vaux. »',skin:['#e4bc9a','#bd8c67','#8f6047'],hair:'#584539',pants:'#333d48',beard:true}];
+const roster=[
+ {name:'Alex, le sportif',info:'28 ans · Après les squats',quote:'« J’ai un peu chargé… »',skin:'#b97b55',hair:'#342c27',shirt:'#687d78',pants:'#344f68',style:'crop',beard:.4,build:.05,jaw:.07,nose:.12,age:0,eyes:'#6d5338',cut:'tank'},
+ {name:'Hugo, le développeur',info:'34 ans · Journée sur écran',quote:'« Promis, demain je me lève. »',skin:'#e1b99c',hair:'#60432e',shirt:'#44566c',pants:'#3f4853',style:'side',beard:.1,build:-.06,jaw:-.08,nose:-.09,age:.1,eyes:'#657c8b',cut:'tee',glasses:true},
+ {name:'Max, le déménageur',info:'42 ans · Cinq étages sans ascenseur',quote:'« Plus jamais de piano ! »',skin:'#986647',hair:'#221e1b',shirt:'#586047',pants:'#3d4541',style:'buzz',beard:.85,build:.09,jaw:.09,nose:.15,age:.25,eyes:'#392f29',cut:'tee'},
+ {name:'Thomas, le cycliste',info:'31 ans · 180 km à vélo',quote:'« C’était censé être une récup. »',skin:'#c79069',hair:'#936345',shirt:'#a6563c',pants:'#343f50',style:'crest',beard:.17,build:-.075,jaw:-.03,nose:.03,age:.05,eyes:'#57776c',cut:'sport'},
+ {name:'Sofia, la danseuse',info:'29 ans · Répétition de ballet',quote:'« Tout le corps se réveille ! »',skin:'#bc8260',hair:'#35231f',shirt:'#a36e85',pants:'#423d51',style:'bob',beard:0,build:-.085,jaw:-.15,nose:-.09,age:0,eyes:'#573b30',cut:'tank',feminine:true},
+ {name:'Nadia, l’infirmière',info:'38 ans · Une longue garde',quote:'« Enfin une pause ! »',skin:'#825236',hair:'#1f1b1c',shirt:'#b78d4a',pants:'#314b4d',style:'curl',beard:0,build:.025,jaw:-.1,nose:.07,age:.1,eyes:'#47332b',cut:'tee',feminine:true},
+ {name:'Michel, le retraité',info:'67 ans · Après le jardinage',quote:'« Ça fait du bien ! »',skin:'#dfb39a',hair:'#b5ad9e',shirt:'#7b6557',pants:'#535064',style:'recede',beard:.29,build:.065,jaw:.03,nose:.17,age:.95,eyes:'#75847b',cut:'polo'},
+ {name:'Camille, la prof',info:'53 ans · Beaucoup de copies',quote:'« Quelle semaine ! »',skin:'#edc0a8',hair:'#995d41',shirt:'#597c92',pants:'#4c514b',style:'sweep',beard:0,build:-.018,jaw:-.08,nose:-.04,age:.48,eyes:'#667e6b',cut:'polo',feminine:true}
+];
+const leoLook={name:'Léo',skin:'#c88e6d',hair:'#38291f',shirt:'#235b63',pants:'#273a43',style:'sweep',beard:.36,build:.04,jaw:.045,nose:.025,age:.16,eyes:'#507767',cut:'scrub'};
+let patients=roster.slice();
+function shufflePatients(){
+ const previous=patients[0];
+ patients=roster.slice();
+ for(let i=patients.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[patients[i],patients[j]]=[patients[j],patients[i]]}
+ if(patients[0]===previous)[patients[0],patients[1]]=[patients[1],patients[0]];
+}
 const zoneNames=['Nuque','Épaules','Dos'],happy=['Ah oui… ça, c’est Léo !','Je revis. On reprend rendez-vous ?','C’était EXACTEMENT là.','Le bruit était magnifique.','Ça méritait cinq étoiles.'];
 let state='idle',patient=0,zone=0,done=[],score=0,combo=1,lives=3,best=0,perfects=0,center=73,windowSize=19,power=0,chargeAt=0,resultAt=-10000,impactQuality=0,resultKind='good',actionGesture=false,muted=false,audioCtx=null,now=0,lastFrame=0,autoAt=Infinity,pauseAt=0,modalMode='help',particles=[],cw=1400,ch=900,scale=1,ox=0,oy=0,frameCount=0;
 const tapMode=matchMedia('(pointer:coarse)').matches;
@@ -70,19 +87,19 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 try{best=+localStorage.getItem('leo-osteo-record')||0}catch{}$('record').textContent=best.toLocaleString('fr-CH');
 function clamp(x,a=0,b=1){return Math.max(a,Math.min(b,x))}function lerp(a,b,t){return a+(b-a)*t}function ease(t){t=clamp(t);return t*t*(3-2*t)}
 function setButton(text,sub=tapMode?'Toucher pour lancer, puis arrêter':'Maintenir puis relâcher'){$('action').innerHTML=text+(sub?'<small>'+sub+'</small>':'')}
-function newWindow(){center=65+Math.random()*17;windowSize=19-patient*2;$('sweet').style.left=(center-windowSize/2)+'%';$('sweet').style.width=windowSize+'%'}
-function update(){const p=patients[patient];$('score').textContent=score.toLocaleString('fr-CH');$('combo').textContent='×'+combo;$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('lives').setAttribute('aria-label',lives+' chances restantes');if(state!=='idle'){$('patientCount').textContent=`PATIENT ${patient+1} / 5 · GESTE ${Math.min(done.length+1,3)} / 3`;$('patientName').textContent=p.name;$('patientInfo').textContent=p.info;$('quote').textContent=p.quote}$('progress').innerHTML=zoneNames.map((_,i)=>`<span class="${done.includes(i)?'done':i===zone?'current':''}"></span>`).join('');$('zones').innerHTML=zoneNames.map((n,i)=>`<button data-zone="${i}" class="${i===zone?'active':''}" ${state!=='ready'||done.includes(i)?'disabled':''}>${done.includes(i)?'✓ ':''}${n}</button>`).join('')}
+function newWindow(){center=65+Math.random()*17;windowSize=Math.max(9,19-patient*1.35);$('sweet').style.left=(center-windowSize/2)+'%';$('sweet').style.width=windowSize+'%'}
+function update(){const p=patients[patient];$('score').textContent=score.toLocaleString('fr-CH');$('combo').textContent='×'+combo;$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('lives').setAttribute('aria-label',lives+' chances restantes');if(state!=='idle'){$('patientCount').textContent=`PATIENT ${patient+1} / ${patients.length} · GESTE ${Math.min(done.length+1,3)} / 3`;$('patientName').textContent=p.name;$('patientInfo').textContent=p.info;$('quote').textContent=p.quote}$('progress').innerHTML=zoneNames.map((_,i)=>`<span class="${done.includes(i)?'done':i===zone?'current':''}"></span>`).join('');$('zones').innerHTML=zoneNames.map((n,i)=>`<button data-zone="${i}" class="${i===zone?'active':''}" ${state!=='ready'||done.includes(i)?'disabled':''}>${done.includes(i)?'✓ ':''}${n}</button>`).join('')}
 function initAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch{}}
 // The crack lands during the fastest part of the movement.
 const snapDuration = z => z === 2 ? 0.168 : 0.138;
 function soundCrack(q,bad=false){if(muted||!audioCtx)return;const a=audioCtx,t=a.currentTime+snapDuration(zone)*.42;for(let k=0;k<(bad?3:5);k++){const length=.025+k*.009,b=a.createBuffer(1,Math.ceil(a.sampleRate*length),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=bad?400+k*230:1100+q*1600+k*430;f.Q.value=.55;v.gain.value=(.25+q*.18)/(k+1);s.connect(f);f.connect(v);v.connect(a.destination);s.start(t+k*.015)}const osc=a.createOscillator(),vol=a.createGain();osc.type='sine';osc.frequency.setValueAtTime(bad?95:150,t);osc.frequency.exponentialRampToValueAtTime(42,t+.1);vol.gain.setValueAtTime(.18,t);vol.gain.exponentialRampToValueAtTime(.001,t+.13);osc.connect(vol);vol.connect(a.destination);osc.start(t);osc.stop(t+.14)}
-function reset(){patient=zone=score=perfects=0;combo=1;lives=3;done=[];particles=[];state='ready';power=0;autoAt=Infinity;resultAt=-10000;actionGesture=false;$('game').classList.add('playing');$('game').classList.remove('charging');$('overlay').hidden=true;$('reaction').classList.remove('show');$('crac').classList.remove('show');$('action').disabled=false;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';$('status').textContent=tapMode?'Touche une fois pour lancer, puis une fois dans le vert.':'Léo place ses mains. Relâche dans la zone verte.';setButton('À toi de jouer');newWindow();update()}
+function reset(){shufflePatients();patient=zone=score=perfects=0;combo=1;lives=3;done=[];particles=[];state='ready';power=0;autoAt=Infinity;resultAt=-10000;actionGesture=false;$('game').classList.add('playing');$('game').classList.remove('charging');$('overlay').hidden=true;$('reaction').classList.remove('show');$('crac').classList.remove('show');$('action').disabled=false;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';$('status').textContent=tapMode?'Touche une fois pour lancer, puis une fois dans le vert.':'Léo place ses mains. Relâche dans la zone verte.';setButton('À toi de jouer');newWindow();update()}
 function begin(){if(state!=='ready'||!$('overlay').hidden)return;initAudio();state='charging';chargeAt=performance.now();power=0;$('game').classList.add('charging');$('reaction').classList.remove('show');$('crac').classList.remove('show');$('instruction').textContent='Attends… maintenant !';setButton(tapMode?'Touche pour arrêter !':'Relâche pour le crac !','Vise le centre de la zone verte');update()}
 function showReaction(text){$('reaction').textContent=text;$('reaction').classList.add('show')}
 function burst(x,y,quality){for(let i=0;i<22+quality*18;i++){const angle=Math.random()*Math.PI*2,speed=80+Math.random()*230;particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-80,life:.65+Math.random()*.6,max:1.3,size:3+Math.random()*6,rot:Math.random()*6,color:i%3?'#ddff85':'#fff5d3'})}}
-function release(){if(state!=='charging')return;state='result';resultAt=performance.now();autoAt=resultAt+1600;$('game').classList.remove('charging');const diff=Math.abs(power-center),success=diff<=windowSize/2,tooHard=power>center+windowSize/2;impactQuality=success?1-diff/(windowSize/2):0;resultKind=success?'good':tooHard?'bad':'soft';done.push(zone);let word,pointsLabel;if(success){const perfect=impactQuality>.77,points=Math.round((450+impactQuality*550)*combo);score+=points;if(perfect)perfects++;word=perfect?'CRAC PARFAIT !':'CRAAAC !';pointsLabel='+'+points.toLocaleString('fr-CH')+'  ·  COMBO ×'+combo;combo=Math.min(combo+1,5);showReaction(happy[(patient+zone)%happy.length]);$('status').textContent=perfect?'Geste impeccable. Léo a des mains en or.':'Bien joué ! Le geste suivant arrive.';burst(800,360,impactQuality);soundCrack(impactQuality)}else{combo=1;if(tooHard){lives--;word='AÏE !';pointsLabel='Trop fort · une chance en moins';showReaction('Doucement Léo, je suis pas une biscotte !');$('status').textContent='Dose ton geste : relâche plus tôt.';soundCrack(0,true)}else{word='MOUAIS…';pointsLabel='Pas de crac · aucun point';showReaction('Tu m’as juste fait un câlin, là.');$('status').textContent='Un peu plus de pression au prochain geste.'}}$('cracWord').textContent=word;$('cracWord').style.color=tooHard&&!success?'#ffb18b':'#dcff73';$('cracPoints').textContent=pointsLabel;$('crac').classList.remove('show');void $('crac').offsetWidth;$('crac').classList.add('show');$('instruction').textContent=success?'Quel beau craquement.':tooHard?'Le dosage, Léo. Le dosage.':'Un geste un peu timide.';setButton(lives<=0?'Voir le bilan':done.length===3?(patient===4?'Terminer':'Patient suivant'):'Geste suivant','Ou laisse Léo enchaîner');update()}
-function next(){if(state==='idle'||state==='ended'){initAudio();reset();return}if(state!=='result')return;if(lives<=0||done.length===3&&patient===4){finish();return}if(done.length===3){patient++;done=[];zone=0;showReaction(patients[patient].quote);$('status').textContent='Patient suivant. Attention, le curseur accélère.'}else{zone=[0,1,2].find(i=>!done.includes(i));$('reaction').classList.remove('show');$('status').textContent='Léo change de prise. À toi de donner le tempo.'}state='ready';power=0;autoAt=Infinity;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';setButton('À toi de jouer');newWindow();update()}
-function finish(){state='ended';autoAt=Infinity;const record=score>best;if(record){best=score;try{localStorage.setItem('leo-osteo-record',String(best))}catch{}}$('record').textContent=best.toLocaleString('fr-CH');modalMode='end';$('modalLabel').textContent=record?'NOUVEAU RECORD':'LE CABINET FERME';$('modalTitle').innerHTML=lives<=0?'On range les mains.<br>On garde le sourire.':score>12000?'Léo, légende<br>du craquement.':'Une belle garde,<br>docteur du crac.';$('modalBody').innerHTML=`<div class="bigscore">${score.toLocaleString('fr-CH')}</div><div class="ranks"><span>${perfects} cracs parfaits</span><span>${patient+1} / 5 patients</span></div><p>${perfects>=5?'Défi réussi : au moins cinq cracs parfaits !':'Prochain défi : réussir cinq cracs parfaits.'}</p>`;$('modalAction').textContent='Encore une garde';$('modalClose').textContent='Revoir le cabinet';$('overlay').hidden=false;$('modalAction').focus()}
+function release(){if(state!=='charging')return;state='result';resultAt=performance.now();autoAt=resultAt+1600;$('game').classList.remove('charging');const diff=Math.abs(power-center),success=diff<=windowSize/2,tooHard=power>center+windowSize/2;impactQuality=success?1-diff/(windowSize/2):0;resultKind=success?'good':tooHard?'bad':'soft';done.push(zone);let word,pointsLabel;if(success){const perfect=impactQuality>.77,points=Math.round((450+impactQuality*550)*combo);score+=points;if(perfect)perfects++;word=perfect?'CRAC PARFAIT !':'CRAAAC !';pointsLabel='+'+points.toLocaleString('fr-CH')+'  ·  COMBO ×'+combo;combo=Math.min(combo+1,5);showReaction(happy[(patient+zone)%happy.length]);$('status').textContent=perfect?'Geste impeccable. Léo a des mains en or.':'Bien joué ! Le geste suivant arrive.';burst(800,360,impactQuality);soundCrack(impactQuality)}else{combo=1;if(tooHard){lives--;word='AÏE !';pointsLabel='Trop fort · une chance en moins';showReaction('Doucement Léo, je suis pas une biscotte !');$('status').textContent='Dose ton geste : relâche plus tôt.';soundCrack(0,true)}else{word='MOUAIS…';pointsLabel='Pas de crac · aucun point';showReaction('Tu m’as juste fait un câlin, là.');$('status').textContent='Un peu plus de pression au prochain geste.'}}$('cracWord').textContent=word;$('cracWord').style.color=tooHard&&!success?'#ffb18b':'#dcff73';$('cracPoints').textContent=pointsLabel;$('crac').classList.remove('show');void $('crac').offsetWidth;$('crac').classList.add('show');$('instruction').textContent=success?'Quel beau craquement.':tooHard?'Le dosage, Léo. Le dosage.':'Un geste un peu timide.';setButton(lives<=0?'Voir le bilan':done.length===3?(patient===patients.length-1?'Terminer':'Patient suivant'):'Geste suivant','Ou laisse Léo enchaîner');update()}
+function next(){if(state==='idle'||state==='ended'){initAudio();reset();return}if(state!=='result')return;if(lives<=0||done.length===3&&patient===patients.length-1){finish();return}if(done.length===3){patient++;done=[];zone=0;showReaction(patients[patient].quote);$('status').textContent='Patient suivant. Attention, le curseur accélère.'}else{zone=[0,1,2].find(i=>!done.includes(i));$('reaction').classList.remove('show');$('status').textContent='Léo change de prise. À toi de donner le tempo.'}state='ready';power=0;autoAt=Infinity;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';setButton('À toi de jouer');newWindow();update()}
+function finish(){state='ended';autoAt=Infinity;const record=score>best;if(record){best=score;try{localStorage.setItem('leo-osteo-record',String(best))}catch{}}$('record').textContent=best.toLocaleString('fr-CH');modalMode='end';$('modalLabel').textContent=record?'NOUVEAU RECORD':'LE CABINET FERME';$('modalTitle').innerHTML=lives<=0?'On range les mains.<br>On garde le sourire.':score>12000?'Léo, légende<br>du craquement.':'Une belle garde,<br>docteur du crac.';$('modalBody').innerHTML=`<div class="bigscore">${score.toLocaleString('fr-CH')}</div><div class="ranks"><span>${perfects} cracs parfaits</span><span>${patient+1} / ${patients.length} patients</span></div><p>${perfects>=5?'Défi réussi : au moins cinq cracs parfaits !':'Prochain défi : réussir cinq cracs parfaits.'}</p>`;$('modalAction').textContent='Encore une garde';$('modalClose').textContent='Revoir le cabinet';$('overlay').hidden=false;$('modalAction').focus()}
 function help(){if(state==='charging'){state='ready';power=0;actionGesture=false;$('game').classList.remove('charging');setButton('À toi de jouer');$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';update()}pauseAt=performance.now();modalMode='help';$('modalLabel').textContent='LE BON TIMING';$('modalTitle').innerHTML='Léo fait le geste.<br>Tu donnes le tempo.';$('modalBody').innerHTML=(tapMode?'<p>Touche le bouton une fois pour lancer le curseur. Touche-le à nouveau au milieu de la zone verte.</p>':'<p>Maintiens le bouton ou la barre espace et relâche au milieu de la zone verte.</p>')+'<p>Choisis une zone avant de jouer. Enchaîne les réussites pour monter jusqu’à ×5.</p><p>Le curseur devient plus rapide à chaque patient. Trois gestes trop forts terminent la partie.</p><p>La scène est volontairement exagérée : c’est un jeu, sans valeur de formation médicale.</p>';$('modalAction').textContent=state==='idle'||state==='ended'?'Ouvrir le cabinet':'Reprendre';$('modalClose').textContent='Retour au cabinet';$('overlay').hidden=false;$('modalAction').focus()}
 function closeModal(){if(modalMode==='help'&&state==='result')autoAt+=performance.now()-pauseAt;$('overlay').hidden=true;if(state==='ended'){setButton('Rejouer','Une nouvelle garde');$('action').disabled=false}$('action').focus()}
 const action=$('action');action.addEventListener('pointerdown',e=>{if(!tapMode&&state==='ready'&&$('overlay').hidden){e.preventDefault();actionGesture=true;action.setPointerCapture(e.pointerId);begin()}});action.addEventListener('pointerup',()=>{if(!tapMode)release()});action.addEventListener('pointercancel',()=>{actionGesture=false;if(state==='charging'){state='ready';power=0;$('game').classList.remove('charging');setButton('À toi de jouer');update()}});action.addEventListener('click',e=>{if(tapMode){if(state==='ready')begin();else if(state==='charging')release();else next();return}if(actionGesture){actionGesture=false;e.preventDefault();return}next()});
@@ -107,7 +124,7 @@ function softwareRenderer(T,canvas){
  }
  function buffers(mesh){
   let cached=snapshots.get(mesh);
-  if(cached)return cached;
+  if(cached){cached.base=mesh.material.color.getHex();return cached;}
   const geo=mesh.geometry,n=geo.attributes.position.count;
   const ids=geo.index.array;
   cached={ids,position:geo.attributes.position.array,normal:geo.attributes.normal.array,
@@ -119,7 +136,15 @@ function softwareRenderer(T,canvas){
  }
  function draw(mesh){
   const g=mesh.geometry,b=buffers(mesh);
-  const {position:p,normal:n,ids,xyzw:v,base,body,shirt,used}=b;
+  const {position:p,normal:n,ids,xyzw:v,base,body,used}=b;
+  const attribute=g.attributes.color;
+  if(attribute&&(!b.rgb||b.colorVersion!==attribute.version)){
+   const src=attribute.array, rgb=new Uint8ClampedArray(src.length);
+   for(let k=0;k<src.length;k++)rgb[k]=255*(src[k]<=.0031308?12.92*src[k]:1.055*Math.pow(src[k],1/2.4)-.055);
+   b.rgb=rgb;b.colorVersion=attribute.version;
+   b.normal=g.attributes.normal.array;
+  }
+  const rgb=b.rgb,look=mesh.userData.look,native=g.attributes.nativePosition?.array,fabric=g.attributes.fabricTone?.array;
   const bones=mesh.skeleton,weights=g.attributes.skinWeight?.array,idx=g.attributes.skinIndex?.array;
   if(bones)bones.update();
   // MakeHuman binds at the origin. The bone palette already includes world transforms.
@@ -127,7 +152,7 @@ function softwareRenderer(T,canvas){
   const count=used?used.length:p.length/3;
   for(let k=0;k<count;k++){
    const i=used?used[k]:k,j=3*i,l=4*i;
-   const x=p[j],y=p[j+1],z=p[j+2],u=n[j],a=n[j+1],c=n[j+2];
+   const x=p[j],y=p[j+1],z=p[j+2],u=b.normal[j],a=b.normal[j+1],c=b.normal[j+2];
    let X=0,Y=0,Z=0,nx=0,ny=0,nz=0;
    for(let pass=0;pass<(bones?4:1);pass++){
     const f=bones?weights[l+pass]:1;
@@ -146,7 +171,7 @@ function softwareRenderer(T,canvas){
    v[l+1]=height*.5*(1-(view[1]*X+view[5]*Y+view[9]*Z+view[13])*iz);
    v[l+2]=iz;
    const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz+.00001);
-   v[l+3]=.68+inv*(.07*ny+.43*Math.max(0,-.39*nx+.79*ny+.47*nz)+.21*Math.max(0,.58*nx+.62*ny-.52*nz));
+   v[l+3]=.49+inv*(.08*ny+.67*Math.max(0,-.39*nx+.79*ny+.47*nz)+.23*Math.max(0,.58*nx+.62*ny-.52*nz));
   }
   for(let k=0;k<ids.length;k+=3){
    const i=ids[k],j=ids[k+1],l=ids[k+2],A=i*4,B=j*4,C=l*4;
@@ -164,15 +189,29 @@ function softwareRenderer(T,canvas){
      const r=1-u-q;if(u<-.000001||q<-.000001||r<-.000001)continue;
      const o=x+width*y,d=u*v[A+2]+q*v[B+2]+r*v[C+2];if(d<=depth[o])continue;
      depth[o]=d;
-     let color=base;
-     if(body){
-      const h=u*p[3*i+1]+q*p[3*j+1]+r*p[3*l+1],a=Math.abs(u*p[3*i]+q*p[3*j]+r*p[3*l]);
-      if(h<.105)color=0xe2e6dc;
-      else if(h<1.005&&a<.31)color=shirt?0x273d47:0x374c61;
-      else if(shirt&&h>=1.005&&h<1.55-.13*Math.max(0,1-a/.08)&&(a<.245||h>1.365))color=0x32616b;
-     }
-     const f=v[A+3]*u+v[B+3]*q+v[C+3]*r;
-     const t=o*4;pixels[t]=(color>>16)*f;pixels[t+1]=((color>>8)&255)*f;pixels[t+2]=(color&255)*f;pixels[t+3]=255;
+     const f=v[A+3]*u+v[B+3]*q+v[C+3]*r,t=o*4;
+     if(look){const ia=i*3,ib=j*3,ic=l*3;
+      const xx=native[ia]*u+native[ib]*q+native[ic]*r,aa=Math.abs(xx),yy=native[ia+1]*u+native[ib+1]*q+native[ic+1]*r,zz=native[ia+2]*u+native[ib+2]*q+native[ic+2]*r;
+      const cut=look.cut, sm=(a,b,t)=>{const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)};
+      const neck=1.526+((cut===0?1.55-.13*Math.max(0,1-aa/.08):1.511+.023*sm(.04,.092,aa))-1.526)*sm(-.02,.04,zz);
+      const sleeve=cut===2?.167+.022*sm(1.39,1.49,yy):cut===3?.26:.253;
+      let color=null,shade=f*(fabric[i]*u+fabric[j]*q+fabric[l]*r);
+      if(yy<.105)color=0xd4d1c6;
+      else if(yy<1.005&&aa<.31){color=look.pants;if(yy>.983)shade*=.7;}
+      else if(yy>=1.005&&yy<neck&&aa<sleeve){
+       color=look.shirt;if(yy>neck-.012)shade*=.73;
+       if(cut===3&&Math.abs(aa-.145)<.009)color=0xded7be;
+       if(cut===4&&aa<.008&&yy>1.36&&zz>0)shade*=.63;
+       if(cut===0&&zz>.08&&xx>.065&&xx<.139&&yy>1.36&&yy<1.409&&(yy>1.4||xx<.073||xx>.131))shade*=.7;
+      }
+      if(color!==null){pixels[t]=(color>>16)*shade;pixels[t+1]=((color>>8)&255)*shade;pixels[t+2]=(color&255)*shade;}
+      else{pixels[t]=(rgb[ia]*u+rgb[ib]*q+rgb[ic]*r)*f;pixels[t+1]=(rgb[ia+1]*u+rgb[ib+1]*q+rgb[ic+1]*r)*f*.985;pixels[t+2]=(rgb[ia+2]*u+rgb[ib+2]*q+rgb[ic+2]*r)*f*.95}
+     }else if(rgb){const ia=i*3,ib=j*3,ic=l*3;
+      pixels[t]=(rgb[ia]*u+rgb[ib]*q+rgb[ic]*r)*f;
+      pixels[t+1]=(rgb[ia+1]*u+rgb[ib+1]*q+rgb[ic+1]*r)*f*.985;
+      pixels[t+2]=(rgb[ia+2]*u+rgb[ib+2]*q+rgb[ic+2]*r)*f*.95;
+     }else{pixels[t]=(base>>16)*f;pixels[t+1]=((base>>8)&255)*f;pixels[t+2]=(base&255)*f;}
+     pixels[t+3]=255;
     }
    }
   }
@@ -194,7 +233,7 @@ function softwareRenderer(T,canvas){
 }
 
 async function start3D(){
- $('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement des modèles humains</strong><p>Maillage anatomique, squelette et doigts articulés…</p>';
+ $('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement des modèles humains</strong><p>Huit patients, mains articulées et expressions faciales…</p>';
  const T=await import('./vendor/three.module.js');
  const response=await fetch('./assets/makehuman-male.json');if(!response.ok)throw Error('Le modèle humain ne peut pas être chargé');const data=await response.json();
  const contextOptions={alpha:true,antialias:true,depth:true,stencil:true};
@@ -204,11 +243,11 @@ async function start3D(){
   renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
   renderer.outputColorSpace=T.SRGBColorSpace;
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  }else renderer=softwareRenderer(T,canvas);
  const scene=new T.Scene();scene.background=new T.Color('#c4d0cc');scene.fog=new T.Fog('#c4d0cc',6,15);const camera=new T.PerspectiveCamera(34,1,.05,30);
- scene.add(new T.HemisphereLight('#f6f3e9','#798b85',2.0));const key=new T.DirectionalLight('#fff2de',3.1);key.position.set(-2.5,5,3);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.6;key.shadow.camera.bottom=-2.6;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);const fill=new T.DirectionalLight('#e5f0ff',1.5);fill.position.set(2.8,3,-2.5);scene.add(fill);
+ scene.add(new T.HemisphereLight('#f6f3e9','#91847e',1.38));const key=new T.DirectionalLight('#fff2de',3.5);key.position.set(-2.5,5,3);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.6;key.shadow.camera.bottom=-2.6;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);const fill=new T.DirectionalLight('#e5f0ff',1.1);fill.position.set(2.8,3,-2.5);scene.add(fill);
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
  const material=(color,roughness=.8)=>new T.MeshStandardMaterial({color,roughness,metalness:0});
  function cube(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
@@ -225,24 +264,144 @@ async function start3D(){
  }
  const baseGeo=new T.BufferGeometry();baseGeo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));baseGeo.setIndex(data.indices);baseGeo.computeVertexNormals();baseGeo.setAttribute('skinIndex',new T.Uint16BufferAttribute(data.skinIndices,4));baseGeo.setAttribute('skinWeight',new T.Float32BufferAttribute(data.skinWeights,4));
  const boneDefs=new Map(data.bones.map(b=>[b.name,b])),boneIndex=new Map(data.bones.map((b,i)=>[b.name,i]));
- function colorRegion(index,role){const y=data.positions[index*3+1],x=Math.abs(data.positions[index*3]);let dominant=0,weight=-1;for(let j=0;j<4;j++)if(data.skinWeights[index*4+j]>weight){weight=data.skinWeights[index*4+j];dominant=data.skinIndices[index*4+j]}const name=data.bones[dominant].name;
-  if(/finger|wrist|metacarpal|lowerarm|neck|head|eye|jaw|oris|oculi|special|levator|risorius|temporalis|tongue/.test(name))return 0;
-  if(y<.105)return 3;if(y<1.005)return 2;if(role==='patient')return 0;return 1;
+ // Original art direction: grounded proportions, sculpted faces and hand-painted material detail.
+ const smooth=(lo,hi,v)=>ease((v-lo)/(hi-lo));
+ const bump=(v,c,w)=>Math.exp(-Math.pow((v-c)/w,2));
+ function hairMask(p,x,y,z){
+  const a=Math.abs(x),front=smooth(.075,.129,z),side=smooth(.056,.089,a);
+  let edge=1.683+front*.087+side*.031;
+  if(p.style==='buzz')edge+=.014;
+  if(p.style==='recede')edge+=front*(.031+.034*side);
+  if(p.style==='side')edge+=front*(.008+.017*Math.sin(x*28));
+  if(p.style==='crest')edge+=front*.012*Math.cos(x*36);
+  if(p.style==='sweep')edge+=front*(.024*Math.sin(x*28)-.009);
+  if(p.style==='bob')edge-= (1-front)*.045+side*.008;
+  if(p.style==='curl')edge-= (1-front)*.011;
+  return smooth(edge-.003,edge+.003,y)*(1-smooth(.096,.11,a));
  }
- function makeActor(role){const group=new T.Group(),bones=new Map(),geo=baseGeo.clone(),indices=[[],[],[],[]],colors=[];scene.add(group);
+ function decorate(actor,p){
+  const g=actor.mesh.geometry,pos=g.attributes.position,col=g.attributes.color,original=baseGeo.attributes.position;
+  const skin=new T.Color(p.skin),hair=new T.Color(p.hair),shirt=new T.Color(p.shirt),pants=new T.Color(p.pants);
+  const fabric=g.attributes.fabricTone;
+  const shoe=new T.Color('#d7d4c8'),lip=new T.Color(p.feminine?'#9e5c58':'#98574b'),brow=hair.clone().multiplyScalar(.67),seam=shirt.clone().multiplyScalar(.62);
+  const pink=new T.Color('#b86c5b'),dark=new T.Color('#48322d'),c=new T.Color(),hcol=new T.Color();
+  for(let i=0;i<pos.count;i++){
+   const x=original.getX(i),y=original.getY(i),z=original.getZ(i),a=Math.abs(x);
+   const n=baseGeo.attributes.normal,ny=n.getY(i),nz=n.getZ(i);
+   const h=hairMask(p,x,y,z),front=smooth(.075,.141,z),facial=smooth(1.55,1.59,y)*(1-smooth(1.722,1.755,y))*front;
+   const lower=bump(y,1.616,.043),nose=bump(a,0,.027)*bump(y,1.663,.029)*front;
+   const body=bump(y,1.16,.13)*(1-smooth(.15,.239,a));
+   // The hands, ear contact, shoulder and spine support surfaces retain the tested dimensions.
+   let px=x*(1+p.jaw*facial*lower+p.build*body),py=y,pz=z+p.nose*.018*nose;
+   if(p.feminine){px*=1-.105*facial*lower;py+=.006*facial*lower;pz+=.032*bump(y,1.34,.065)*bump(a,.085,.058)*smooth(.06,.15,z)}
+   const volume=p.style==='curl'?.022:p.style==='bob'?.017:p.style==='sweep'?.015:p.style==='crest'?.025:p.style==='side'?.012:.002;
+   // Extra hair volume concentrated at the crown, away from Léo's fingers.
+   const top=h*smooth(1.738,1.787,y),wave=p.style==='curl'?(.75+.25*Math.cos(x*155+z*128)):(.85+.15*Math.cos(x*82+z*42));
+   px+=n.getX(i)*volume*top*wave;py+=ny*volume*top*wave;pz+=nz*volume*top*wave;
+   pos.setXYZ(i,px,py,pz);
+   const texture=Math.sin(x*245+y*339+z*195)*Math.sin(x*117-y*217+z*281);
+   c.copy(skin).multiplyScalar(1+.055*texture);
+   if(y>1.575&&y<1.75&&front>0){
+    const cheek=bump(a,.051,.027)*bump(y,1.658,.036)*front;
+    c.lerp(pink,.22*cheek);
+    const eye=bump(a,.035,.025)*bump(y,1.684,.012)*front;
+    c.lerp(dark,eye*(.15+.27*p.age));
+    const arch=1.710+.006*bump(a,.033,.020);
+    const eyebrow=bump(y,arch,p.feminine?.0027:.0046)*smooth(.012,.023,a)*(1-smooth(.054,.066,a))*smooth(.115,.145,z);
+    c.lerp(brow,Math.min(1,eyebrow*1.7));
+    const mouth=bump(y,1.619+.004*smooth(0,.025,a),.0055)*(1-smooth(.019,.031,a))*smooth(.145,.16,z);
+    c.lerp(lip,mouth*(p.feminine?1:.8));
+    const moustache=bump(y,1.636,.008)*smooth(.003,.012,a)*(1-smooth(.022,.038,a))*front;
+    const beard=(1-smooth(1.637,1.656,y))*smooth(1.568,1.592,y)*smooth(.026,.098,z);
+    c.lerp(hair,Math.min(.86,p.beard*(beard*.94+moustache*.83)*(.87+.13*texture)));
+    const crease=(bump(y,1.735,.002)+bump(y,1.748,.002))*(1-smooth(.033,.059,a))*front;
+    c.lerp(dark,Math.min(.25,crease*p.age*.17));
+   }
+   if(h>.001){const streak=.82+.17*Math.cos(x*143+z*77+Math.sin(y*130)*1.8)+.045*texture;hcol.copy(hair).multiplyScalar(streak);c.lerp(hcol,h)}
+   const fold=.96+.13*Math.sin(y*61+x*21+z*18)*Math.sin(x*32-z*23);
+   fabric.setX(i,fold+.022*texture);
+   col.setXYZ(i,c.r,c.g,c.b);
+  }
+  pos.needsUpdate=true;col.needsUpdate=true;fabric.needsUpdate=true;g.computeVertexNormals();
+  const cut=({scrub:0,tee:1,tank:2,sport:3,polo:4})[p.cut];
+  actor.mesh.userData.look={cut,shirt:shirt.getHex(),pants:pants.getHex()};
+  actor.uniforms.uCut.value=cut;actor.uniforms.uShirt.value.copy(shirt);actor.uniforms.uPants.value.copy(pants);
+  // Original hairstyles built into the 3D head rig, with the sides kept clear for the hands.
+  const head=actor.bones.get('head');
+  for(const m of actor.accessories){head.remove(m);m.geometry.dispose();m.material.dispose()}
+  actor.accessories=[];
+  function accessory(geo,color,x,y,z,sx=1,sy=1,sz=1,rot=0){
+   const m=new T.Mesh(geo,material(color,.92));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rot;head.add(m);actor.accessories.push(m);return m;
+  }
+  if(p.feminine){
+   const high=p.style==='bob', curly=p.style==='curl';
+   const size=high?.047:curly?.039:.043;
+   const bunGeo=new T.SphereGeometry(size,24,16),bp=bunGeo.attributes.position;
+   for(let i=0;i<bp.count;i++){
+    const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),r=1+.055*Math.sin(x*340+y*170+z*250);
+    bp.setXYZ(i,x*r,y*r,z*r);
+   }
+   bunGeo.computeVertexNormals();
+   accessory(bunGeo,p.hair,0,high?.145:.111,-.075,1,curly?1:.88,.92);
+   accessory(new T.SphereGeometry(.028,20,12),'#342b2c',0,high?.136:.108,-.043,1,.42,1);
+  }
+  if(p.glasses){
+   for(const side of [-1,1])accessory(new T.TorusGeometry(.024,.0019,6,32),'#323637',side*.032,.041,.115,1,.63,1);
+   accessory(new T.BoxGeometry(.016,.003,.003),'#323637',0,.043,.115);
+  }
+
+  for(const m of actor.irises)m.material.color.set(p.eyes);
+  actor.profile=p;
+ }
+ // Subtle expressions on the existing facial rig, alongside the original full-body animation.
+ function expression(a,tense,relief,blink,concentration){
+  for(const side of ['L','R']){
+   const s=side==='L'?1:-1;
+   for(const name of ['oculi01','oculi02','oris03','oris04','levator04','risorius03']){
+    const b=a.bones.get(name+'.'+side),def=boneDefs.get(name+'.'+side),pr=boneDefs.get(def.parent);
+    b.position.copy(V(...def.head).sub(V(...pr.head)));
+    if(name==='oculi01')b.position.y+=.0025*tense-.0018*concentration-.0021*blink;
+    if(name==='oculi02')b.position.y-=.0016*blink+.0015*tense;
+    if(name==='oris03'){b.position.x+=s*(.0035*relief-.001*tense);b.position.y+=.004*relief-.002*tense;}
+    if(name==='oris04')b.position.y+=.0012*relief;
+    if(name==='levator04')b.position.y+=.002*relief+.001*tense;
+    if(name==='risorius03')b.position.x+=s*.0025*relief;
+   }
+  }
+  a.bones.get('jaw').rotation.x=.055*tense+.018*relief;
+  a.group.updateMatrixWorld(true);
+ }
+
+ const FABRIC='varying vec3 vNative;varying float vFabric;\nuniform vec3 uShirt;uniform vec3 uPants;uniform float uCut;\nfloat fabricBump(float v,float c,float w){float d=(v-c)/w;return exp(-d*d);}\nvec3 clothes(vec3 skin){\n float a=abs(vNative.x);float y=vNative.y;float z=vNative.z;\n if(y<.105)return vec3(.66,.64,.58)*vFabric;\n if(y<1.005&&a<.31)return uPants*vFabric*(1.-.38*fabricBump(y,.995,.012));\n float neck=uCut<.5?1.55-.13*max(0.,1.-a/.080):1.511+.023*smoothstep(.04,.092,a);\n neck=mix(1.526,neck,smoothstep(-.02,.04,z));\n float sleeve=uCut>1.5&&uCut<2.5?.167+.022*smoothstep(1.39,1.49,y):uCut>2.5&&uCut<3.5?.26:.253;\n if(y>=1.005&&y<neck&&a<sleeve){\n  vec3 c=uShirt*vFabric*(1.-.31*fabricBump(y,neck-.006,.005));\n  if(uCut>2.5&&uCut<3.5)c=mix(c,vec3(.72,.69,.56),.86*fabricBump(a,.145,.007));\n  if(uCut>3.5&&a<.008&&y>1.36&&z>0.)c*=.63;\n  if(uCut<.5&&z>.08&&vNative.x>.065&&vNative.x<.139&&y>1.36&&y<1.409)c*=1.-.33*max(fabricBump(y,1.404,.003),max(fabricBump(vNative.x,.069,.003),fabricBump(vNative.x,.135,.003)));\n  return c;\n }\n return skin;\n}\n';
+
+ function makeActor(role){
+  const group=new T.Group(),bones=new Map(),geo=baseGeo.clone(),irises=[];scene.add(group);
   for(const def of data.bones){const b=new T.Bone();b.name=def.name;bones.set(def.name,b)}
   for(const def of data.bones){const b=bones.get(def.name),p=def.parent&&boneDefs.get(def.parent);b.position.copy(V(...def.head).sub(p?V(...p.head):V()));if(def.parent)bones.get(def.parent).add(b);else group.add(b)}
-  for(let i=0;i<data.indices.length;i+=3){const tri=data.indices.slice(i,i+3),region=colorRegion(tri[0],role);indices[region].push(...tri)}let at=0;geo.clearGroups();const ordered=[];indices.forEach((list,i)=>{geo.addGroup(at,list.length,i);ordered.push(...list);at+=list.length});geo.setIndex(ordered);
-  for(let i=0;i<data.positions.length/3;i++){const p=V().fromArray(data.positions,i*3),n=baseGeo.attributes.normal;let c=new T.Color('#ffffff');if(colorRegion(i,role)===0){const shade=1+Math.sin(p.x*171+p.y*243+p.z*317)*.017;c.setRGB(shade,shade,shade);if(Math.abs(p.x)<.026&&p.y>1.615&&p.y<1.640&&p.z>.14)c.multiply(new T.Color('#ead5ca'))}colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const skin=material(role==='therapist'?'#d4a181':'#c59879',.61);skin.vertexColors=true;skin.onBeforeCompile=shader=>{shader.uniforms.uTherapist={value:role==='therapist'?1:0};shader.uniforms.uShirt={value:new T.Color('#32616b')};shader.uniforms.uPants={value:new T.Color(role==='therapist'?'#273d47':'#374c61')};shader.uniforms.uShoe={value:new T.Color('#e2e6dc')};shader.vertexShader='varying vec3 vNativePosition;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNativePosition=position;');shader.fragmentShader='varying vec3 vNativePosition;uniform float uTherapist;uniform vec3 uShirt,uPants,uShoe;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat ny=vNativePosition.y;float nx=abs(vNativePosition.x);bool shoe=ny<0.105;bool pants=ny<1.005&&nx<0.31;float neckCut=1.55-0.13*max(0.0,1.0-nx/0.080);bool shirt=uTherapist>0.5&&ny>=1.005&&ny<neckCut&&(nx<0.245||ny>1.365);if(shoe)diffuseColor.rgb=uShoe;else if(pants)diffuseColor.rgb=uPants;else if(shirt)diffuseColor.rgb=uShirt;');shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(shirt||pants)roughnessFactor=0.94;');};skin.customProgramCacheKey=()=>role;geo.clearGroups();geo.setIndex(data.indices);const mesh=new T.SkinnedMesh(geo,skin);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);group.updateMatrixWorld(true);const skeleton=new T.Skeleton(data.bones.map(d=>bones.get(d.name)));mesh.bind(skeleton);mesh.normalizeSkinWeights();
-  // The scalp is a thin copy of the imported head surface, not a primitive head.
-  const hairIndices=[];for(let i=0;i<data.indices.length;i+=3){let ids=data.indices.slice(i,i+3),ok=ids.every(id=>{let x=data.positions[id*3],y=data.positions[id*3+1],z=data.positions[id*3+2];return y>(z>.09?1.766:z<.045?1.687:1.727)&&Math.abs(x)<.105});if(ok)hairIndices.push(...ids)}
-  const hg=baseGeo.clone(),hp=hg.attributes.position,hn=hg.attributes.normal;for(let i=0;i<hp.count;i++)hp.setXYZ(i,hp.getX(i)+hn.getX(i)*.002,hp.getY(i)+hn.getY(i)*.002,hp.getZ(i)+hn.getZ(i)*.002);hg.setIndex(hairIndices);const hair=new T.SkinnedMesh(hg,material(role==='therapist'?'#3b2e27':'#514035',.95));hair.frustumCulled=false;hair.castShadow=true;group.add(hair);hair.bind(skeleton,mesh.bindMatrix);
-  for(const side of ['L','R']){const eye=new T.Group(),ball=new T.Mesh(new T.SphereGeometry(.0095,20,14),material('#dddcd2',.28)),iris=new T.Mesh(new T.SphereGeometry(.005,20,12),material('#536458',.32));iris.scale.z=.22;iris.position.z=.0085;const pupil=new T.Mesh(new T.SphereGeometry(.0018,14,10),material('#172422',.2));pupil.scale.z=.25;pupil.position.z=.009;eye.add(ball,iris,pupil);bones.get('eye.'+side).add(eye)}
-  const support=[];if(role==='patient')for(let i=0;i<data.positions.length/3;i++){let x=data.positions[i*3],y=data.positions[i*3+1],z=data.positions[i*3+2];if(Math.abs(x)<.24&&y>.56&&y<1.04)support.push(i)}
-  return {role,group,bones,mesh,skeleton,support};
+  geo.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
+  geo.setAttribute('nativePosition',baseGeo.attributes.position);
+  geo.setAttribute('fabricTone',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count),1));
+  const skin=material('#ffffff',.83);skin.vertexColors=true;
+  const uniforms={uCut:{value:0},uShirt:{value:new T.Color('#235b63')},uPants:{value:new T.Color('#273a43')}};
+  skin.onBeforeCompile=shader=>{
+   Object.assign(shader.uniforms,uniforms);
+   shader.vertexShader='attribute vec3 nativePosition;attribute float fabricTone;varying vec3 vNative;varying float vFabric;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNative=nativePosition;vFabric=fabricTone;');
+   shader.fragmentShader=FABRIC+'\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=clothes(diffuseColor.rgb);');
+  };
+  skin.customProgramCacheKey=()=> 'leo-clothes-v2';
+
+  const mesh=new T.SkinnedMesh(geo,skin);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);group.updateMatrixWorld(true);
+  const skeleton=new T.Skeleton(data.bones.map(d=>bones.get(d.name)));mesh.bind(skeleton);mesh.normalizeSkinWeights();
+  for(const side of ['L','R']){
+   const eye=new T.Group(),ball=new T.Mesh(new T.SphereGeometry(.0095,20,14),material('#e6ddd0',.42)),iris=new T.Mesh(new T.SphereGeometry(.005,20,12),material('#536458',.32));
+   iris.scale.z=.22;iris.position.z=.0085;const pupil=new T.Mesh(new T.SphereGeometry(.0018,14,10),material('#172422',.2));pupil.scale.z=.25;pupil.position.z=.009;eye.add(ball,iris,pupil);bones.get('eye.'+side).add(eye);irises.push(iris);
+  }
+  const support=[];if(role==='patient')for(let i=0;i<data.positions.length/3;i++){let x=data.positions[i*3],y=data.positions[i*3+1];if(Math.abs(x)<.24&&y>.56&&y<1.04)support.push(i)}
+  return {role,group,bones,mesh,skeleton,support,irises,uniforms,accessories:[],profile:null};
  }
- const patientActor=makeActor('patient'),leo=makeActor('therapist');
+ const patientActor=makeActor('patient'),leo=makeActor('therapist');decorate(leo,leoLook);decorate(patientActor,patients[0]);
  function resetActor(a){for(const b of a.bones.values())b.quaternion.identity()}
  function world(a,name){return a.bones.get(name).getWorldPosition(V())}
  function setWorldQ(a,name,q){const b=a.bones.get(name),pq=b.parent.getWorldQuaternion(Q());b.quaternion.copy(pq.invert().multiply(q))}
@@ -369,7 +528,7 @@ async function start3D(){
  function frame(t){
   now=t;
   if(state==='charging'&&$('overlay').hidden){
-   power=Math.min(100,(t-chargeAt)/1000*(100+patient*20));
+   power=Math.min(100,(t-chargeAt)/1000*(100+patient*13));
    $('needle').style.left=power+'%';$('powerText').textContent=Math.round(power)+' %';
    if(power>=100)release();
   }
@@ -396,15 +555,21 @@ async function start3D(){
    canvas.setAttribute('aria-label',["La tête tourne entre les mains de Léo, le visage reste dégagé.","Léo pose une main sur chaque épaule depuis l’arrière.","Le dos se courbe vers l’avant et se redresse sous les mains de Léo."][z]);
   }
   // Avoid recalculating a static pose while waiting for the next tap.
-  const key=z+'|'+pressure+'|'+hit+'|'+nod;
+  const appearance=demo?roster[Math.floor(sec/15.6)%roster.length]:patients[patient];
+  const blink=1-ease(Math.abs((sec%4.7)-2.2)/.12);
+  const relief=(demo||resultKind==='good')&&age>=0?ease((age-.23)/.25)*(1-ease((age-1.15)/.43)):0;
+  const tense=Math.min(1,pressure*.88+hit*((!demo&&resultKind==='bad')?1:.5));
+  const key=z+'|'+pressure+'|'+hit+'|'+nod+'|'+appearance.name+'|'+Math.round(blink*6)+'|'+Math.round(relief*12);
   if(key!==lastPose||lastAspect!==camera.aspect){
    lastPose=key;lastAspect=camera.aspect;
    // Counterturn slightly during the charge, then rotate into the opposite pose.
    const torsoLean = back ? .075 + .065*pressure + .69*hit
      : z===1 ? .032*pressure + .218*hit : .022*pressure + .026*hit;
    const yaw = z===0 ? -.035 + .32*pressure - .823*hit : 0;
+   if(patientActor.profile!==appearance){decorate(patientActor,appearance)}
    seatPatient(torsoLean,yaw,z,nod);
    poseLeo(z,pressure,hit);
+   expression(patientActor,tense,relief,blink,0);expression(leo,hit*.28,relief*.5,blink*.9,pressure*.75+.15);
    // Keep the camera still. Frame the face more tightly and show the back in profile.
    const angle = back ? 2.19 : z===1 ? -.53 : -.325;
    const dist = z===0 ? Math.max(1.21,1.16/camera.aspect)
