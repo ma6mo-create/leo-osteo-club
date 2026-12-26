@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e33"><title>Léo Ostéo Club — Les consultations de Léo</title><style>
-:root{--ink:#102e33;--lime:#dcff73;--cream:#f5f5e9;--orange:#ffb75c}*{box-sizing:border-box}body{margin:0;background:#102e33;color:var(--cream);font:16px/1.4 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:4px}button:disabled{cursor:default}button,body{-webkit-tap-highlight-color:transparent}.game{height:100svh;min-height:590px;position:relative;overflow:hidden;background:#aec1ba}.stage{position:absolute;inset:60px 0 100px}canvas{width:100%;height:100%;display:block}.vignette{pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,#0c282e44,transparent 40%),linear-gradient(0deg,#0a292f88,transparent 28%,transparent 80%,#0a292f33)}header{position:absolute;top:0;left:0;right:0;height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:24px;background:#102e33;box-shadow:0 4px 30px #061c2933;z-index:4}.brand{display:flex;align-items:center;gap:12px}.brandmark{color:var(--lime);border:1px solid #dcff7355;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:32px Georgia}.brand strong{font-size:20px;letter-spacing:2px}.brand small{display:block;font-size:10px;letter-spacing:3px;color:#b6c8c6}.scores{display:flex;gap:28px;align-items:center}.metric small{display:block;font-size:10px;color:#acc3c3;letter-spacing:1.5px}.metric b{font-size:23px;font-variant-numeric:tabular-nums}.metric.combo b{color:var(--lime)}.icon{border:1px solid #ffffff30;background:#ffffff09;color:#e9f0dd;border-radius:50%;width:37px;height:37px;font-size:18px}.icon[aria-pressed=true]{color:#ffbc89}.toptools{display:flex;gap:9px}.left{position:absolute;left:32px;top:110px;z-index:2;width:265px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:750;text-transform:uppercase;color:#27565c}.welcome h1{font-size:clamp(43px,4.8vw,76px);letter-spacing:-4px;line-height:.98;margin:12px 0 20px;color:#103338;font-weight:850}.welcome h1 span{color:#f7fae6;text-shadow:0 2px 10px #12363333}.welcome p{color:#24484b;max-width:240px;font-size:15px;font-weight:500}.demo{display:inline-flex;background:#ffffff90;border:1px solid #ffffff80;border-radius:30px;padding:6px 11px;margin-bottom:14px;color:#24494b;font-size:11px;letter-spacing:1px}.live{width:6px;height:6px;background:#527663;border-radius:50%;margin:5px 7px 0 0;animation:blink 2s infinite}.patient-card{color:#103338;background:#f7f9ebef;border:1px solid #ffffff99;border-radius:17px;padding:18px;box-shadow:0 8px 30px #133b3020;backdrop-filter:blur(12px)}.patient-card h2{font-size:23px;line-height:1.1;letter-spacing:-.6px;margin:8px 0}.patient-card p{font-size:13px;margin:0;color:#49615f}.patient-card .quote{font-style:italic;font-size:13px;margin-top:10px;min-height:35px}.progress{display:flex;gap:5px;margin-top:14px}.progress span{height:5px;flex:1;border-radius:5px;background:#164c4230}.progress .done{background:#649547}.progress .current{background:#d69a37}.zones{display:flex;gap:5px;margin-top:12px}.zones button{flex:1;border:0;border-radius:7px;background:#e0e8d9;padding:8px 3px;color:#30554d;font-size:11px;font-weight:650}.zones button.active{background:#173e3c;color:#e9ffab}.zones button:disabled:not(.active){opacity:.45}.welcome~.patient-card{margin-top:20px}.playing .welcome{display:none}.playing .patient-card{margin-top:0}.right{position:absolute;right:30px;top:110px;z-index:2;text-align:right}.lives{color:#124344;font-size:26px;letter-spacing:4px;text-shadow:0 1px 0 #fff5}.right small{font-size:10px;letter-spacing:1.6px;color:#21494d}.challenge{margin-top:22px;background:#123c3edd;color:#edf4e3;padding:12px 16px;border-radius:12px;text-align:left;font-size:12px;max-width:180px}.challenge b{display:block;font-size:17px;color:var(--lime);margin-top:3px}.reaction{position:absolute;z-index:3;left:57%;top:21%;transform:translateX(-50%);max-width:310px;background:#fcfcefe8;color:#193e3d;border:1px solid #fff;border-radius:20px 20px 20px 3px;padding:12px 19px;font-size:15px;font-weight:650;box-shadow:0 6px 25px #193c3520;transition:opacity .2s,transform .2s;opacity:0;pointer-events:none}.reaction.show{opacity:1;transform:translate(-50%,-8px)}.crac{position:absolute;left:59%;top:43%;z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%);white-space:nowrap}.crac b{font-size:clamp(50px,7vw,105px);line-height:1;font-weight:950;letter-spacing:-5px;color:var(--lime);-webkit-text-stroke:1px #174543;text-shadow:4px 5px 0 #174543,0 8px 28px #0a292955;display:block;transform:rotate(-8deg)}.crac small{display:block;margin-top:16px;font-size:21px;font-weight:800;color:white;text-shadow:0 2px 10px #0008}.crac.show{animation:cracPop 1.2s both}.dock{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 48px));z-index:4;display:grid;grid-template-columns:1fr 270px;gap:26px;background:#102e33f5;border:1px solid #ffffff30;border-radius:21px;padding:20px 24px;box-shadow:0 12px 50px #05242e55;backdrop-filter:blur(16px)}.meter-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}.meter-header b{font-size:16px;font-weight:650}.meter-header span{font-size:13px;font-variant-numeric:tabular-nums;color:#b8d0cc}.meter{height:22px;position:relative;background:linear-gradient(90deg,#36575b,#527264 55%,#bba361 86%,#e87c62 96%);border-radius:5px}.sweet{position:absolute;top:-3px;bottom:-3px;background:#d8ff77;border:1px solid #f4ffcc;border-radius:3px;box-shadow:0 0 15px #d8ff7730}.sweet:after{content:'';position:absolute;left:50%;height:100%;width:2px;background:#42714e}.needle{position:absolute;left:0;top:-7px;bottom:-7px;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 7px #001d22}.meter-footer{display:flex;justify-content:space-between;color:#b6c9c4;font-size:10px;letter-spacing:.7px;margin-top:10px}.action{border:0;color:#143d35;background:var(--lime);font-size:17px;font-weight:800;letter-spacing:-.2px;border-radius:12px;box-shadow:0 4px 0 #97b744;touch-action:none;user-select:none;position:relative}.action small{display:block;font-size:11px;font-weight:550;letter-spacing:.2px;margin-top:3px;color:#416137}.action:active{transform:translateY(3px);box-shadow:0 1px 0 #97b744}.action:disabled{background:#b7c891;box-shadow:0 4px 0 #7c9679}.statusline{position:absolute;bottom:164px;left:50%;transform:translateX(-50%);z-index:3;background:#0d3339e6;border-radius:22px;padding:7px 18px;font-size:12px;white-space:nowrap;color:#eaf3da;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis}.foot{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;color:#c2d0bf;letter-spacing:.4px}.overlay{position:fixed;inset:0;background:#0b272fd9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:22px;z-index:10}.overlay[hidden]{display:none}.modal{max-width:470px;width:100%;background:#163a3e;border:1px solid #d6edc333;border-radius:25px;padding:32px;text-align:center;box-shadow:0 20px 100px #001b2955}.modal .eyebrow{color:var(--lime)}.modal h2{font-size:39px;line-height:1.05;letter-spacing:-1.7px;margin:14px 0 20px}.modal p{color:#ccded6;font-size:15px}.modal .action{width:100%;padding:17px;margin-top:15px}.bigscore{font-size:65px;letter-spacing:-3px;font-weight:850;color:var(--lime)}.textbtn{border:0;background:none;color:#c3d4c6;padding:16px 5px 0;text-decoration:underline;font-size:13px}.ranks{display:flex;justify-content:center;gap:8px;margin:14px 0}.ranks span{background:#d8ff7716;border:1px solid #d8ff7733;border-radius:10px;padding:8px 14px;color:var(--lime);font-size:12px}.burst{animation:hudPop .3s}.charging .needle{box-shadow:0 0 15px #dcff73}.charging .action{background:#f4ffb6}.playing .demo{display:none}@keyframes blink{50%{opacity:.3}}@keyframes hudPop{50%{transform:scale(1.2)}}@keyframes cracPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(10deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}32%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1.05)}}@media(max-width:1000px){header{padding:0 22px}.left{left:22px;width:220px;top:100px}.welcome h1{font-size:54px}.welcome p{font-size:13px;max-width:200px}.right{right:22px;top:100px}.challenge{display:none}.patient-card{padding:14px}.scores{gap:20px}.dock{grid-template-columns:1fr 240px}}@media(max-width:700px){.game{min-height:580px}header{height:68px;padding:0 14px;gap:12px}.brandmark{height:35px;width:35px;font-size:26px;border-radius:10px}.brand strong{font-size:16px}.brand small{font-size:8px;letter-spacing:2px}.scores{gap:14px}.metric small{font-size:8px}.metric b{font-size:20px}.record{display:none}.toptools{gap:5px}.icon{height:30px;width:30px;font-size:15px}.left{left:14px;top:85px;width:166px}.welcome h1{font-size:42px;letter-spacing:-2px;margin:7px 0 10px}.welcome p{font-size:12px}.demo{font-size:9px;padding:4px 8px;margin-bottom:5px}.patient-card{padding:11px;border-radius:12px}.patient-card h2{font-size:18px}.patient-card p{font-size:11px}.patient-card .quote{font-size:11px;min-height:30px;margin-top:6px}.zones{gap:3px;margin-top:8px}.zones button{font-size:9px;padding:6px 2px}.progress{margin-top:10px}.patient-card .eyebrow{font-size:9px}.welcome~.patient-card{margin-top:12px}.right{right:14px;top:83px}.lives{font-size:21px;letter-spacing:2px}.right small{font-size:8px}.stage{inset:95px -25px 125px}.reaction{left:65%;top:30%;font-size:12px;max-width:180px;padding:9px 11px}.crac{left:60%;top:48%}.crac b{font-size:56px;letter-spacing:-3px}.crac small{font-size:17px}.dock{bottom:22px;width:calc(100% - 22px);padding:16px;grid-template-columns:1fr;gap:14px;border-radius:17px}.action{padding:12px;font-size:16px}.action small{font-size:10px;display:inline;margin-left:8px}.meter-header{margin-bottom:9px}.meter-header b{font-size:13px}.meter-header span{font-size:11px}.meter{height:18px}.meter-footer{margin-top:8px;font-size:8px}.statusline{bottom:214px;font-size:10px;padding:6px 12px}.foot{font-size:8px;bottom:5px}.playing .patient-card .quote{display:none}.playing .left{width:170px}.modal{padding:25px}.modal h2{font-size:34px}.modal p{font-size:14px}}@media(max-width:700px){.game:not(.playing) .patient-card{display:none}}@media(prefers-reduced-motion:reduce){.crac.show{animation:none;opacity:1}.live{animation:none}}
+:root{--ink:#102e33;--lime:#dcff73;--cream:#f5f5e9;--orange:#ffb75c}*{box-sizing:border-box}body{margin:0;background:#102e33;color:var(--cream);font:16px/1.4 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:4px}button:disabled{cursor:default}button,body{-webkit-tap-highlight-color:transparent}.game{height:100svh;min-height:590px;position:relative;overflow:hidden;background:#aec1ba}.stage{position:absolute;inset:60px 0 100px}canvas{width:100%;height:100%;display:block}.vignette{pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,#0c282e44,transparent 40%),linear-gradient(0deg,#0a292f88,transparent 28%,transparent 80%,#0a292f33)}header{position:absolute;top:0;left:0;right:0;height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:24px;background:#102e33;box-shadow:0 4px 30px #061c2933;z-index:4}.brand{display:flex;align-items:center;gap:12px}.brandmark{color:var(--lime);border:1px solid #dcff7355;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:32px Georgia}.brand strong{font-size:20px;letter-spacing:2px}.brand small{display:block;font-size:10px;letter-spacing:3px;color:#b6c8c6}.scores{display:flex;gap:28px;align-items:center}.metric small{display:block;font-size:10px;color:#acc3c3;letter-spacing:1.5px}.metric b{font-size:23px;font-variant-numeric:tabular-nums}.metric.combo b{color:var(--lime)}.icon{border:1px solid #ffffff30;background:#ffffff09;color:#e9f0dd;border-radius:50%;width:37px;height:37px;font-size:18px}.icon[aria-pressed=true]{color:#ffbc89}.toptools{display:flex;gap:9px}.left{position:absolute;left:32px;top:110px;z-index:2;width:265px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:750;text-transform:uppercase;color:#27565c}.welcome h1{font-size:clamp(43px,4.8vw,76px);letter-spacing:-4px;line-height:.98;margin:12px 0 20px;color:#103338;font-weight:850}.welcome h1 span{color:#f7fae6;text-shadow:0 2px 10px #12363333}.welcome p{color:#24484b;max-width:240px;font-size:15px;font-weight:500}.demo{display:inline-flex;background:#ffffff90;border:1px solid #ffffff80;border-radius:30px;padding:6px 11px;margin-bottom:14px;color:#24494b;font-size:11px;letter-spacing:1px}.live{width:6px;height:6px;background:#527663;border-radius:50%;margin:5px 7px 0 0;animation:blink 2s infinite}.patient-card{color:#103338;background:#f7f9ebef;border:1px solid #ffffff99;border-radius:17px;padding:18px;box-shadow:0 8px 30px #133b3020;backdrop-filter:blur(12px)}.patient-card h2{font-size:23px;line-height:1.1;letter-spacing:-.6px;margin:8px 0}.patient-card p{font-size:13px;margin:0;color:#49615f}.patient-card .quote{font-style:italic;font-size:13px;margin-top:10px;min-height:35px}.progress{display:flex;gap:5px;margin-top:14px}.progress span{height:5px;flex:1;border-radius:5px;background:#164c4230}.progress .done{background:#649547}.progress .current{background:#d69a37}.zones{display:flex;gap:5px;margin-top:12px}.zones button{flex:1;border:0;border-radius:7px;background:#e0e8d9;padding:8px 3px;color:#30554d;font-size:11px;font-weight:650}.zones button.active{background:#173e3c;color:#e9ffab}.zones button:disabled:not(.active){opacity:.45}.welcome~.patient-card{margin-top:20px}.playing .welcome{display:none}.playing .patient-card{margin-top:0}.right{position:absolute;right:30px;top:110px;z-index:2;text-align:right}.lives{color:#124344;font-size:26px;letter-spacing:4px;text-shadow:0 1px 0 #fff5}.right small{font-size:10px;letter-spacing:1.6px;color:#21494d}.challenge{margin-top:22px;background:#123c3edd;color:#edf4e3;padding:12px 16px;border-radius:12px;text-align:left;font-size:12px;max-width:180px}.challenge b{display:block;font-size:17px;color:var(--lime);margin-top:3px}.reaction{position:absolute;z-index:3;left:57%;top:21%;transform:translateX(-50%);max-width:310px;background:#fcfcefe8;color:#193e3d;border:1px solid #fff;border-radius:20px 20px 20px 3px;padding:12px 19px;font-size:15px;font-weight:650;box-shadow:0 6px 25px #193c3520;transition:opacity .2s,transform .2s;opacity:0;pointer-events:none}.reaction.show{opacity:1;transform:translate(-50%,-8px)}.crac{position:absolute;left:59%;top:43%;z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%);white-space:nowrap}.crac b{font-size:clamp(50px,7vw,105px);line-height:1;font-weight:950;letter-spacing:-5px;color:var(--lime);-webkit-text-stroke:1px #174543;text-shadow:4px 5px 0 #174543,0 8px 28px #0a292955;display:block;transform:rotate(-8deg)}.crac small{display:block;margin-top:16px;font-size:21px;font-weight:800;color:white;text-shadow:0 2px 10px #0008}.crac.show{animation:cracPop 1.2s both}.dock{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 48px));z-index:4;display:grid;grid-template-columns:1fr 270px;gap:26px;background:#102e33f5;border:1px solid #ffffff30;border-radius:21px;padding:20px 24px;box-shadow:0 12px 50px #05242e55;backdrop-filter:blur(16px)}.action{border:0;color:#143d35;background:var(--lime);font-size:17px;font-weight:800;letter-spacing:-.2px;border-radius:12px;box-shadow:0 4px 0 #97b744;touch-action:none;user-select:none;position:relative}.action small{display:block;font-size:11px;font-weight:550;letter-spacing:.2px;margin-top:3px;color:#416137}.action:active{transform:translateY(3px);box-shadow:0 1px 0 #97b744}.action:disabled{background:#b7c891;box-shadow:0 4px 0 #7c9679}.statusline{position:absolute;bottom:164px;left:50%;transform:translateX(-50%);z-index:3;background:#0d3339e6;border-radius:22px;padding:7px 18px;font-size:12px;white-space:nowrap;color:#eaf3da;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis}.foot{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;color:#c2d0bf;letter-spacing:.4px}.overlay{position:fixed;inset:0;background:#0b272fd9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:22px;z-index:10}.overlay[hidden]{display:none}.modal{max-width:470px;width:100%;background:#163a3e;border:1px solid #d6edc333;border-radius:25px;padding:32px;text-align:center;box-shadow:0 20px 100px #001b2955}.modal .eyebrow{color:var(--lime)}.modal h2{font-size:39px;line-height:1.05;letter-spacing:-1.7px;margin:14px 0 20px}.modal p{color:#ccded6;font-size:15px}.modal .action{width:100%;padding:17px;margin-top:15px}.bigscore{font-size:65px;letter-spacing:-3px;font-weight:850;color:var(--lime)}.textbtn{border:0;background:none;color:#c3d4c6;padding:16px 5px 0;text-decoration:underline;font-size:13px}.ranks{display:flex;justify-content:center;gap:8px;margin:14px 0}.ranks span{background:#d8ff7716;border:1px solid #d8ff7733;border-radius:10px;padding:8px 14px;color:var(--lime);font-size:12px}.burst{animation:hudPop .3s}.playing .demo{display:none}@keyframes blink{50%{opacity:.3}}@keyframes hudPop{50%{transform:scale(1.2)}}@keyframes cracPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(10deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}32%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1.05)}}@media(max-width:1000px){header{padding:0 22px}.left{left:22px;width:220px;top:100px}.welcome h1{font-size:54px}.welcome p{font-size:13px;max-width:200px}.right{right:22px;top:100px}.challenge{display:none}.patient-card{padding:14px}.scores{gap:20px}.dock{grid-template-columns:1fr 240px}}@media(max-width:700px){.game{min-height:580px}header{height:68px;padding:0 14px;gap:12px}.brandmark{height:35px;width:35px;font-size:26px;border-radius:10px}.brand strong{font-size:16px}.brand small{font-size:8px;letter-spacing:2px}.scores{gap:14px}.metric small{font-size:8px}.metric b{font-size:20px}.record{display:none}.toptools{gap:5px}.icon{height:30px;width:30px;font-size:15px}.left{left:14px;top:85px;width:166px}.welcome h1{font-size:42px;letter-spacing:-2px;margin:7px 0 10px}.welcome p{font-size:12px}.demo{font-size:9px;padding:4px 8px;margin-bottom:5px}.patient-card{padding:11px;border-radius:12px}.patient-card h2{font-size:18px}.patient-card p{font-size:11px}.patient-card .quote{font-size:11px;min-height:30px;margin-top:6px}.zones{gap:3px;margin-top:8px}.zones button{font-size:9px;padding:6px 2px}.progress{margin-top:10px}.patient-card .eyebrow{font-size:9px}.welcome~.patient-card{margin-top:12px}.right{right:14px;top:83px}.lives{font-size:21px;letter-spacing:2px}.right small{font-size:8px}.stage{inset:95px -25px 125px}.reaction{left:65%;top:30%;font-size:12px;max-width:180px;padding:9px 11px}.crac{left:60%;top:48%}.crac b{font-size:56px;letter-spacing:-3px}.crac small{font-size:17px}.dock{bottom:22px;width:calc(100% - 22px);padding:16px;grid-template-columns:1fr;gap:14px;border-radius:17px}.action{padding:12px;font-size:16px}.action small{font-size:10px;display:inline;margin-left:8px}.statusline{bottom:214px;font-size:10px;padding:6px 12px}.foot{font-size:8px;bottom:5px}.playing .patient-card .quote{display:none}.playing .left{width:170px}.modal{padding:25px}.modal h2{font-size:34px}.modal p{font-size:14px}}@media(max-width:700px){.game:not(.playing) .patient-card{display:none}}@media(prefers-reduced-motion:reduce){.crac.show{animation:none;opacity:1}.live{animation:none}}
 
 /* Compact controls remain above mobile preview and browser toolbars. */
 .game{height:100dvh;min-height:0}.dock{bottom:max(22px,env(safe-area-inset-bottom))}
@@ -38,7 +38,7 @@
  .game{--dock-inset:max(10px,env(safe-area-inset-bottom));--message-offset:calc(var(--dock-inset) + 152px)}
  .dock{padding:9px 11px}
  .dock .action{padding:8px}
- .meter-footer{margin-top:6px}
+
  #viewLabel{top:131px}
  .stage{top:157px}
  .patient-card{padding:4px 8px}
@@ -76,11 +76,90 @@
  .patient-card:has(#portrait:not([hidden])) .zones{grid-column:2}
 }
 @media(min-width:701px) and (max-width:970px){.patient-card:has(#portrait:not([hidden])){grid-template-columns:48px minmax(0,1fr) auto;gap:2px 8px}}
-</style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
-<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div id="portrait" aria-hidden="true" hidden></div><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">À toi de battre ton record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
-<div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Léo s’occupe du geste. Toi, du timing.</div>
-<div class="dock"><div><div class="meter-header"><b id="instruction">Prêt à faire craquer le record ?</b><span id="powerText">0 %</span></div><div class="meter"><div class="sweet" id="sweet"></div><div class="needle" id="needle"></div></div><div class="meter-footer"><span>TROP TIMIDE</span><span>LE BON CRAC</span><span>TROP FORT</span></div></div><button class="action" id="action">Ouvrir le cabinet<small>Souris · tactile · espace</small></button></div><div class="foot">Jeu fictif · Gestes exagérés, à ne pas reproduire.</div></div>
-<div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="eyebrow" id="modalLabel">LE BON TIMING</div><h2 id="modalTitle">Léo fait le geste.<br>Tu donnes le tempo.</h2><div id="modalBody"></div><button class="action" id="modalAction">C’est parti</button><button class="textbtn" id="modalClose">Retour au cabinet</button></div></div>
+/* Aim at the dark line. The painted zones and score thresholds use the
+   same scale: green ±10 points, orange to ±25, then a miss. */
+#stage,#gauge,.dock .action{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.playing #stage,.playing #gauge{cursor:pointer}
+#leaderboard{display:grid;place-items:center;color:var(--lime);padding:0}
+#leaderboard svg{width:55%;height:55%}
+.aim-header{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+.aim-header b{font-size:16px;letter-spacing:-.35px}
+.aim-header span{font-weight:700;color:var(--lime);font-size:13px;white-space:nowrap}
+#meter{--center:50%;height:24px;position:relative;isolation:isolate;margin:0 2px}
+.track{position:absolute;inset:0;border-radius:6px;background:linear-gradient(90deg,#994e48,#e77560 calc(var(--center) - 25%),#f1ad56 calc(var(--center) - 25%),#ffda85 var(--center),#f1ad56 calc(var(--center) + 25%),#e77560 calc(var(--center) + 25%),#994e48);box-shadow:inset 0 0 0 1px #ffffff26}
+.track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#1f342f55 calc(5% - 1px) 5%);height:24%;top:auto}
+#sweet{position:absolute;left:calc(var(--center) - 10%);width:20%;top:-2px;bottom:-2px;border-radius:4px;background:linear-gradient(90deg,#a4dc60,#e4ff80 38% 62%,#a4dc60);box-shadow:0 0 0 1px #fffbd4,0 0 14px #d1ff6a4d}
+#sweet:after{content:"";position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:3px;background:#154333;box-shadow:0 0 0 3px #25673f30}
+#needle{position:absolute;inset:0;will-change:transform;pointer-events:none}
+#needle i{position:absolute;width:4px;top:-5px;bottom:-5px;left:-2px;border-radius:2px;background:white;box-shadow:0 0 0 1.5px #122f33,0 2px 7px #071e21a6}
+#needle i:before,#needle i:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:6px solid transparent}
+#needle i:before{border-top:7px solid white;top:-2px}
+#needle i:after{border-bottom:7px solid white;bottom:-2px}
+.key{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;letter-spacing:.1px;color:#d5e1dc;font-weight:550}
+.key span,.rules li{display:flex;align-items:center;gap:6px}
+.key i,.rules i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e97d6a;flex-shrink:0}
+.key span:nth-child(2) i,.rules li:nth-child(2) i{background:#ffc467}
+.key span:last-child i,.rules li:first-child i{background:var(--lime)}
+.overlay{padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.modal{max-height:100%;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:24px;scrollbar-width:thin}
+.modal .action,.modal .textbtn,.icon{touch-action:manipulation}
+.modal .textbtn{padding:14px 10px 5px}
+.modal h2{font-size:clamp(27px,5.2dvh,38px);margin:8px 0 14px}
+.modal p,.rules{font-size:14px;line-height:1.45;color:#ccded6;text-align:left}
+.rules{padding:0;margin:16px 0}
+.rules li{margin:6px 0;color:var(--cream);gap:9px}
+.modal .ranks{margin:10px 0;gap:6px}
+.modal .ranks span{font-size:10px;letter-spacing:.55px;padding:6px 8px;font-weight:700}
+.boardLabel{font-size:11px;display:flex;gap:6px;justify-content:space-between;align-items:center;color:#b4cecc;margin:18px 0 7px}
+.boardLabel span:first-child{font-weight:700;color:#eff6ec}
+.leaders{margin:0;padding:0;list-style:none;font-size:14px;font-variant-numeric:tabular-nums}
+.leaders li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:7px 8px;text-align:left;border-top:1px solid #ffffff17}
+.leaders li span{text-align:center;color:#a4c2bf;font-weight:700}
+.leaders b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+.leaders li:nth-child(-n+3) span{color:#ffd17b}
+.leaders li.personal{background:var(--lime);color:#143d35;border-radius:7px}
+.leaders li.personal span{color:inherit}
+.initials{display:flex;align-items:center;gap:12px;font-size:13px;text-align:left;margin:14px 0}
+.initials input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 10px;border-radius:8px;border:1px solid #91afaa;background:#102e33;color:var(--cream)}
+.initials input::placeholder{color:#abc6be}
+.modal .empty{text-align:center;padding:16px 12px;border-radius:12px;background:#102e33}
+@media(max-width:700px){
+ header{gap:6px;padding:0 10px}.scores{gap:12px}.brand{gap:8px}.metric b{font-size:18px}
+ .aim-header{margin-bottom:11px}.aim-header b{font-size:14px}.aim-header span{font-size:12px}
+ #meter{height:19px}.key{margin-top:10px;font-size:10px}
+ .game{--message-offset:calc(var(--dock-inset) + 176px)}
+ .modal{padding:20px}.leaders li{padding:6px}
+}
+@media(max-width:370px){
+ .brand small{letter-spacing:1px}.brandmark{display:none}.scores{gap:8px}.metric b{font-size:16px}
+ .aim-header b{font-size:13px}.aim-header span{font-size:11px}.key{font-size:9px}
+}
+@media(max-height:650px) and (max-width:700px){
+ .game{--message-offset:calc(var(--dock-inset) + 156px)}
+ .key{margin-top:9px}.modal{padding:16px}.leaders li{font-size:13px;padding:4px 5px}
+}
+@media(min-width:701px) and (max-width:780px){
+ header{gap:10px}.scores{gap:14px}.metric b{font-size:19px}
+ .aim-header b{font-size:15px}
+}
+
+/* Completed gestures keep their original button width. */
+.zones button{position:relative}
+.zones button.done:disabled{opacity:1;color:#345453}
+.zones button.done.active{color:#e9ffab}
+.zones button.done:after{content:'✓';position:absolute;right:-2px;top:-4px;background:#d5fa72;color:#183e33;border:1px solid #63804f;border-radius:50%;width:13px;height:13px;line-height:13px;font-size:10px;font-weight:900}
+</style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div class="crac" id="crac"><b id="cracWord">CRAC !</b><small id="cracPoints">+1 000</small></div></div><div class="vignette"></div><div id="bootNote" class="boot-note" role="status"><strong>Le jeu attend de démarrer</strong><p>Si ce message reste affiché, cet aperçu ne lance pas le JavaScript.</p><p>Ouvre le jeu dans un navigateur qui autorise les fichiers HTML interactifs. L’aperçu de pièce jointe sur iPhone peut afficher le décor sans permettre de jouer.</p></div><div id="viewLabel" style="position:absolute;bottom:178px;right:24px;font-size:10px;letter-spacing:1px;color:#ebf5df;background:#143b3bdd;padding:7px 12px;border-radius:20px;pointer-events:none">DÉMO · NUQUE</div><header><div class="brand"><div class="brandmark">L.</div><div><strong>LÉO</strong><small>OSTÉO CLUB</small></div></div><div class="scores"><div class="metric"><small>SCORE</small><b id="score">0</b></div><div class="metric combo"><small>COMBO</small><b id="combo">×1</b></div><div class="metric record"><small>RECORD</small><b id="record">0</b></div></div><div class="toptools"><button class="icon" id="leaderboard" aria-label="Classement" title="Classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v5c0 5-2.4 7-6 7s-6-2-6-7V3ZM6 5H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5M12 15v5m-4 1h8"/></svg></button><button class="icon" id="sound" aria-label="Couper le son" aria-pressed="false">♪</button><button class="icon" id="help" aria-label="Comment jouer">?</button></div></header>
+<div class="left"><section class="welcome" hidden style="display:none"><div class="demo"><span class="live"></span>DÉMO 3D</div><div class="eyebrow">Les mains de Léo. Ton timing.</div><h1>Le roi<br>du <span>crac.</span></h1><p>Un geste net. Un patient détendu.<br>À toi de trouver le moment parfait.</p></section><section class="patient-card"><div id="portrait" aria-hidden="true" hidden></div><div class="eyebrow" id="patientCount">8 PATIENTS · 24 GESTES</div><h2 id="patientName">Le cabinet est à toi.</h2><p id="patientInfo">À toi de battre le record.</p><p hidden style="display:none" class="quote" id="quote">« On m’a dit que Léo avait des mains en or. »</p><div hidden style="display:none" class="progress" id="progress"></div><div class="zones" id="zones"></div></section></div>
+<div class="right"><small>CHANCES RESTANTES</small><div class="lives" id="lives">♥ ♥ ♥</div><div class="challenge">Le défi du jour<b>5 cracs parfaits</b>Vise le milieu de la zone verte.</div></div><div class="reaction" id="reaction" role="status"></div><div class="statusline" id="status" aria-live="polite">Arrête le curseur au milieu du vert.</div>
+<div class="dock">
+ <div id="gauge">
+  <div class="aim-header"><b id="instruction">Vise le trait central</b><span id="powerText">1 000 pts max.</span></div>
+  <div id="meter" aria-hidden="true"><div class="track"></div><div id="sweet"></div><div id="needle"><i></i></div></div>
+  <div class="key"><span><i></i>−1 vie</span><span><i></i>Points</span><span><i></i>Points + combo</span></div>
+ </div>
+ <button class="action" id="action" disabled>Ouvrir le cabinet<small>Un appui pour arrêter le curseur</small></button>
+</div><div class="foot">Jeu fictif · Gestes exagérés, à ne pas reproduire.</div></div>
+<div class="overlay" id="overlay" hidden><div class="modal" id="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="eyebrow" id="modalLabel">LE BON TIMING</div><h2 id="modalTitle">Léo fait le geste.<br>Tu donnes le tempo.</h2><div id="modalBody"></div><button class="action" id="modalAction">C’est parti</button><button class="textbtn" id="modalClose">Retour au cabinet</button></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('scene');
@@ -103,31 +182,244 @@ function shufflePatients(){
  if(patients[0]===previous)[patients[0],patients[1]]=[patients[1],patients[0]];
 }
 const zoneNames=['Nuque','Épaules','Dos'],happy=['Ah oui… ça, c’est Léo !','Je revis. On reprend rendez-vous ?','C’était EXACTEMENT là.','Le bruit était magnifique.','Ça méritait cinq étoiles.'];
-let state='idle',patient=0,zone=0,done=[],score=0,combo=1,lives=3,best=0,perfects=0,center=73,windowSize=19,power=0,chargeAt=0,resultAt=-10000,impactQuality=0,resultKind='good',actionGesture=false,muted=false,audioCtx=null,now=0,lastFrame=0,autoAt=Infinity,pauseAt=0,modalMode='help',particles=[],cw=1400,ch=900,scale=1,ox=0,oy=0,frameCount=0;
-const tapMode=matchMedia('(pointer:coarse)').matches;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-try{best=+localStorage.getItem('leo-osteo-record')||0}catch{}$('record').textContent=best.toLocaleString('fr-CH');
-function clamp(x,a=0,b=1){return Math.max(a,Math.min(b,x))}function lerp(a,b,t){return a+(b-a)*t}function ease(t){t=clamp(t);return t*t*(3-2*t)}
-function setButton(text,sub=tapMode?'Toucher pour lancer, puis arrêter':'Maintenir puis relâcher'){$('action').innerHTML=text+(sub?'<small>'+sub+'</small>':'')}
-function newWindow(){center=65+Math.random()*17;windowSize=Math.max(9,19-patient*1.35);$('sweet').style.left=(center-windowSize/2)+'%';$('sweet').style.width=windowSize+'%'}
-function update(){const p=patients[patient];$('score').textContent=score.toLocaleString('fr-CH');$('combo').textContent='×'+combo;$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('lives').setAttribute('aria-label',lives+' chances restantes');if(state!=='idle'){$('patientCount').textContent=`PATIENT ${patient+1} / ${patients.length} · GESTE ${Math.min(done.length+1,3)} / 3`;$('patientName').textContent=p.name;$('patientInfo').textContent=p.info;$('quote').textContent=p.quote}$('progress').innerHTML=zoneNames.map((_,i)=>`<span class="${done.includes(i)?'done':i===zone?'current':''}"></span>`).join('');$('zones').innerHTML=zoneNames.map((n,i)=>`<button data-zone="${i}" class="${i===zone?'active':''}" ${state!=='ready'||done.includes(i)?'disabled':''}>${done.includes(i)?'✓ ':''}${n}</button>`).join('')}
+const fmt=n=>n.toLocaleString('fr-CH');
+function clamp(x,a=0,b=1){return Math.max(a,Math.min(b,x))}
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){t=clamp(t);return t*t*(3-2*t)}
+let state='idle',patient=0,zone=0,done=[],score=0,combo=1,lives=3,perfects=0;
+let muted=false,audioCtx=null,center=50,position=0,leg=620,started=0;
+let resultAt=-10000,autoAt=Infinity,resultKind='good',modalMode='',paused=null,pausedTotal=0;
+const action=$('action'),meter=$('meter'),needle=$('needle'),overlay=$('overlay');
+const boardKey='leo-osteo-precision-v1';
+let topScores=[],lastEntry=null,storageOK=true;
+function loadScores(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(boardKey)||'[]');
+  if(Array.isArray(saved))topScores=saved.filter(r=>r&&Number.isInteger(r.score)&&r.score>=0&&r.score<=110000&&typeof r.name==='string'&&Number.isInteger(r.perfects)&&r.perfects>=0&&r.perfects<=24)
+   .sort((a,b)=>b.score-a.score||b.perfects-a.perfects).slice(0,10);
+ }catch{storageOK=false}
+ $('record').textContent=fmt(topScores[0]?.score||0);
+}
+function saveScores(){
+ $('record').textContent=fmt(topScores[0]?.score||0);
+ try{localStorage.setItem(boardKey,JSON.stringify(topScores));storageOK=true}catch{storageOK=false}
+}
+loadScores();
+function clock(){return (paused===null?performance.now():paused)-pausedTotal}
+function syncPause(){
+ const hold=document.hidden||!overlay.hidden;
+ if(hold&&paused===null)paused=performance.now();
+ if(!hold&&paused!==null){pausedTotal+=performance.now()-paused;paused=null}
+}
+document.addEventListener('visibilitychange',syncPause);
+function setButton(text,sub){action.innerHTML=text+(sub?'<small>'+sub+'</small>':'')}
+// A leg goes from edge to edge. The return trip runs at the exact same speed.
+function sweep(elapsed,duration){
+ const t=(Math.max(0,elapsed)/duration)%2;
+ return 100*(1-Math.abs(1-t));
+}
+function drawNeedle(pos){
+ position=pos;
+ needle.style.transform='translate3d('+pos+'%,0,0)';
+}
+function newWindow(){
+ const first=patient===0&&done.length===0;
+ const start=27+46*Math.random();
+ center=first||Math.abs(start-center)>9?start:start+(start>50?-19:19);
+ leg=620-patient*30;
+ meter.style.setProperty('--center',center+'%');
+ started=clock();
+ drawNeedle(0);
+}
+function moveCursor(t){
+ if(paused!==null)return;
+ if(state==='ready')drawNeedle(sweep(t-started,leg));
+ else if(state==='idle')drawNeedle(reduced?34:sweep(t,760));
+}
+// Measure distance in percentage points of the complete track. A narrow
+// bullseye makes the maximum achievable even on a 60 Hz display.
+function evaluateStop(pos,target,factor){
+ const distance=Math.abs(pos-target);
+ const base=distance<=.75?1000:Math.max(0,Math.round(1000-40*distance));
+ const green=distance<=10,miss=base===0;
+ return {base,points:base*factor,green,miss,perfect:base>=900};
+}
+function update(){const p=patients[patient];$('score').textContent=score.toLocaleString('fr-CH');$('combo').textContent='×'+combo;$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('lives').setAttribute('aria-label',lives+' chances restantes');if(state!=='idle'){$('patientCount').textContent=`PATIENT ${patient+1} / ${patients.length} · GESTE ${done.length+(state==='ready'?1:0)} / 3`;$('patientName').textContent=p.name;$('patientInfo').textContent=p.info;$('quote').textContent=p.quote}$('progress').innerHTML=zoneNames.map((_,i)=>`<span class="${done.includes(i)?'done':i===zone?'current':''}"></span>`).join('');$('zones').innerHTML=zoneNames.map((n,i)=>`<button data-zone="${i}" class="${i===zone?'active':''} ${done.includes(i)?'done':''}" aria-label="${n}${done.includes(i)?' · geste terminé':''}" ${state!=='ready'||done.includes(i)?'disabled':''}>${n}</button>`).join('')}
 function initAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch{}}
 // The crack lands during the fastest part of the movement.
 const snapDuration = z => z === 2 ? 0.168 : 0.138;
 function soundCrack(q,bad=false){if(muted||!audioCtx)return;const a=audioCtx,t=a.currentTime+snapDuration(zone)*.42;for(let k=0;k<(bad?3:5);k++){const length=.025+k*.009,b=a.createBuffer(1,Math.ceil(a.sampleRate*length),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=bad?400+k*230:1100+q*1600+k*430;f.Q.value=.55;v.gain.value=(.25+q*.18)/(k+1);s.connect(f);f.connect(v);v.connect(a.destination);s.start(t+k*.015)}const osc=a.createOscillator(),vol=a.createGain();osc.type='sine';osc.frequency.setValueAtTime(bad?95:150,t);osc.frequency.exponentialRampToValueAtTime(42,t+.1);vol.gain.setValueAtTime(.18,t);vol.gain.exponentialRampToValueAtTime(.001,t+.13);osc.connect(vol);vol.connect(a.destination);osc.start(t);osc.stop(t+.14)}
-function reset(){shufflePatients();patient=zone=score=perfects=0;combo=1;lives=3;done=[];particles=[];state='ready';power=0;autoAt=Infinity;resultAt=-10000;actionGesture=false;$('game').classList.add('playing');$('game').classList.remove('charging');$('overlay').hidden=true;$('reaction').classList.remove('show');$('crac').classList.remove('show');$('action').disabled=false;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';$('status').textContent=tapMode?'Touche une fois pour lancer, puis une fois dans le vert.':'Léo place ses mains. Relâche dans la zone verte.';setButton('À toi de jouer');newWindow();update()}
-function begin(){if(state!=='ready'||!$('overlay').hidden)return;initAudio();state='charging';chargeAt=performance.now();power=0;$('game').classList.add('charging');$('reaction').classList.remove('show');$('crac').classList.remove('show');$('instruction').textContent='Attends… maintenant !';setButton(tapMode?'Touche pour arrêter !':'Relâche pour le crac !','Vise le centre de la zone verte');update()}
+function arm(){
+ state='ready';autoAt=Infinity;resultAt=-10000;
+ $('crac').classList.remove('show');
+ $('reaction').classList.remove('show');
+ $('instruction').textContent='Vise le trait central';
+ $('powerText').textContent=fmt(1000*combo)+' pts max.';
+ $('status').textContent='Plus tu es près du centre, plus tu marques.';
+ setButton('Arrêter le curseur','Un seul appui ou barre espace');
+ newWindow();update();
+}
+function reset(){
+ shufflePatients();patient=zone=score=perfects=0;combo=1;lives=3;done=[];
+ $('game').classList.add('playing');
+ lastEntry=null;
+ arm();
+}
 function showReaction(text){$('reaction').textContent=text;$('reaction').classList.add('show')}
-function burst(x,y,quality){for(let i=0;i<22+quality*18;i++){const angle=Math.random()*Math.PI*2,speed=80+Math.random()*230;particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-80,life:.65+Math.random()*.6,max:1.3,size:3+Math.random()*6,rot:Math.random()*6,color:i%3?'#ddff85':'#fff5d3'})}}
-function release(){if(state!=='charging')return;state='result';resultAt=performance.now();autoAt=resultAt+1600;$('game').classList.remove('charging');const diff=Math.abs(power-center),success=diff<=windowSize/2,tooHard=power>center+windowSize/2;impactQuality=success?1-diff/(windowSize/2):0;resultKind=success?'good':tooHard?'bad':'soft';done.push(zone);let word,pointsLabel;if(success){const perfect=impactQuality>.77,points=Math.round((450+impactQuality*550)*combo);score+=points;if(perfect)perfects++;word=perfect?'CRAC PARFAIT !':'CRAAAC !';pointsLabel='+'+points.toLocaleString('fr-CH')+'  ·  COMBO ×'+combo;combo=Math.min(combo+1,5);showReaction(happy[(patient+zone)%happy.length]);$('status').textContent=perfect?'Geste impeccable. Léo a des mains en or.':'Bien joué ! Le geste suivant arrive.';burst(800,360,impactQuality);soundCrack(impactQuality)}else{combo=1;if(tooHard){lives--;word='AÏE !';pointsLabel='Trop fort · une chance en moins';showReaction('Doucement Léo, je suis pas une biscotte !');$('status').textContent='Dose ton geste : relâche plus tôt.';soundCrack(0,true)}else{word='MOUAIS…';pointsLabel='Pas de crac · aucun point';showReaction('Tu m’as juste fait un câlin, là.');$('status').textContent='Un peu plus de pression au prochain geste.'}}$('cracWord').textContent=word;$('cracWord').style.color=tooHard&&!success?'#ffb18b':'#dcff73';$('cracPoints').textContent=pointsLabel;$('crac').classList.remove('show');void $('crac').offsetWidth;$('crac').classList.add('show');$('instruction').textContent=success?'Quel beau craquement.':tooHard?'Le dosage, Léo. Le dosage.':'Un geste un peu timide.';setButton(lives<=0?'Voir le bilan':done.length===3?(patient===patients.length-1?'Terminer':'Patient suivant'):'Geste suivant','Ou laisse Léo enchaîner');update()}
-function next(){if(state==='idle'||state==='ended'){initAudio();reset();return}if(state!=='result')return;if(lives<=0||done.length===3&&patient===patients.length-1){finish();return}if(done.length===3){patient++;done=[];zone=0;showReaction(patients[patient].quote);$('status').textContent='Patient suivant. Attention, le curseur accélère.'}else{zone=[0,1,2].find(i=>!done.includes(i));$('reaction').classList.remove('show');$('status').textContent='Léo change de prise. À toi de donner le tempo.'}state='ready';power=0;autoAt=Infinity;$('needle').style.left='0%';$('powerText').textContent='0 %';$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';setButton('À toi de jouer');newWindow();update()}
-function finish(){state='ended';autoAt=Infinity;const record=score>best;if(record){best=score;try{localStorage.setItem('leo-osteo-record',String(best))}catch{}}$('record').textContent=best.toLocaleString('fr-CH');modalMode='end';$('modalLabel').textContent=record?'NOUVEAU RECORD':'LE CABINET FERME';$('modalTitle').innerHTML=lives<=0?'On range les mains.<br>On garde le sourire.':score>12000?'Léo, légende<br>du craquement.':'Une belle garde,<br>docteur du crac.';$('modalBody').innerHTML=`<div class="bigscore">${score.toLocaleString('fr-CH')}</div><div class="ranks"><span>${perfects} cracs parfaits</span><span>${patient+1} / ${patients.length} patients</span></div><p>${perfects>=5?'Défi réussi : au moins cinq cracs parfaits !':'Prochain défi : réussir cinq cracs parfaits.'}</p>`;$('modalAction').textContent='Encore une garde';$('modalClose').textContent='Revoir le cabinet';$('overlay').hidden=false;$('modalAction').focus()}
-function help(){if(state==='charging'){state='ready';power=0;actionGesture=false;$('game').classList.remove('charging');setButton('À toi de jouer');$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';update()}pauseAt=performance.now();modalMode='help';$('modalLabel').textContent='LE BON TIMING';$('modalTitle').innerHTML='Léo fait le geste.<br>Tu donnes le tempo.';$('modalBody').innerHTML=(tapMode?'<p>Touche le bouton une fois pour lancer le curseur. Touche-le à nouveau au milieu de la zone verte.</p>':'<p>Maintiens le bouton ou la barre espace et relâche au milieu de la zone verte.</p>')+'<p>Choisis une zone avant de jouer. Enchaîne les réussites pour monter jusqu’à ×5.</p><p>Le curseur devient plus rapide à chaque patient. Trois gestes trop forts terminent la partie.</p><p>La scène est volontairement exagérée : c’est un jeu, sans valeur de formation médicale.</p>';$('modalAction').textContent=state==='idle'||state==='ended'?'Ouvrir le cabinet':'Reprendre';$('modalClose').textContent='Retour au cabinet';$('overlay').hidden=false;$('modalAction').focus()}
-function closeModal(){if(modalMode==='help'&&state==='result')autoAt+=performance.now()-pauseAt;$('overlay').hidden=true;if(state==='ended'){setButton('Rejouer','Une nouvelle garde');$('action').disabled=false}$('action').focus()}
-const action=$('action');action.addEventListener('pointerdown',e=>{if(!tapMode&&state==='ready'&&$('overlay').hidden){e.preventDefault();actionGesture=true;action.setPointerCapture(e.pointerId);begin()}});action.addEventListener('pointerup',()=>{if(!tapMode)release()});action.addEventListener('pointercancel',()=>{actionGesture=false;if(state==='charging'){state='ready';power=0;$('game').classList.remove('charging');setButton('À toi de jouer');update()}});action.addEventListener('click',e=>{if(tapMode){if(state==='ready')begin();else if(state==='charging')release();else next();return}if(actionGesture){actionGesture=false;e.preventDefault();return}next()});
-$('zones').addEventListener('click',e=>{const b=e.target.closest('[data-zone]');if(b&&state==='ready'&&!done.includes(+b.dataset.zone)){zone=+b.dataset.zone;update()}});
-document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('overlay').hidden){closeModal();return}if(e.code!=='Space'||!$('overlay').hidden)return;e.preventDefault();if(e.repeat)return;if(state==='ready')begin();else next()});document.addEventListener('keyup',e=>{if(e.code==='Space'&&$('overlay').hidden){e.preventDefault();release()}});window.addEventListener('blur',()=>{if(state==='charging'){state='ready';power=0;actionGesture=false;$('game').classList.remove('charging');setButton('À toi de jouer');$('instruction').textContent=tapMode?'Lance. Vise. Arrête.':'Maintiens. Vise. Relâche.';update()}});
-$('sound').onclick=()=>{muted=!muted;initAudio();$('sound').textContent=muted?'♩':'♪';$('sound').setAttribute('aria-pressed',String(muted));$('sound').setAttribute('aria-label',muted?'Activer le son':'Couper le son')};$('help').onclick=help;$('modalClose').onclick=closeModal;$('modalAction').onclick=()=>{if(state==='idle'||state==='ended'){initAudio();reset()}else closeModal()};
+function stopCursor(){
+ if(state!=='ready'||paused!==null)return;
+ // Score precisely the last position drawn on screen. Never extrapolate
+ // through a slow frame or advance the cursor while waiting for pointerup.
+ state='result';resultAt=clock();autoAt=resultAt+1800;
+ const factor=combo;
+ const {base,points,green,miss,perfect}=evaluateStop(position,center,factor);
+ score+=points;
+ if(perfect)perfects++;
+ if(miss)lives--;
+ combo=green?Math.min(combo+1,5):1;
+ resultKind=green?'good':miss?'bad':'soft';
+ done.push(zone);
+ const earned='+'+fmt(points)+' pts';
+ $('instruction').textContent=miss?'Hors cible · −1 vie':'Précision '+Math.round(base/10)+' %';
+ $('powerText').textContent=!miss&&factor>1?fmt(base)+' × '+factor+' = '+fmt(points)+' pts':earned;
+ $('status').textContent=earned;
+ $('cracWord').textContent=perfect?'CRAC PARFAIT !':green?'CRAAAC !':miss?'RATÉ !':'PRESQUE !';
+ $('cracWord').style.color=green?'#dcff73':miss?'#ff9980':'#ffd18b';
+ $('cracPoints').textContent=miss?'−1 vie':earned+(factor>1?'  ·  ×'+factor:'');
+ $('crac').classList.remove('show');void $('crac').offsetWidth;$('crac').classList.add('show');
+ showReaction(green?happy[(patient+zone)%happy.length]:miss?'Trop loin du centre !':'Tout près ! Vise le trait au milieu.');
+ if(green)soundCrack(base/1000);
+ else if(miss)soundCrack(0,true);
+ const last=lives<=0||(done.length===3&&patient===patients.length-1);
+ setButton(last?'Voir le classement':done.length===3?'Patient suivant':'Geste suivant',last?'Bilan dans un instant':'Le curseur repart tout seul');
+ update();
+}
+function advance(){
+ if(state!=='result')return;
+ if(lives===0||(done.length===3&&patient===patients.length-1)){finish();return}
+ if(done.length===3){patient++;done=[];zone=0}
+ else zone=[0,1,2].find(i=>!done.includes(i));
+ arm();
+ if(!done.length)showReaction(patients[patient].quote);
+}
+function activate(){
+ if(action.disabled||paused!==null)return;
+ if(state==='ready'){stopCursor();return}
+ if(state==='result'){if(clock()-resultAt>=500)advance();return}
+ initAudio();reset();
+}
+let focusBefore=null;
+let priorBest=0;
+try{priorBest=Number(localStorage.getItem('leo-osteo-record'))}catch{}
+function showModal(mode,label,title,body,primary,back){
+ if(overlay.hidden)focusBefore=document.activeElement;
+ modalMode=mode;
+ $('modalLabel').textContent=label;
+ $('modalTitle').textContent=title;
+ $('modalBody').innerHTML=body;
+ $('modalAction').textContent=primary;
+ $('modalClose').textContent=back;
+ overlay.hidden=false;
+ $('game').inert=true;
+ syncPause();
+ $('modalAction').focus({preventScroll:true});
+ $('dialog').scrollTop=0;
+}
+function closeModal(){
+ overlay.hidden=true;
+ $('game').inert=false;
+ syncPause();
+ const ref=focusBefore;
+ (ref&&ref!==document.body&&!ref.disabled?ref:action).focus({preventScroll:true});
+}
+function help(){
+ showModal('help','MODE D’EMPLOI','Un appui, un geste.',
+ '<p>Le curseur fait des allers-retours. Appuie une seule fois sur le bouton, la jauge ou la scène pour l’arrêter. Au clavier, utilise la barre espace.</p>'+
+ '<p>Le trait central vaut <b>1 000 points</b> avant le combo. Plus tu t’en éloignes, moins tu marques. Le curseur accélère à chaque patient.</p>'+
+ '<ul class="rules"><li><i></i>Vert · ton combo augmente jusqu’à ×5.</li><li><i></i>Orange · tu marques, puis retour à ×1.</li><li><i></i>Rouge · zéro point et une vie en moins.</li></ul>'+
+ '<p>Le curseur repart tout seul. La partie se termine après 24 gestes ou trois ratés.</p>',
+ state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre','Fermer');
+}
+function showBoard(end=false){
+ const rank=topScores.indexOf(lastEntry)+1;
+ const summary=end?'<div class="ranks"><span>'+perfects+' CRAC'+(perfects===1?'':'S')+' PARFAIT'+(perfects===1?'':'S')+'</span><span>'+(patient*3+done.length)+' / 24 GESTES</span></div>':'';
+ const tag=end&&rank?'<label class="initials">Ton pseudo <input id="alias" maxlength="16" placeholder="Joueur" autocapitalize="words" autocomplete="off" enterkeyhint="done"></label>':'';
+ const table=topScores.length?'<ol class="leaders">'+topScores.map((r,i)=>
+  '<li class="'+(r===lastEntry?'personal':'')+'"><span>'+(i+1)+'</span><b id="player'+i+'"></b><strong>'+fmt(r.score)+' pts</strong></li>'
+ ).join('')+'</ol>':'<p class="empty">Termine une première partie pour inscrire ton score ici.</p>';
+ const label=end?(rank===1?'1ʳᵉ PLACE':rank?'N° '+rank+' DU CLASSEMENT':'PARTIE TERMINÉE'):'TOP 10';
+ const title=end?fmt(score)+' pts':'Classement';
+ const archive=Number.isSafeInteger(priorBest)&&priorBest>0?'<div class="boardLabel"><span>Ancienne jauge</span><span>Record de '+fmt(priorBest)+' pts</span></div>':'';
+ const local=storageOK?'Sur cet appareil':'Pour cette session uniquement';
+ showModal(end?'end':'rank',label,title,summary+tag+
+  '<div class="boardLabel"><span>Meilleurs scores</span><span>'+local+'</span></div>'+table+archive,
+  state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre',state==='ended'?'Retour au cabinet':'Fermer');
+ topScores.forEach((r,i)=>{$('player'+i).textContent=r.name||'Joueur'});
+ if(end&&rank){
+  const box=$('alias');
+  box.value=lastEntry.name;
+  box.addEventListener('input',()=>{
+   lastEntry.name=box.value.trim().slice(0,16);
+   $('player'+(rank-1)).textContent=lastEntry.name||'Joueur';
+   saveScores();
+  });
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.blur()}});
+ }
+}
+function finish(){
+ if(state==='ended')return;
+ state='ended';autoAt=Infinity;
+ setButton('Rejouer','Nouvelle partie');
+ $('crac').classList.remove('show');$('reaction').classList.remove('show');
+ $('status').textContent='Partie terminée · '+fmt(score)+' pts';
+ if(storageOK)loadScores();
+ lastEntry={name:'',score,perfects};
+ topScores=[...topScores,lastEntry].sort((a,b)=>b.score-a.score||b.perfects-a.perfects).slice(0,10);
+ saveScores();
+ showBoard(true);
+}
+$('modalAction').onclick=()=>{
+ closeModal();
+ if(state==='idle'||state==='ended'){initAudio();reset();action.focus({preventScroll:true})}
+};
+$('modalClose').onclick=closeModal;
+$('help').onclick=help;
+$('leaderboard').onclick=()=>showBoard();
+$('sound').onclick=()=>{
+ muted=!muted;initAudio();$('sound').textContent=muted?'♩':'♪';
+ $('sound').setAttribute('aria-pressed',String(muted));$('sound').setAttribute('aria-label',muted?'Activer le son':'Couper le son');
+};
+$('zones').addEventListener('click',e=>{
+ const b=e.target.closest('[data-zone]');
+ if(b&&state==='ready'&&paused===null&&!done.includes(+b.dataset.zone)){zone=+b.dataset.zone;update()}
+});
+// Resolve on contact. Ignore the compatibility click generated on release,
+// even if the button label or the current gesture changed during the press.
+for(const target of [action,$('gauge'),$('stage')]){
+ let held=false;
+ target.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  held=state==='ready'&&!action.disabled&&paused===null;
+  if(held){e.preventDefault();stopCursor()}
+ });
+ target.addEventListener('pointercancel',()=>{held=false});
+ target.addEventListener('click',e=>{
+  if(held&&e.detail!==0){held=false;return}
+  held=false;
+  if(target===action)activate();
+  else if(state==='ready'&&(!window.PointerEvent||e.detail===0))stopCursor();
+ });
+}
+document.addEventListener('keydown',e=>{
+ if(!overlay.hidden){
+  if(e.key==='Escape'){e.preventDefault();closeModal()}
+  return;
+ }
+ if(e.code!=='Space'||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.target?.tagName==='BUTTON'&&e.target!==action&&e.target.matches(':focus-visible'))return;
+ e.preventDefault();if(!e.repeat)activate();
+});
 // Imported MakeHuman anatomical topology, original 163-bone skeleton and skin weights.
 // The same local asset is instantiated twice with independent skeletons.
 // Draw the very same skinned meshes with a depth buffer when WebGL is disabled.
@@ -763,19 +1055,16 @@ async function start3D(){
   }
  }
  let lastView='',lastPose='',lastAspect=0;
- function frame(t){
-  now=t;
-  if(state==='charging'&&$('overlay').hidden){
-   power=Math.min(100,(t-chargeAt)/1000*(100+patient*13));
-   $('needle').style.left=power+'%';$('powerText').textContent=Math.round(power)+' %';
-   if(power>=100)release();
-  }
-  if(state==='result'&&t>=autoAt&&$('overlay').hidden)next();
+ function frame(){
+  const t=clock();
+  if(state==='result'&&t>=autoAt&&paused===null)advance();
+  moveCursor(t);
   const demo=state==='idle',sec=t/1000,phase=sec%5.2;
   const z=demo?Math.floor(sec/5.2)%3:zone,back=z===2;
   if(demo&&z!==zone){zone=z;update()}
   const age=demo?phase-2.8:(t-resultAt)/1000;
-  let pressure=demo ? ease(phase/2.7)*.7 : (state==='charging'||state==='result') ? power/100 : 0;
+  // Keep the patient steady while the cursor sweeps back and forth.
+  let pressure=demo ? ease(phase/2.7)*.7 : .58*ease(((state==='ready'?t:resultAt)-started)/350);
   let hit=0,nod=0;
   if((demo||state==='result')&&age>=0){
    const strength=(demo||resultKind!=='soft' ? 1 : .15)*(reduced ? .2 : 1);
@@ -824,7 +1113,7 @@ async function start3D(){
   }
   requestAnimationFrame(frame);
  }
- function resize(){lastPose='';const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}window.addEventListener('resize',resize);canvas.addEventListener('webglcontextrestored',resize);window.addEventListener('pageshow',resize);newWindow();update();resize();$('action').disabled=false;$('bootNote').hidden=true;requestAnimationFrame(frame);
+ function resize(){lastPose='';const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}window.addEventListener('resize',resize);canvas.addEventListener('webglcontextrestored',resize);window.addEventListener('pageshow',resize);update();resize();$('action').disabled=false;$('bootNote').hidden=true;requestAnimationFrame(frame);
 }
 start3D().catch(error=>{console.error(error);$('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement interrompu</strong><p>Le modèle humain n’a pas pu démarrer. Recharge cette page dans Safari avec une connexion Internet.</p>';$('status').textContent='Modèle humain indisponible : recharge la page.'});
 
