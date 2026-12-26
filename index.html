@@ -91,11 +91,122 @@ document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('overlay').hidd
 $('sound').onclick=()=>{muted=!muted;initAudio();$('sound').textContent=muted?'♩':'♪';$('sound').setAttribute('aria-pressed',String(muted));$('sound').setAttribute('aria-label',muted?'Activer le son':'Couper le son')};$('help').onclick=help;$('modalClose').onclick=closeModal;$('modalAction').onclick=()=>{if(state==='idle'||state==='ended'){initAudio();reset()}else closeModal()};
 // Imported MakeHuman anatomical topology, original 163-bone skeleton and skin weights.
 // The same local asset is instantiated twice with independent skeletons.
+// Draw the very same skinned meshes with a depth buffer when WebGL is disabled.
+function softwareRenderer(T,canvas){
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)throw Error('Affichage 3D indisponible');
+ const vp=new T.Matrix4(),snapshots=new WeakMap();
+ let width,height,frame,depth,pixels,bgColor,bgDepth,previousView;
+ function setSize(w,h){
+  const factor=Math.min(1.6,devicePixelRatio||1,Math.sqrt(410000/Math.max(1,w*h)));
+  width=canvas.width=Math.max(1,Math.round(w*factor));
+  height=canvas.height=Math.max(1,Math.round(h*factor));
+  frame=ctx.createImageData(width,height);
+  pixels=frame.data;depth=new Float32Array(width*height);
+  previousView=null;
+ }
+ function buffers(mesh){
+  let cached=snapshots.get(mesh);
+  if(cached)return cached;
+  const geo=mesh.geometry,n=geo.attributes.position.count;
+  const ids=geo.index.array;
+  cached={ids,position:geo.attributes.position.array,normal:geo.attributes.normal.array,
+   xyzw:new Float32Array(4*n),base:mesh.material.color.getHex(),
+   body:!!mesh.isSkinnedMesh&&!!geo.attributes.color,
+   shirt:mesh.material.color.getHex()===0xd4a181,
+   used:mesh.isSkinnedMesh&&!geo.attributes.color?Uint16Array.from(new Set(ids)):null};
+  snapshots.set(mesh,cached);return cached;
+ }
+ function draw(mesh){
+  const g=mesh.geometry,b=buffers(mesh);
+  const {position:p,normal:n,ids,xyzw:v,base,body,shirt,used}=b;
+  const bones=mesh.skeleton,weights=g.attributes.skinWeight?.array,idx=g.attributes.skinIndex?.array;
+  if(bones)bones.update();
+  // MakeHuman binds at the origin. The bone palette already includes world transforms.
+  const mat=bones?bones.boneMatrices:mesh.matrixWorld.elements,view=vp.elements;
+  const count=used?used.length:p.length/3;
+  for(let k=0;k<count;k++){
+   const i=used?used[k]:k,j=3*i,l=4*i;
+   const x=p[j],y=p[j+1],z=p[j+2],u=n[j],a=n[j+1],c=n[j+2];
+   let X=0,Y=0,Z=0,nx=0,ny=0,nz=0;
+   for(let pass=0;pass<(bones?4:1);pass++){
+    const f=bones?weights[l+pass]:1;
+    if(f===0)continue;
+    const m=bones?16*idx[l+pass]:0;
+    X+=f*(mat[m]*x+mat[m+4]*y+mat[m+8]*z+mat[m+12]);
+    Y+=f*(mat[m+1]*x+mat[m+5]*y+mat[m+9]*z+mat[m+13]);
+    Z+=f*(mat[m+2]*x+mat[m+6]*y+mat[m+10]*z+mat[m+14]);
+    nx+=f*(mat[m]*u+mat[m+4]*a+mat[m+8]*c);
+    ny+=f*(mat[m+1]*u+mat[m+5]*a+mat[m+9]*c);
+    nz+=f*(mat[m+2]*u+mat[m+6]*a+mat[m+10]*c);
+   }
+   const w=view[3]*X+view[7]*Y+view[11]*Z+view[15];
+   const iz=w>.04?1/w:0;
+   v[l]=width*.5*(1+(view[0]*X+view[4]*Y+view[8]*Z+view[12])*iz);
+   v[l+1]=height*.5*(1-(view[1]*X+view[5]*Y+view[9]*Z+view[13])*iz);
+   v[l+2]=iz;
+   const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz+.00001);
+   v[l+3]=.68+inv*(.07*ny+.43*Math.max(0,-.39*nx+.79*ny+.47*nz)+.21*Math.max(0,.58*nx+.62*ny-.52*nz));
+  }
+  for(let k=0;k<ids.length;k+=3){
+   const i=ids[k],j=ids[k+1],l=ids[k+2],A=i*4,B=j*4,C=l*4;
+   if(!(v[A+2]&&v[B+2]&&v[C+2]))continue;
+   const cx=v[C],cy=v[C+1],ax=v[A]-cx,ay=v[A+1]-cy,bx=v[B]-cx,by=v[B+1]-cy;
+   const det=ax*by-bx*ay;
+   if(det>=-.0001)continue;
+   const minX=Math.max(0,Math.ceil(cx+Math.min(0,ax,bx))),maxX=Math.min(width-1,Math.floor(cx+Math.max(0,ax,bx)));
+   const minY=Math.max(0,Math.ceil(cy+Math.min(0,ay,by))),maxY=Math.min(height-1,Math.floor(cy+Math.max(0,ay,by)));
+   if(minX>maxX||minY>maxY)continue;
+   const du=by/det,dv=-ay/det;
+   for(let y=minY;y<=maxY;y++){
+    let u=((minX-cx)*by-(y-cy)*bx)/det,q=(ax*(y-cy)-(minX-cx)*ay)/det;
+    for(let x=minX;x<=maxX;x++,u+=du,q+=dv){
+     const r=1-u-q;if(u<-.000001||q<-.000001||r<-.000001)continue;
+     const o=x+width*y,d=u*v[A+2]+q*v[B+2]+r*v[C+2];if(d<=depth[o])continue;
+     depth[o]=d;
+     let color=base;
+     if(body){
+      const h=u*p[3*i+1]+q*p[3*j+1]+r*p[3*l+1],a=Math.abs(u*p[3*i]+q*p[3*j]+r*p[3*l]);
+      if(h<.105)color=0xe2e6dc;
+      else if(h<1.005&&a<.31)color=shirt?0x273d47:0x374c61;
+      else if(shirt&&h>=1.005&&h<1.55-.13*Math.max(0,1-a/.08)&&(a<.245||h>1.365))color=0x32616b;
+     }
+     const f=v[A+3]*u+v[B+3]*q+v[C+3]*r;
+     const t=o*4;pixels[t]=(color>>16)*f;pixels[t+1]=((color>>8)&255)*f;pixels[t+2]=(color&255)*f;pixels[t+3]=255;
+    }
+   }
+  }
+ }
+ function render(scene,camera){
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  // The room, bench and camera are fixed within a gesture.
+  if(!previousView||!previousView.equals(vp)){
+   previousView=vp.clone();depth.fill(0);
+   for(let k=0;k<pixels.length;k+=4){pixels[k]=191;pixels[k+1]=205;pixels[k+2]=200;pixels[k+3]=255}
+   for(const m of scene.children)if(m.isMesh)draw(m);
+   bgColor=pixels.slice();bgDepth=depth.slice();
+  }else{pixels.set(bgColor);depth.set(bgDepth)}
+  for(const g of scene.children)if(g.isGroup)g.traverse(m=>{if(m.isMesh)draw(m)});
+  ctx.putImageData(frame,0,0);
+ }
+ return {setSize,render};
+}
+
 async function start3D(){
  $('action').disabled=true;$('bootNote').hidden=false;$('bootNote').innerHTML='<strong>Chargement des modèles humains</strong><p>Maillage anatomique, squelette et doigts articulés…</p>';
  const T=await import('./vendor/three.module.js');
  const response=await fetch('./assets/makehuman-male.json');if(!response.ok)throw Error('Le modèle humain ne peut pas être chargé');const data=await response.json();
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const contextOptions={alpha:true,antialias:true,depth:true,stencil:true};
+ const gl=canvas.getContext('webgl2',contextOptions)||canvas.getContext('webgl',contextOptions);
+ let renderer;
+ if(gl){
+  renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ }else renderer=softwareRenderer(T,canvas);
  const scene=new T.Scene();scene.background=new T.Color('#c4d0cc');scene.fog=new T.Fog('#c4d0cc',6,15);const camera=new T.PerspectiveCamera(34,1,.05,30);
  scene.add(new T.HemisphereLight('#f6f3e9','#798b85',2.0));const key=new T.DirectionalLight('#fff2de',3.1);key.position.set(-2.5,5,3);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.6;key.shadow.camera.bottom=-2.6;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);const fill=new T.DirectionalLight('#e5f0ff',1.5);fill.position.set(2.8,3,-2.5);scene.add(fill);
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
