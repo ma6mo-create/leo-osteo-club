@@ -315,6 +315,26 @@
 @media(max-height:460px){
  #dialog.scoresheet .lastLine,#dialog.scoresheet .ranks{display:none}
 }
+.rank-update,.rank-pagination,.rank-tabs{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:#c4d9d0;margin-top:8px}
+.rank-pagination button,.rank-tabs button,.rank-link,.withdraw{font:inherit;color:inherit;cursor:pointer;border:none;line-height:1.2;touch-action:manipulation}
+.rank-tabs{background:#0b2c30;padding:4px;border-radius:12px;margin:0 0 15px}
+.rank-tabs button{padding:10px 5px;border-radius:9px;background:none;flex:1;font-weight:650}
+.rank-tabs [aria-pressed=true]{background:#286067;color:#fff}
+.rank-pagination button{background:#214b4e;border-radius:9px;padding:10px}
+.rank-pagination button:disabled{opacity:.42}
+.rank-link,.withdraw{background:none;padding:9px 3px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
+#dialog .rank-link{color:#e0fd8c}
+.best-points{display:grid;justify-items:end;gap:3px}
+.withdraw{display:block;padding:5px 2px;font-size:12px}
+#dialog .score-scroll{max-height:clamp(118px,39dvh,410px);overflow:auto}
+#onlineResults[aria-busy=true]{min-height:80px;display:grid;place-items:center}
+#dialog .withdraw:focus-visible,#dialog .rank-link:focus-visible{outline-color:currentColor}
+#dialog #aliasError:not(:empty){margin-top:9px}
+#dialog #removeError{color:#ffb59a;text-align:center}
+#dialog.scoresheet button:disabled{cursor:wait}
+#dialog.scoresheet .rank-update+.action{margin-top:8px}
+#dialog.scoresheet .score-field .entry-note{line-height:1.42}
+@media(max-height:660px){#dialog .score-scroll{max-height:32dvh}}
 </style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="salon" aria-hidden="true"></canvas><canvas id="breeze" aria-hidden="true"></canvas><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div id="talk" role="status" aria-live="polite" aria-atomic="true" hidden><strong id="who"></strong><span id="words"></span></div><div id="impact" aria-hidden="true">
  <svg viewBox="-60 -60 120 120" fill="none">
   <circle r="40" fill="#30191f" stroke="#ff7861" stroke-width="3"/>
@@ -439,7 +459,7 @@ let state='idle',patient=0,zone=0,done=[],score=0,combo=1,lives=3,perfects=0;
 let muted=false,audioCtx=null,center=50,position=0,leg=620,started=0;
 let resultAt=-10000,autoAt=Infinity,resultKind='good',modalMode='',paused=null,pausedTotal=0;
 const action=$('action'),meter=$('meter'),needle=$('needle'),overlay=$('overlay');
-// Keep the previous top ten intact. Import named records on the first save.
+// Earlier scores are a private, read-only archive. Never send them to the server.
 const boardKey='leo-osteo-players-v2',oldBoardKey='leo-osteo-21-v1';
 let topScores=[],lastEntry=null,storageOK=true,priorAnonymous=0;
 const cleanName=s=>s.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim().replace(/\s+/g,' ');
@@ -459,9 +479,6 @@ function bestScores(rows,legacy=false){
  }
  return Array.from(best.values()).sort(compareScores);
 }
-function displayRecord(){
- $('record').textContent=fmt(Math.max(priorAnonymous,topScores[0]?.score||0));
-}
 function loadScores(){
  if(!storageOK)return;
  try{
@@ -469,11 +486,6 @@ function loadScores(){
   const stored=JSON.parse(localStorage.getItem(boardKey)||'[]');
   topScores=bestScores(old.concat(Array.isArray(stored)?stored:[]));
  }catch{storageOK=false}
- displayRecord();
-}
-function saveScores(){
- displayRecord();
- try{localStorage.setItem(boardKey,JSON.stringify(topScores));storageOK=true}catch{storageOK=false}
 }
 loadScores();
 // Hand-drawn coastal set. Only the weather layer is animated between poses.
@@ -1301,6 +1313,7 @@ function arm(){
  }
 }
 function reset(){
+ stops=[];publicId=null;
  shufflePatients();patient=attempts=score=perfects=0;
  course=initialOrder.slice();
  if(chosen!==null){const v=visitOf(chosen);course.splice(course.indexOf(v),1);course.unshift(v)}
@@ -1317,6 +1330,7 @@ function stopCursor(){
  state='result';resultAt=clock();autoAt=resultAt+1800;
  const factor=combo;
  const {base,points,green,miss,perfect}=evaluateStop(position,center,factor);
+ stops.push(Math.abs(position-center));
  score+=points;
  if(perfect)perfects++;
  if(miss)lives--;
@@ -1375,6 +1389,8 @@ function showModal(mode,label,title,body,primary,back){
  $('dialog').scrollTop=0;
 }
 function closeModal(){
+ if(working)return;
+ stopBoard();
  $('dialog').classList.remove('scoresheet');
  if(modalMode==='coast')coast.leave();
  overlay.hidden=true;
@@ -1388,12 +1404,59 @@ function help(){
  '<p>Léo s’occupe des mains. À toi de choisir le moment. Pour arrêter le curseur, touche une fois le bouton, la jauge ou la scène. Au clavier, appuie sur Espace.</p>'+
  '<p>Le trait central vaut <b>1 000 points</b> avant le combo. Plus tu t’en éloignes, moins tu marques. Le curseur accélère à chaque patient. Touche la saison pour visiter le bureau et changer la météo sans perdre ton tour.</p>'+
  '<ul class="rules"><li><i></i>Vert · ton combo augmente jusqu’à ×5.</li><li><i></i>Orange · tu marques, puis retour à ×1.</li><li><i></i>Rouge · fracture fictive, zéro point et −1 vie.</li></ul>'+
- '<p>Touche le menu des positions pour explorer les 21 gestes. La partie se termine après 21 gestes ou trois fractures. Entre ton prénom ou ton pseudo à la fin. Le trophée ouvre le classement des records sur cet appareil.</p>',
+ '<p>Touche le menu des positions pour explorer les 21 gestes. La partie se termine après 21 gestes ou trois fractures. Publie ton score sous un pseudo pour rejoindre le classement commun, accessible via le trophée. En cas d’égalité, le nombre de cracs parfaits départage les joueurs.</p>',
  state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre','Fermer');
 }
 function sheet(mode,label,title,body,primary,back){
  $('dialog').classList.add('scoresheet');
  showModal(mode,label,title,body,primary,back);
+}
+// Only an explicit submission can send a new score to the shared board.
+const scoresURL='https://leo-osteo-club-scores.espace-de-tr-7690.chatgpt.site/scores';
+const sessionKeys=new Map();
+let stops=[],working=false,remoteBest=null,boardEpoch=0,refreshClock=0,publicId=null;
+function nameSlot(name){return 'leo-player-key-v1:'+name.normalize('NFKC').toLowerCase()}
+function ownerKey(name,create=false){
+ const slot=nameSlot(name);
+ if(sessionKeys.has(slot))return sessionKeys.get(slot);
+ let item;
+ try{item=JSON.parse(localStorage.getItem(slot)||'null')}catch{}
+ if(!item||typeof item.key!=='string'||!/^[0-9a-f]{64}$/.test(item.key)){
+  if(!create)return null;
+  const bytes=crypto.getRandomValues(new Uint8Array(32));
+  item={key:Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')};
+ }
+ remember(name,item);return item;
+}
+function remember(name,item){
+ const slot=nameSlot(name);
+ sessionKeys.set(slot,item);
+ try{localStorage.setItem(slot,JSON.stringify(item))}catch{}
+}
+async function requestScores(payload=null,page=0){
+ const control=new AbortController();
+ const timeout=setTimeout(()=>control.abort(),11000);
+ try{
+  const res=await fetch(scoresURL+(payload?'':'?page='+page),{
+   mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:control.signal,
+   ...(payload?{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)}:{})
+  });
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'busy');
+  if(payload?.remove&&data.removed===true)return data;
+  if(!Array.isArray(data.rows)||data.rows.length>50||
+     ![data.page,data.pages,data.total,data.record].every(v=>Number.isSafeInteger(v)&&v>=0)||
+     !data.rows.every(r=>typeof r.name==='string'&&r.name.length<=20&&[r.score,r.perfects,r.id,r.place].every(v=>Number.isSafeInteger(v)&&v>=0)))throw new Error('unavailable');
+  return data;
+ }finally{clearTimeout(timeout)}
+}
+function stopBoard(){
+ boardEpoch++;
+ if(refreshClock){clearTimeout(refreshClock);refreshClock=0}
+}
+function sharedRecord(data){
+ remoteBest=data.record;
+ $('record').textContent=fmt(remoteBest);
 }
 function showEntry(){
  const quip=lives===0?'Trois fractures. La table demande un congé.':
@@ -1401,76 +1464,166 @@ function showEntry(){
   'Les dos se délient. Les liens se resserrent.';
  const body='<div class="ranks"><span>'+perfects+' CRAC'+(perfects>1?'S':'')+' PARFAIT'+(perfects>1?'S':'')+'</span><span>'+attempts+' / 21 GESTES</span></div>'+
   '<div class="lastLine">'+quip+'</div>'+
-  '<div class="score-field"><label for="alias">Ton prénom ou pseudo</label>'+
-  '<input id="alias" type="text" placeholder="Ex. Camille" maxlength="20" autocapitalize="words" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="aliasError aliasHint" required>'+
+  '<div class="score-field"><label for="alias">Ton pseudo</label>'+
+  '<input id="alias" type="text" placeholder="Ex. Camille G" maxlength="20" autocapitalize="words" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="aliasError aliasHint" required>'+
   '<div role="alert" id="aliasError"></div>'+
-  '<p class="entry-note" id="aliasHint">Un seul record par pseudo '+(storageOK?'sur cet appareil':'pour cette session')+'. Reprends le tien pour le battre.</p></div>';
- sheet('entry','PARTIE TERMINÉE',fmt(score)+' pts',body,'Enregistrer mon score','Passer sans enregistrer');
+  '<p class="entry-note" id="aliasHint">Ton pseudo, tes points et tes cracs parfaits seront visibles par tous. Pour battre ton record, utilise le même navigateur et le même pseudo.</p></div>';
+ sheet('entry','PARTIE TERMINÉE',fmt(score)+' pts',body,'Publier mon score','Passer sans publier');
  const input=$('alias');
  input.value='';
  input.oninput=()=>{$('aliasError').textContent='';input.setAttribute('aria-invalid','false')};
- input.onkeydown=e=>{
-  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)submitScore()}
- };
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)submitScore()}};
  if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
 }
-function submitScore(){
- if(overlay.hidden||modalMode!=='entry'||state!=='ended'||lastEntry)return;
- const input=$('alias'),name=cleanName(input.value);
- if(!name||name.length>20||!/[^\s\u2800\u3164]/u.test(name)){
-  $('aliasError').textContent='Entre un prénom ou un pseudo de 1 à 20 caractères.';
-  input.setAttribute('aria-invalid','true');input.focus();return;
- }
- const key=playerKey(name);
- loadScores();
- const old=topScores.find(r=>playerKey(r.name)===key);
- const entry={name,score,perfects};
- const better=!old||compareScores(entry,old)<0;
- if(better){
-  topScores=bestScores([...topScores,entry]);
-  saveScores();
- }
- lastEntry=key;
- const feedback=!old?'Score enregistré.':better?'Nouveau record personnel !':
-  compareScores(entry,old)===0?'Record personnel égalé !':'Cette partie · '+fmt(score)+' pts. Ton record reste à '+fmt(old.score)+' pts.';
- showBoard(feedback);
+function pending(yes,label,normal){
+ working=yes;
+ $('modalAction').disabled=yes;
+ $('modalClose').disabled=yes;
+ $('modalAction').textContent=yes?label:normal;
 }
-function showBoard(message=''){
- loadScores();
- const end=state==='ended',count=topScores.length;
- const ranks=[];
- let mine=-1;
- const rows=topScores.map((r,i)=>{
-  const rank=i&&compareScores(r,topScores[i-1])===0?ranks[i-1]:i+1;
-  ranks.push(rank);
-  const me=playerKey(r.name)===lastEntry;
-  if(me)mine=i;
-  const badge=['','medal gold','medal silver','medal bronze'][rank]||'';
-  const tied=r.score===topScores[i-1]?.score||r.score===topScores[i+1]?.score;
-  const details=tied?'<small class="tie-detail">'+r.perfects+' crac'+(r.perfects>1?'s':'')+' parfait'+(r.perfects>1?'s':'')+'</small>':'';
-  return '<li id="row'+i+'"'+(me?' class="personal" aria-current="true"':'')+'><span class="'+badge+'">'+rank+'</span><div><b id="player'+i+'"></b>'+details+'</div><strong>'+fmt(r.score)+' <small>pts</small></strong></li>';
- }).join('');
- const place=mine<0?'':(ranks[mine]===1?'1ʳᵉ':ranks[mine]+'ᵉ')+' place';
- const local=storageOK?'Sur cet appareil':'Session uniquement';
- const header=place&&message?place+' · '+local:local;
+function badName(input,msg){
+ $('aliasError').textContent=msg;
+ input.setAttribute('aria-invalid','true');input.focus();
+}
+async function submitScore(){
+ if(overlay.hidden||working||modalMode!=='entry'||state!=='ended'||lastEntry)return;
+ const input=$('alias'),name=cleanName(input.value);
+ if(!name||name.length>20||!/^[\p{L}\p{M}\p{N} ._’'-]+$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){
+  badName(input,'Choisis un pseudo de 1 à 20 caractères avec des lettres ou des chiffres.');return;
+ }
+ input.readOnly=true;
+ $('aliasError').textContent='';
+ pending(true,'Publication…','Publier mon score');
+ let result,problem;
+ try{
+  const owner=ownerKey(name,true);
+  result=await requestScores({name,key:owner.key,stops,score,perfects});
+  if(!Number.isSafeInteger(result.mine)||!Number.isSafeInteger(result.best))throw new Error('unavailable');
+  remember(name,{key:owner.key,id:result.mine});
+ }catch(err){problem=err.message||'offline'}
+ finally{
+  pending(false,'','Publier mon score');
+  input.readOnly=false;
+ }
+ if(problem){
+  if(problem==='taken'){badName(input,'Pseudo déjà pris sur un autre appareil. Ajoute une initiale ou un chiffre.');return}
+  if(problem==='name'){badName(input,'Choisis un autre pseudo.');return}
+  $('aliasError').textContent=problem==='round'?'Cette partie n’a pas pu être validée.':'Publication non confirmée. Vérifie ta connexion puis réessaie.';
+  return;
+ }
+ publicId=result.mine;lastEntry=playerKey(name);
+ const message=result.changed?'Record publié !':result.best===score?'Ton record est déjà au classement.':'Ton record de '+fmt(result.best)+' pts reste au classement.';
+ showBoard(result,message);
+}
+function boardTabs(local){
+ return '<div class="rank-tabs"><button type="button" id="sharedTab" aria-pressed="'+!local+'">Tous les joueurs</button><button type="button" id="localTab" aria-pressed="'+local+'">Cet appareil</button></div>';
+}
+function bindTabs(local){
+ $('sharedTab').onclick=()=>{if(!local)return;showBoard()};
+ $('localTab').onclick=()=>{if(local)return;showArchive()};
+}
+function showArchive(){
+ stopBoard();loadScores();
  const archive=Math.max(priorAnonymous,Number.isSafeInteger(priorBest)?priorBest:0);
  const previous=archive>0?'<div class="boardLabel"><span>Ancien record</span><span>'+fmt(archive)+' pts</span></div>':'';
- const board=count?
-  '<div class="score-head"><span>Rang</span><span>'+(count===1?'1 joueur':count+' joueurs')+'</span><span>Meilleur score</span></div>'+
-  '<div class="score-scroll" id="scoreScroll" tabindex="0" aria-label="Scores par joueur"><ol class="leaders">'+rows+'</ol></div>'+
-  '<p class="rank-note">À points égaux, les cracs parfaits départagent les joueurs.</p>':
-  '<div class="empty">'+$('leaderboard').innerHTML+'<strong>La première place est libre.</strong><span>Termine une partie et entre ton prénom ou ton pseudo pour la décrocher.</span></div>';
- const alert=storageOK?'':'<p class="rank-note" role="status">Sauvegarde indisponible. Les scores disparaîtront à la fermeture de la page.</p>';
- sheet('rank',header,'Classement',(message?'<div class="record-mark" role="status">'+message+'</div>':'')+board+alert+previous,
-  state==='idle'?'Jouer':end?'Rejouer':'Reprendre',end?'Retour au cabinet':'Fermer');
- topScores.forEach((r,i)=>{$('player'+i).textContent=r.name});
- if(mine>=0&&message){
-  const scroll=$('scoreScroll'),row=$('row'+mine);
-  if(scroll.scrollHeight>scroll.clientHeight){
-   scroll.scrollTop=row.getBoundingClientRect().top-scroll.getBoundingClientRect().top-(scroll.clientHeight-row.offsetHeight)/2;
-  }
- }
+ const list=topScores.length?'<div class="score-scroll"><ol class="leaders">'+topScores.map((r,i)=>'<li><span>'+(i+1)+'</span><b id="archive'+i+'"></b><strong>'+fmt(r.score)+' pts</strong></li>').join('')+'</ol></div>':'';
+ sheet('rank','Historique local','Classement',boardTabs(true)+list+previous+'<p class="rank-note">Les anciens scores restent privés sur cet appareil.</p>',state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre','Fermer');
+ topScores.forEach((r,i)=>{$('archive'+i).textContent=r.name});bindTabs(true);
 }
+function showBoard(data=null,message=''){
+ stopBoard();
+ const past=topScores.length||priorAnonymous||priorBest>0;
+ sheet('rank','Tous les joueurs','Classement',(past?boardTabs(false):'')+
+  '<div id="onlineResults" aria-busy="true"><p class="rank-note" role="status">Chargement des scores…</p></div>',
+  state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre',state==='ended'?'Retour au cabinet':'Fermer');
+ if(past)bindTabs(false);
+ const epoch=boardEpoch;
+ const visible=()=>epoch===boardEpoch&&!overlay.hidden&&modalMode==='rank';
+ let page=data?.page||0,fetching=false,previous='',first=true;
+ const section=$('onlineResults');
+ function schedule(){
+  if(!visible())return;
+  if(refreshClock)clearTimeout(refreshClock);
+  refreshClock=setTimeout(()=>{if(!document.hidden)refresh(page);else schedule()},15000);
+ }
+ async function refresh(n){
+  if(!visible()||fetching)return;
+  fetching=true;
+  try{
+   const latest=await requestScores(null,n);
+   if(visible())render(latest);
+  }catch{
+   if(visible()){
+    section.setAttribute('aria-busy','false');
+    if(!previous)section.innerHTML='<p class="rank-note" role="status">Classement indisponible. Vérifie ta connexion.</p><button type="button" class="rank-link" id="reloadBoard">Réessayer</button>';
+    else $('rankStatus').textContent='Actualisation impossible. Derniers scores reçus.';
+    $('reloadBoard').onclick=()=>refresh(n);
+   }
+  }finally{fetching=false;schedule()}
+ }
+ function render(d){
+  sharedRecord(d);
+  const signature=JSON.stringify([d.rows,d.total,d.page]);
+  if(signature===previous){$('rankStatus').textContent='Mis à jour';return}
+  const oldScroll=previous&&page===d.page?$('scoreScroll')?.scrollTop||0:0;
+  previous=signature;page=d.page;
+  section.setAttribute('aria-busy','false');
+  const mine=d.rows.find(r=>r.id===publicId);
+  $('modalLabel').textContent=mine?(mine.place===1?'1ʳᵉ':mine.place+'ᵉ')+' place · Tous les joueurs':'Tous les joueurs';
+  const rows=d.rows.map((r,i)=>{
+   const badge=['','medal gold','medal silver','medal bronze'][r.place]||'';
+   const detail=r.perfects+' crac'+(r.perfects>1?'s':'')+' parfait'+(r.perfects>1?'s':'');
+   const own=ownerKey(r.name)?.id===r.id;
+   const erase=own?'<button class="withdraw" id="withdraw'+i+'" type="button">Retirer</button>':'';
+   return '<li id="row'+i+'"'+(r===mine?' class="personal" aria-current="true"':'')+'><span class="'+badge+'">'+r.place+'</span><div><b id="player'+i+'"></b><small class="tie-detail">'+detail+'</small></div><div class="best-points"><strong>'+fmt(r.score)+' <small>pts</small></strong>'+erase+'</div></li>';
+  }).join('');
+  const list=rows?'<div class="score-head"><span>Rang</span><span>'+d.total+(d.total>1?' joueurs':' joueur')+'</span><span>Record</span></div>'+
+    '<div class="score-scroll" id="scoreScroll" tabindex="0" aria-label="Scores par joueur"><ol class="leaders">'+rows+'</ol></div>':
+    '<div class="empty">'+$('leaderboard').innerHTML+'<strong>La première place est libre.</strong><span>Termine une partie et publie ton score pour la décrocher.</span></div>';
+  const pager=d.pages>1?'<div class="rank-pagination"><button id="pageBefore" '+(page===0?'disabled':'')+'>Précédent</button><span>'+(page+1)+' / '+d.pages+'</span><button id="pageAfter" '+(page===d.pages-1?'disabled':'')+'>Suivant</button></div>':'';
+  section.innerHTML=(message?'<div class="record-mark" role="status">'+message+'</div>':'')+list+pager+
+   '<div class="rank-update"><span id="rankStatus">Classement commun</span><button type="button" class="rank-link" id="reloadBoard">Actualiser</button></div>';
+  d.rows.forEach((r,i)=>{
+   $('player'+i).textContent=r.name;
+   const remove=$('withdraw'+i);
+   if(remove){remove.setAttribute('aria-label','Retirer le score de '+r.name);remove.onclick=()=>confirmRemoval(r)}
+  });
+  $('reloadBoard').onclick=()=>refresh(page);
+  if(d.pages>1){$('pageBefore').onclick=()=>refresh(page-1);$('pageAfter').onclick=()=>refresh(page+1)}
+  const scroll=$('scoreScroll');
+  if(scroll){
+   scroll.scrollTop=oldScroll;
+   if(first&&mine&&message&&scroll.scrollHeight>scroll.clientHeight){
+    const row=$('row'+d.rows.indexOf(mine));
+    scroll.scrollTop=row.getBoundingClientRect().top-scroll.getBoundingClientRect().top-(scroll.clientHeight-row.offsetHeight)/2;
+   }
+  }
+  first=false;
+ }
+ if(data){render(data);schedule()}else refresh(0);
+}
+let removeTarget=null;
+function confirmRemoval(row){
+ stopBoard();removeTarget=row;
+ sheet('withdraw','Classement commun','Retirer ce score ?',
+  '<p class="rank-note">Le record de <strong id="removeName"></strong> ('+fmt(row.score)+' pts) sera retiré pour tous les participants. Cette action est définitive.</p><p role="alert" id="removeError"></p>',
+  'Retirer du classement','Annuler');
+ $('removeName').textContent=row.name;
+ $('modalClose').focus({preventScroll:true});
+}
+async function withdrawScore(){
+ if(working||!removeTarget)return;
+ const {name}=removeTarget;
+ pending(true,'Retrait…','Retirer du classement');
+ let ok=false;
+ try{ok=(await requestScores({name,key:ownerKey(name)?.key,remove:true})).removed}catch{}
+ finally{pending(false,'','Retirer du classement')}
+ if(!ok){$('removeError').textContent='Retrait non confirmé. Actualise le classement.';return}
+ if(publicId===removeTarget.id)publicId=null;
+ removeTarget=null;
+ showBoard(null,'Score retiré.');
+}
+
 function finish(){
  if(state==='ended')return;
  state='ended';autoAt=Infinity;
@@ -1483,14 +1636,18 @@ function finish(){
  showEntry();
 }
 $('modalAction').onclick=()=>{
+ if(working)return;
  if(modalMode==='entry'){submitScore();return}
+ if(modalMode==='withdraw'){withdrawScore();return}
  if(modalMode==='coast'){closeModal();return}
  closeModal();
  if(state==='idle'||state==='ended'){initAudio();reset();action.focus({preventScroll:true})}
 };
-$('modalClose').onclick=()=>{if(modalMode==='entry')showBoard();else closeModal()};
+$('modalClose').onclick=()=>{if(working)return;if(modalMode==='entry'||modalMode==='withdraw')showBoard();else closeModal()};
 $('help').onclick=help;
 $('leaderboard').onclick=()=>showBoard();
+$('record').textContent='–';
+if(typeof fetch==='function')requestScores().then(data=>{if(remoteBest===null)sharedRecord(data)}).catch(()=>{});
 $('sound').onclick=()=>{
  muted=!muted;initAudio();$('sound').textContent=muted?'♩':'♪';
  $('sound').setAttribute('aria-pressed',String(muted));$('sound').setAttribute('aria-label',muted?'Activer le son':'Couper le son');
@@ -1520,7 +1677,7 @@ for(const target of [action,$('gauge'),$('stage')]){
 }
 document.addEventListener('keydown',e=>{
  if(!overlay.hidden){
-  if(e.key==='Escape'){e.preventDefault();closeModal()}
+  if(e.key==='Escape'){e.preventDefault();if(modalMode==='withdraw')showBoard();else closeModal()}
   return;
  }
  if(e.code!=='Space'||e.altKey||e.metaKey||e.ctrlKey)return;
