@@ -2468,48 +2468,51 @@ async function start3D(){
    grip(id,side,p,f,n,pole,shock);
   }
  }
- function frameTable(id){
-  // A fixed camera per move keeps the moment of impact easy to read.
-  const shots=[
-   [-.375,1.148,.065,.64,.60,1.13],
-   [-.38,1.166,.075,.74,.56,1.19],
-   [-.322,1.14,.028,.62,.74,1.21],
-   [-.104,1.13,.045,-.64,.61,1.30],
-   [.045,1.124,.06,-.59,.70,1.38],
-   [.11,1.13,.06,-.52,.62,1.53],
-   [.407,1.14,.038,-.59,.52,1.89],
-   [.414,1.145,.04,-.68,.57,1.82],
-   [.51,1.15,.04,-.74,.48,1.85],
-   [.087,1.16,.076,-.5,.58,1.54],
-   [.078,1.16,.077,-.36,.57,1.48],
-   [-.05,1.15,.032,.58,.52,1.4],
-   [.0,1.15,.045,-.38,.50,1.40],
-   [.055,1.17,.025,-.63,.50,1.40],
-   [1.02,1.16,.068,-.55,.52,1.38],
-   [1.05,1.165,.064,-.51,.54,1.31],
-   [-.41,1.29,.114,.98,.36,1.45],
-   [-.36,1.32,.09,1.14,.35,1.46]
-  ];
-  const [x,y,z,angle,rise,span]=shots[id-3];
-  const dist=Math.max(1.63,span/clamp(camera.aspect,.32,1.05)/.611);
-  const target=V(x,y,z);
-  camera.position.copy(target).add(V(Math.sin(angle)*Math.cos(rise),Math.sin(rise),Math.cos(angle)*Math.cos(rise)).multiplyScalar(dist));
-  camera.lookAt(target);
- }
+ // The lens stays square to a table edge, even when framing a face to one side.
+ // Focus (x, y, z), elevation, width and horizontal lens shift in units of distance.
+ const shots=[
+  [.332,1.426,.185,.185,.71,-.305],
+  [.343,1.35,.16,.355,.91,-.375],
+  [.305,1.282,.335,.335,1.105],
+  [-.53,1.148,.065,.54,1.20,.22],
+  [-.53,1.166,.075,.54,1.20,.22],
+  [-.48,1.14,.028,.66,1.35,.22],
+  [-.13,1.13,.045,.57,1.32],
+  [-.04,1.124,.06,.62,1.48],
+  [.11,1.13,.06,.55,1.67],
+  [.36,1.14,.038,.52,1.96],
+  [.36,1.145,.04,.57,1.96],
+  [.36,1.15,.04,.48,1.96],
+  [.087,1.16,.076,.55,1.54],
+  [.078,1.16,.077,.55,1.54],
+  [-.05,1.15,.032,.46,1.44],
+  [.0,1.15,.045,.46,1.44],
+  [.055,1.17,.025,.46,1.44],
+  [.92,1.16,.068,.47,1.38],
+  [.92,1.165,.064,.47,1.38],
+  [-.43,1.29,.114,.31,1.58,.25],
+  [-.43,1.32,.09,.31,1.58,.25]
+ ];
  let lastView='',lastPose='',lastAspect=0;
  let shot=-1,frameWidth=1,frameHeight=1;
- // Keep the whole action above the balloon. The lens stays fixed through a snap.
- function compose(z){
-  if(z===shot)return;
-  shot=z;
-  const lying=z>=3&&z<=16;
+ function compose(id){
+  if(id===shot)return;
+  shot=id;
+  const [x,y,z,rise,span,shift=0]=shots[id];
   const band=clamp(64/Math.max(200,frameHeight),.08,.31);
   const fit=clamp((camera.aspect-.56)*2.3,0,1);
-  const space=lying?band*(.4+.6*fit):0;
+  const space=id>=3&&id<=16?band*(.4+.6*fit):0;
   camera.zoom=1-.82*space;
-  camera.setViewOffset(frameWidth,frameHeight,0,frameHeight*.43*space,frameWidth,frameHeight);
+  const f=2*Math.tan(camera.fov*Math.PI/360);
+  const dist=span/(clamp(camera.aspect,.32,id<3?.92:1.05)*f);
+  const h=dist*Math.sin(rise),d=dist*Math.cos(rise);
+  // Use the end view for the seated back bend so the two profiles stay visible.
+  const center=V(x+shift*dist,y,z);
+  camera.position.copy(center).add(id===2?V(d,h,0):V(0,h,d));
+  camera.lookAt(center);
+  const offsetX=-shift*camera.zoom*frameHeight/f;
+  camera.setViewOffset(frameWidth,frameHeight,offsetX,frameHeight*.43*space,frameWidth,frameHeight);
  }
- 
  function frame(){
   const t=clock();
   coast.tick(performance.now());
@@ -2589,15 +2592,6 @@ async function start3D(){
    // Keep the camera still. Frame the face more tightly and show the back in profile.
    shadeHands();
    compose(z);
-   if(z>=3)frameTable(z);else{
-   const angle = back ? 2.19 : z===1 ? -.53 : -.265;
-   const dist = z===0 ? Math.max(1.16,1.10/Math.min(.92,camera.aspect))
-     : back ? Math.max(1.52,1.61/Math.min(.92,camera.aspect)) : Math.max(1.55,1.42/Math.min(.92,camera.aspect));
-   const target = z===0 ? V(.286,1.426,.185) : V(.305,1.295,back ? .26 : .16);
-   const eyeY = back ? 1.98 : z===1 ? 2.10 : 1.686;
-   camera.position.set(target.x+Math.sin(angle)*dist,eyeY,target.z+Math.cos(angle)*dist);
-   camera.lookAt(target);
-   }
    if(broken){
     camera.updateMatrixWorld(true);
     const anchor=impactPoint.clone().project(camera);
