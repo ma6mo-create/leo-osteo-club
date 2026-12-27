@@ -119,9 +119,6 @@
 .leaders li:nth-child(-n+3) span{color:#ffd17b}
 .leaders li.personal{background:var(--lime);color:#143d35;border-radius:7px}
 .leaders li.personal span{color:inherit}
-.initials{display:flex;align-items:center;gap:12px;font-size:13px;text-align:left;margin:14px 0}
-.initials input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 10px;border-radius:8px;border:1px solid #91afaa;background:#102e33;color:var(--cream)}
-.initials input::placeholder{color:#abc6be}
 .modal .empty{text-align:center;padding:16px 12px;border-radius:12px;background:#102e33}
 @media(max-width:700px){
  header{gap:6px;padding:0 10px}.scores{gap:12px}.brand{gap:8px}.metric b{font-size:18px}
@@ -266,6 +263,58 @@
  #season{top:139px}
  #talk{font-size:13px;min-height:35px;padding:6px 11px}
 }
+/* Score entry and ranking share the consultation palette. */
+#dialog.scoresheet{width:min(100%,450px);margin:auto;padding:24px 22px 15px;border:1px solid #d2ead62b;background:#12363a;box-shadow:0 22px 70px #09262c66}
+#dialog.scoresheet h2{margin:6px 0 14px;font-size:clamp(29px,6dvh,38px);letter-spacing:-1.2px}
+#dialog.scoresheet .eyebrow{font-size:12px;letter-spacing:1.5px}
+#dialog.scoresheet .ranks span{font-size:12px;padding:6px 9px;letter-spacing:.2px;font-weight:650}
+#dialog.scoresheet .lastLine{font-size:14px;line-height:1.4;margin:13px 0 22px;color:#e1ebe4;text-wrap:balance}
+.score-field{display:block;border-top:1px solid #d8f5e024;padding-top:17px;text-align:left}
+.score-field label{font-size:15px;font-weight:700}
+#alias{font:inherit;font-size:17px;font-weight:600;display:block;margin-top:7px;width:100%;height:48px;padding:10px 13px;background:#fffcef;border:2px solid transparent;border-radius:11px;color:#122f33;caret-color:#154643}
+#alias:focus{outline:2px solid #dfff84;outline-offset:2px}
+#alias::placeholder{color:#667a79;font-weight:450}
+#alias[aria-invalid=true]{outline:2px solid #ffa288}
+#dialog .entry-note{font-size:13px;color:#bcd2cb;line-height:1.4;margin:9px 0 0}
+#aliasError{font-size:14px;color:#ffb59a;font-weight:550}
+#aliasError:empty{display:none}
+#dialog.scoresheet .action{margin:18px 0 0;min-height:49px;padding:13px 8px}
+#dialog.scoresheet .textbtn{display:block;margin:5px auto 0;padding:13px 8px 6px;font-size:14px;color:#d0e1dc;min-height:43px}
+#dialog.scoresheet .record-mark{margin:0 auto 15px;font-size:14px;line-height:1.4;color:#dcff85;text-wrap:balance}
+#dialog.scoresheet .rank-note{margin:9px 0 0;text-align:center;font-size:13px;color:#bcd5cc;line-height:1.4;text-wrap:balance}
+#dialog .score-scroll{overflow-y:auto;overscroll-behavior:contain;max-height:clamp(130px,39dvh,410px);margin-top:4px;scrollbar-width:thin;scrollbar-color:#57958f transparent}
+#dialog .leaders li,.score-head{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}
+#dialog .leaders li{border:0;border-bottom:1px solid #b7d8ce24;padding:8px 9px;min-height:48px;font-size:16px;border-radius:0}
+#dialog .leaders li:last-child{border:0}
+#dialog .leaders li.personal{border-radius:11px;background:#dbfa8c;color:#12373b}
+#dialog .leaders li b{font-weight:640;display:block}
+#dialog .tie-detail{display:block;font-size:12px;opacity:.88;margin-top:1px}
+#dialog .leaders li strong{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dialog .leaders li small{font-size:12px;font-weight:500}
+#dialog .leaders li span{display:grid;place-items:center;min-width:29px;min-height:29px;font-size:15px;font-variant-numeric:tabular-nums;color:#ccded6}
+#dialog .leaders li.personal span{color:#12373b}
+#dialog .leaders li .medal{color:#193a3b;border-radius:50%;width:29px;margin:auto;box-shadow:inset 0 -2px 0 #65461633,inset 0 0 0 2px #fff6dc42}
+#dialog .leaders li .gold{background:#ffcf65}
+#dialog .leaders li .silver{background:#dce7ee}
+#dialog .leaders li .bronze{background:#ebaa78}
+.score-head{font-size:12px;color:#c7dcd4;font-weight:600;padding:6px 9px 7px;border-bottom:1px solid #cbddce55}
+.score-head span:first-child{text-align:center}
+.score-head span:last-child{text-align:right}
+#dialog.scoresheet .empty{display:grid;justify-items:center;gap:10px;color:#f2f3e7;font-size:15px;text-wrap:balance;margin:14px 0 0;padding:22px 14px}
+#dialog.scoresheet .empty svg{width:38px;height:38px;color:var(--lime)}
+#dialog.scoresheet .empty strong{font-size:18px}
+#dialog.scoresheet .empty span{font-size:14px;color:#d0e1dc}
+@media(max-width:370px),(max-height:655px){
+ #dialog.scoresheet{padding:17px 14px 10px}
+ #dialog.scoresheet .ranks span{font-size:11px}
+ #dialog .leaders li,.score-head{gap:6px;padding-inline:4px}
+ #dialog .leaders li{padding-block:6px;font-size:15px}
+ #dialog.scoresheet .lastLine{margin:9px 0 14px}
+ #dialog.scoresheet .action{margin-top:13px}
+}
+@media(max-height:460px){
+ #dialog.scoresheet .lastLine,#dialog.scoresheet .ranks{display:none}
+}
 </style></head><body><div class="game" id="game"><div class="stage" id="stage"><canvas id="salon" aria-hidden="true"></canvas><canvas id="breeze" aria-hidden="true"></canvas><canvas id="scene" aria-label="Scène 3D : Léo et son patient"></canvas><div id="talk" role="status" aria-live="polite" aria-atomic="true" hidden><strong id="who"></strong><span id="words"></span></div><div id="impact" aria-hidden="true">
  <svg viewBox="-60 -60 120 120" fill="none">
   <circle r="40" fill="#30191f" stroke="#ff7861" stroke-width="3"/>
@@ -390,18 +439,40 @@ let state='idle',patient=0,zone=0,done=[],score=0,combo=1,lives=3,perfects=0;
 let muted=false,audioCtx=null,center=50,position=0,leg=620,started=0;
 let resultAt=-10000,autoAt=Infinity,resultKind='good',modalMode='',paused=null,pausedTotal=0;
 const action=$('action'),meter=$('meter'),needle=$('needle'),overlay=$('overlay');
-const boardKey='leo-osteo-21-v1';
-let topScores=[],lastEntry=null,storageOK=true;
+// Keep the previous top ten intact. Import named records on the first save.
+const boardKey='leo-osteo-players-v2',oldBoardKey='leo-osteo-21-v1';
+let topScores=[],lastEntry=null,storageOK=true,priorAnonymous=0;
+const cleanName=s=>s.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim().replace(/\s+/g,' ');
+const playerKey=s=>cleanName(s).toLocaleLowerCase('fr');
+const compareScores=(a,b)=>b.score-a.score||b.perfects-a.perfects;
+function bestScores(rows,legacy=false){
+ const best=new Map();
+ if(Array.isArray(rows))for(const row of rows){
+  if(!row||!Number.isInteger(row.score)||row.score<0||row.score>95000||!Number.isInteger(row.perfects)||row.perfects<0||row.perfects>21||typeof row.name!=='string')continue;
+  const name=cleanName(row.name),key=playerKey(name);
+  if(!key||name.length>20){
+   if(legacy)priorAnonymous=Math.max(priorAnonymous,row.score);
+   continue;
+  }
+  const current=best.get(key);
+  if(!current||compareScores(row,current)<0)best.set(key,{name,score:row.score,perfects:row.perfects});
+ }
+ return Array.from(best.values()).sort(compareScores);
+}
+function displayRecord(){
+ $('record').textContent=fmt(Math.max(priorAnonymous,topScores[0]?.score||0));
+}
 function loadScores(){
+ if(!storageOK)return;
  try{
-  const saved=JSON.parse(localStorage.getItem(boardKey)||'[]');
-  if(Array.isArray(saved))topScores=saved.filter(r=>r&&Number.isInteger(r.score)&&r.score>=0&&r.score<=95000&&typeof r.name==='string'&&Number.isInteger(r.perfects)&&r.perfects>=0&&r.perfects<=21)
-   .sort((a,b)=>b.score-a.score||b.perfects-a.perfects).slice(0,10);
+  const old=bestScores(JSON.parse(localStorage.getItem(oldBoardKey)||'[]'),true);
+  const stored=JSON.parse(localStorage.getItem(boardKey)||'[]');
+  topScores=bestScores(old.concat(Array.isArray(stored)?stored:[]));
  }catch{storageOK=false}
- $('record').textContent=fmt(topScores[0]?.score||0);
+ displayRecord();
 }
 function saveScores(){
- $('record').textContent=fmt(topScores[0]?.score||0);
+ displayRecord();
  try{localStorage.setItem(boardKey,JSON.stringify(topScores));storageOK=true}catch{storageOK=false}
 }
 loadScores();
@@ -1304,6 +1375,7 @@ function showModal(mode,label,title,body,primary,back){
  $('dialog').scrollTop=0;
 }
 function closeModal(){
+ $('dialog').classList.remove('scoresheet');
  if(modalMode==='coast')coast.leave();
  overlay.hidden=true;
  $('game').inert=false;
@@ -1316,36 +1388,87 @@ function help(){
  '<p>Léo s’occupe des mains. À toi de choisir le moment. Pour arrêter le curseur, touche une fois le bouton, la jauge ou la scène. Au clavier, appuie sur Espace.</p>'+
  '<p>Le trait central vaut <b>1 000 points</b> avant le combo. Plus tu t’en éloignes, moins tu marques. Le curseur accélère à chaque patient. Touche la saison pour visiter le bureau et changer la météo sans perdre ton tour.</p>'+
  '<ul class="rules"><li><i></i>Vert · ton combo augmente jusqu’à ×5.</li><li><i></i>Orange · tu marques, puis retour à ×1.</li><li><i></i>Rouge · fracture fictive, zéro point et −1 vie.</li></ul>'+
- '<p>Touche le menu des positions pour explorer les 21 gestes. La partie se termine après 21 gestes ou trois fractures.</p>',
+ '<p>Touche le menu des positions pour explorer les 21 gestes. La partie se termine après 21 gestes ou trois fractures. Entre ton prénom ou ton pseudo à la fin. Le trophée ouvre le classement des records sur cet appareil.</p>',
  state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre','Fermer');
 }
-function showBoard(end=false){
- const rank=topScores.indexOf(lastEntry)+1;
- const summary=end?'<div class="ranks"><span>'+perfects+' CRAC'+(perfects===1?'':'S')+' PARFAIT'+(perfects===1?'':'S')+'</span><span>'+attempts+' / 21 GESTES</span></div>':'';
- const aside=!end?'':lives===0?'Trois fractures. La table demande un congé.':
+function sheet(mode,label,title,body,primary,back){
+ $('dialog').classList.add('scoresheet');
+ showModal(mode,label,title,body,primary,back);
+}
+function showEntry(){
+ const quip=lives===0?'Trois fractures. La table demande un congé.':
   perfects>=5?'Tout le monde veut vous revoir. Même sans avoir mal.':
   'Les dos se délient. Les liens se resserrent.';
- const tag=end&&rank?'<label class="initials">Ton pseudo <input id="alias" maxlength="16" placeholder="Joueur" autocapitalize="words" autocomplete="off" enterkeyhint="done"></label>':'';
- const table=topScores.length?'<ol class="leaders">'+topScores.map((r,i)=>
-  '<li class="'+(r===lastEntry?'personal':'')+'"><span>'+(i+1)+'</span><b id="player'+i+'"></b><strong>'+fmt(r.score)+' pts</strong></li>'
- ).join('')+'</ol>':'<p class="empty">La première place est libre. Léo aussi, paraît-il. Termine une partie pour entrer au classement.</p>';
- const label=end?(rank===1?'1ʳᵉ PLACE':rank?'N° '+rank+' DU CLASSEMENT':'PARTIE TERMINÉE'):'TOP 10';
- const title=end?fmt(score)+' pts':'Classement';
- const archive=Number.isSafeInteger(priorBest)&&priorBest>0?'<div class="boardLabel"><span>Ancien format</span><span>Record de '+fmt(priorBest)+' pts</span></div>':'';
- const local=storageOK?'Sur cet appareil':'Pour cette session uniquement';
- showModal(end?'end':'rank',label,title,summary+(aside?'<div class="lastLine">'+aside+'</div>':'')+tag+
-  '<div class="boardLabel"><span>Meilleurs scores</span><span>'+local+'</span></div>'+table+archive,
-  state==='idle'?'Jouer':state==='ended'?'Rejouer':'Reprendre',state==='ended'?'Retour au cabinet':'Fermer');
- topScores.forEach((r,i)=>{$('player'+i).textContent=r.name||'Joueur'});
- if(end&&rank){
-  const box=$('alias');
-  box.value=lastEntry.name;
-  box.addEventListener('input',()=>{
-   lastEntry.name=box.value.trim().slice(0,16);
-   $('player'+(rank-1)).textContent=lastEntry.name||'Joueur';
-   saveScores();
-  });
-  box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.blur()}});
+ const body='<div class="ranks"><span>'+perfects+' CRAC'+(perfects>1?'S':'')+' PARFAIT'+(perfects>1?'S':'')+'</span><span>'+attempts+' / 21 GESTES</span></div>'+
+  '<div class="lastLine">'+quip+'</div>'+
+  '<div class="score-field"><label for="alias">Ton prénom ou pseudo</label>'+
+  '<input id="alias" type="text" placeholder="Ex. Camille" maxlength="20" autocapitalize="words" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="aliasError aliasHint" required>'+
+  '<div role="alert" id="aliasError"></div>'+
+  '<p class="entry-note" id="aliasHint">Un seul record par pseudo '+(storageOK?'sur cet appareil':'pour cette session')+'. Reprends le tien pour le battre.</p></div>';
+ sheet('entry','PARTIE TERMINÉE',fmt(score)+' pts',body,'Enregistrer mon score','Passer sans enregistrer');
+ const input=$('alias');
+ input.value='';
+ input.oninput=()=>{$('aliasError').textContent='';input.setAttribute('aria-invalid','false')};
+ input.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)submitScore()}
+ };
+ if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
+}
+function submitScore(){
+ if(overlay.hidden||modalMode!=='entry'||state!=='ended'||lastEntry)return;
+ const input=$('alias'),name=cleanName(input.value);
+ if(!name||name.length>20||!/[^\s\u2800\u3164]/u.test(name)){
+  $('aliasError').textContent='Entre un prénom ou un pseudo de 1 à 20 caractères.';
+  input.setAttribute('aria-invalid','true');input.focus();return;
+ }
+ const key=playerKey(name);
+ loadScores();
+ const old=topScores.find(r=>playerKey(r.name)===key);
+ const entry={name,score,perfects};
+ const better=!old||compareScores(entry,old)<0;
+ if(better){
+  topScores=bestScores([...topScores,entry]);
+  saveScores();
+ }
+ lastEntry=key;
+ const feedback=!old?'Score enregistré.':better?'Nouveau record personnel !':
+  compareScores(entry,old)===0?'Record personnel égalé !':'Cette partie · '+fmt(score)+' pts. Ton record reste à '+fmt(old.score)+' pts.';
+ showBoard(feedback);
+}
+function showBoard(message=''){
+ loadScores();
+ const end=state==='ended',count=topScores.length;
+ const ranks=[];
+ let mine=-1;
+ const rows=topScores.map((r,i)=>{
+  const rank=i&&compareScores(r,topScores[i-1])===0?ranks[i-1]:i+1;
+  ranks.push(rank);
+  const me=playerKey(r.name)===lastEntry;
+  if(me)mine=i;
+  const badge=['','medal gold','medal silver','medal bronze'][rank]||'';
+  const tied=r.score===topScores[i-1]?.score||r.score===topScores[i+1]?.score;
+  const details=tied?'<small class="tie-detail">'+r.perfects+' crac'+(r.perfects>1?'s':'')+' parfait'+(r.perfects>1?'s':'')+'</small>':'';
+  return '<li id="row'+i+'"'+(me?' class="personal" aria-current="true"':'')+'><span class="'+badge+'">'+rank+'</span><div><b id="player'+i+'"></b>'+details+'</div><strong>'+fmt(r.score)+' <small>pts</small></strong></li>';
+ }).join('');
+ const place=mine<0?'':(ranks[mine]===1?'1ʳᵉ':ranks[mine]+'ᵉ')+' place';
+ const local=storageOK?'Sur cet appareil':'Session uniquement';
+ const header=place&&message?place+' · '+local:local;
+ const archive=Math.max(priorAnonymous,Number.isSafeInteger(priorBest)?priorBest:0);
+ const previous=archive>0?'<div class="boardLabel"><span>Ancien record</span><span>'+fmt(archive)+' pts</span></div>':'';
+ const board=count?
+  '<div class="score-head"><span>Rang</span><span>'+(count===1?'1 joueur':count+' joueurs')+'</span><span>Meilleur score</span></div>'+
+  '<div class="score-scroll" id="scoreScroll" tabindex="0" aria-label="Scores par joueur"><ol class="leaders">'+rows+'</ol></div>'+
+  '<p class="rank-note">À points égaux, les cracs parfaits départagent les joueurs.</p>':
+  '<div class="empty">'+$('leaderboard').innerHTML+'<strong>La première place est libre.</strong><span>Termine une partie et entre ton prénom ou ton pseudo pour la décrocher.</span></div>';
+ const alert=storageOK?'':'<p class="rank-note" role="status">Sauvegarde indisponible. Les scores disparaîtront à la fermeture de la page.</p>';
+ sheet('rank',header,'Classement',(message?'<div class="record-mark" role="status">'+message+'</div>':'')+board+alert+previous,
+  state==='idle'?'Jouer':end?'Rejouer':'Reprendre',end?'Retour au cabinet':'Fermer');
+ topScores.forEach((r,i)=>{$('player'+i).textContent=r.name});
+ if(mine>=0&&message){
+  const scroll=$('scoreScroll'),row=$('row'+mine);
+  if(scroll.scrollHeight>scroll.clientHeight){
+   scroll.scrollTop=row.getBoundingClientRect().top-scroll.getBoundingClientRect().top-(scroll.clientHeight-row.offsetHeight)/2;
+  }
  }
 }
 function finish(){
@@ -1355,18 +1478,17 @@ function finish(){
  setButton('Rejouer','Pour le plaisir de se revoir');
  $('crac').classList.remove('show');$('reaction').classList.remove('show');
  $('status').textContent='Partie terminée · '+fmt(score)+' pts';
- if(storageOK)loadScores();
- lastEntry={name:'',score,perfects};
- topScores=[...topScores,lastEntry].sort((a,b)=>b.score-a.score||b.perfects-a.perfects).slice(0,10);
- saveScores();
- showBoard(true);
+ loadScores();
+ lastEntry=null;
+ showEntry();
 }
 $('modalAction').onclick=()=>{
+ if(modalMode==='entry'){submitScore();return}
  if(modalMode==='coast'){closeModal();return}
  closeModal();
  if(state==='idle'||state==='ended'){initAudio();reset();action.focus({preventScroll:true})}
 };
-$('modalClose').onclick=closeModal;
+$('modalClose').onclick=()=>{if(modalMode==='entry')showBoard();else closeModal()};
 $('help').onclick=help;
 $('leaderboard').onclick=()=>showBoard();
 $('sound').onclick=()=>{
