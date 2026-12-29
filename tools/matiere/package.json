@@ -1,0 +1,15 @@
+{
+  "name": "leo-matieres",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "bake": "python3 fetch.py && bash encode.sh"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "native-gles": "0.7.4",
+    "three": "0.160.0",
+    "webgl-node": "1.7.1",
+    "basisu": "1.16.3"
+  }
+}

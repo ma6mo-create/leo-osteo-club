@@ -542,7 +542,7 @@ const coast=(()=>{
    image.onload=()=>{
     if(clayCache.get(url)!==item)return;
     item.ready=true;
-    refresh();
+    repaint();
    };
    image.onerror=()=>{image.onload=null};
    image.src=url;
@@ -574,6 +574,20 @@ const coast=(()=>{
   contact(mid+.044*span+deskW*.54,legY-18,deskW*.69,78*scale,.35);
   contact(mid+.044*span-58,678,52,14,.62);
   ctx.restore();return true;
+ }
+ // Refresh only the static layer when the material for this sky arrives.
+ let repaintTimer;
+ function repaint(){clearTimeout(repaintTimer);repaintTimer=setTimeout(refresh,42)}
+ const finishes=new Map();
+ function finish(name){
+  if(typeof Image==='undefined')return null;
+  if(!finishes.has(name)){
+   const img=new Image();finishes.set(name,null);
+   img.onload=()=>{finishes.set(name,img);repaint()};
+   img.onerror=()=>{img.onload=null};
+   img.decoding='async';img.src='./assets/matiere/'+name+'.webp';
+  }
+  return finishes.get(name);
  }
  function paint(layer,motion,isDetail=false){
   if(!layer||!layer.getBoundingClientRect||!document.createElement)return null;
@@ -633,6 +647,21 @@ const coast=(()=>{
   glow(ax+aw*.76,337,535,wet?'#fff7eb50':'#fff9d49c','#fff7d500');
   for(let i=0;i<8500;i++)oval(-100+r()*(W+200),r()*615,.28+r()*1.5,.36+r()*.79,r()<.56?'#693b2010':'#fffcea21');
   if(!wet)poly([ax+aw,120,ax+aw+715,577,ax+aw+161,588,ax+aw*.67,386],'#fff8cc4d');
+  // 295 px/m at the back wall. Keep mineral grains square at every viewport.
+  const stucco=finish('stuc'),oak=finish(wet?'bureau-frais':'bureau');
+  if(stucco){
+   c.save();
+   const step=1.8*295;
+   c.globalCompositeOperation='multiply';c.globalAlpha=.47;
+   for(let i=-Math.ceil((W*.5+950)/step);i<=Math.ceil((W*.5+950)/step);i++)
+    for(let j=-1;j<=1;j++)c.drawImage(stucco,mid+step*i,step*j,step,step);
+   c.restore();
+   boxy(-920,378,artW,136,down(378,136,['#65392400','#65392409','#59321c2e']));
+   if(!wet){
+    c.save();c.globalCompositeOperation='screen';
+    glow(ax+aw+112,260,349,'#ffdf9368','#ffd17100');c.restore();
+   }
+  }
   function tileBand(y){
    const tile=35;
    boxy(-900,y,artW,45,'#ede1c6');
@@ -646,6 +675,9 @@ const coast=(()=>{
       poly([17,-17,9,-17,17,-9],P.dark);
      }
      oval(0,0,3.5,3.5,'#c48032');
+     boxy(-17,-17,34,34,grad(-14,-17,10,20,['#fffcdd38','#ffffff00','#5b301d3b']));
+     line([-17,17,17,17,17,-17],'#67352156',1.25);
+     line([-17,16,-17,-17,16,-17],'#fff7d983',1.3);
     })
    }
   }
@@ -793,6 +825,12 @@ const coast=(()=>{
     oval(8,1,64,8,'#4b291d38');
     const clay=across(-43,86,kind===2?['#805134','#d19760','#9a5534','#562618']:['#8c4425','#e69154',P.pot,'#762f1f']);
     poly([-38,-69,38,-69,28,-5,22,0,-22,0,-28,-5],clay);oval(0,-4,27,5,clay);
+    if(stucco){
+     c.save();c.beginPath();c.moveTo(-38,-69);c.lineTo(38,-69);c.lineTo(28,-5);c.lineTo(-28,-5);c.clip();
+     c.globalCompositeOperation='multiply';c.globalAlpha=.38;
+     c.drawImage(stucco,12,21,334,334,-47,-73,102,102);c.restore();
+    }
+    boxy(-38,-63,76,8,down(-63,8,['#4f171983','#4f171900']));
     boxy(-44,-77,88,15,clay,4);oval(0,-76,43,7,'#e59364');oval(0,-75,38,5,'#503828');
     for(let j=-59;j<-20;j+=7)line([-34-(j+50)*-.14,j,34+(j+50)*-.14,j],'#fff5c32c',1.5);
     if(kind===2){
@@ -806,7 +844,9 @@ const coast=(()=>{
      line([r()*18-9,y0,x*.44,(y+y0)*.5,x,y],colors[0],kind===2?2.6:1.6);
      for(let j=0;j<13;j++){
       const a=x+r()*40-20,b=y+r()*28-14,ang=Math.atan2(b-y,a-x);
-      oval(a,b,4+r()*13,2+r()*3,choice(colors),ang)
+      const rx=4+r()*13,ry=2+r()*3,tone=choice(colors);
+      oval(a,b,rx,ry,tone,ang);
+      oval(a,b,rx*.98,ry*.91,down(b-ry*1.6,ry*3.2,['#ffeda65c','#f0fab705','#16322568']),ang);
      }
      if(kind===2&&i%3===0){
       oval(x,y+7,9,12,down(y,19,['#fbdb4e','#d88e10']),.39);
@@ -912,6 +952,16 @@ const coast=(()=>{
    local(x,y,w/528,()=>{
     oval(264,338,307,36,'#45241126');
     poly([4,66,135,66,188,295,15,326],'#69472d53');
+    if(oak){
+     // Keep the seeded placement of the paperwork and foliage unchanged.
+     for(let i=0;i<817;i++)r();
+     for(const leg of [53,473]){
+      oval(leg,316,60,14,'#45241129');oval(leg,320,44,7,'#42211265');
+     }
+     c.drawImage(oak,-4,-4,536,345);
+     oval(163,55,67,14,'#3d1d142a');oval(423,45,63,7,'#3d1d1445');
+     oval(277,52,113,9,'#3d1d142b');
+    }else{
     for(let a of [12,425]){
      boxy(a+11,97,65,218,'#7b5738');
      boxy(a,91,84,238,across(a,84,['#87572e','#b4743f','#90603c']));
@@ -933,6 +983,7 @@ const coast=(()=>{
     }
     boxy(0,75,526,22,down(75,22,['#f2c288','#bb814a','#a36b43','#82502f']),2);
     boxy(5,96,515,7,'#43201142');
+    }
     // Bound agenda and an open file behind the loose forms.
     local(381,17,.96,()=>{
      for(let i=0;i<3;i++){
@@ -1927,15 +1978,206 @@ async function start3D(){
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  }else renderer=softwareRenderer(T,canvas);
+ const scene=new T.Scene();scene.background=null;
+ // Two shared data atlases in linear space. Keep the original materials usable offline.
+ let finishVersion=0;
+ function solid(rgb){
+  const t=new T.DataTexture(new Uint8Array([...rgb,255]),1,1);
+  t.needsUpdate=true;return t;
+ }
+ const grain={value:solid([128,255,185])},fine={value:solid([128,128,255])};
+ function filterMap(t){
+  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()||1);
+  t.flipY=false;t.needsUpdate=true;return t;
+ }
+ function compressed(){
+  return new Promise((resolve,reject)=>{
+   if(typeof Worker==='undefined'||renderer.capabilities.maxTextureSize<2048)return reject();
+   const etc=renderer.extensions.has('WEBGL_compressed_texture_etc');
+   if(!etc&&!renderer.extensions.has('WEBGL_compressed_texture_s3tc'))return reject();
+   const worker=new Worker('./vendor/texture-worker.js');
+   const stop=()=>{clearTimeout(timer);worker.terminate()};
+   const timer=setTimeout(()=>{stop();reject()},7500);
+   worker.onerror=()=>{stop();reject()};
+   worker.onmessage=({data})=>{
+    stop();
+    if(!data||data.length!==2)return reject();
+    const format=etc?T.RGB_ETC2_Format:T.RGB_S3TC_DXT1_Format;
+    resolve(data.map(chain=>filterMap(new T.CompressedTexture(chain,2048,2048,format))));
+   };
+   worker.postMessage(etc?0:2);
+  });
+ }
+ async function webMaps(){
+  return Promise.all(['trame','normales'].map(async id=>{
+   const img=new Image();img.src='./assets/matiere/'+id+'.webp';await img.decode();
+   return filterMap(new T.Texture(img));
+  }));
+ }
+ async function reflectRoom(){
+  // 64 px cubemap prefiltered offline from the same HDRI as the floor and oak.
+  const result=await fetch('./assets/matiere/lebombo.pmrem');
+  if(!result.ok)return;
+  const bytes=new Uint8Array(await result.arrayBuffer());
+  if(bytes.length!==336*256*3)return;
+  const lookup=Uint16Array.from({length:256},(_,v)=>T.DataUtils.toHalfFloat((Math.pow(2,v/32)-1)*.1));
+  const out=new Uint16Array(336*256*4);
+  for(let i=0,j=0;i<bytes.length;i+=3,j+=4){
+   out[j]=lookup[bytes[i]];out[j+1]=lookup[bytes[i+1]];
+   out[j+2]=lookup[bytes[i+2]];out[j+3]=0x3c00;
+  }
+  const probe=new T.DataTexture(out,336,256,T.RGBAFormat,T.HalfFloatType);
+  probe.mapping=T.CubeUVReflectionMapping;probe.minFilter=probe.magFilter=T.LinearFilter;
+  probe.colorSpace=T.LinearSRGBColorSpace;probe.needsUpdate=true;
+  scene.environment=probe;finishVersion++;
+ }
+ if(gl){
+  compressed().catch(webMaps).then(([a,b])=>{
+   grain.value.dispose();fine.value.dispose();
+   grain.value=a;fine.value=b;finishVersion++;
+  }).catch(()=>{});
+  if(renderer.capabilities.isWebGL2)reflectRoom().catch(()=>{});
+ }
  const loadingPaint=loadPaint().catch(()=>{});
  await Promise.race([loadingPaint,new Promise(resolve=>setTimeout(resolve,2300))]);
- const scene=new T.Scene();scene.background=null;const camera=new T.PerspectiveCamera(34,1,.05,30);
- scene.add(new T.HemisphereLight('#fff5ed','#b59891',1.57));const key=new T.DirectionalLight('#ffe8cb',2.35);key.position.set(-3.8,4.6,4.7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.6;key.shadow.camera.bottom=-2.6;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);const fill=new T.DirectionalLight('#dceaff',1.54);fill.position.set(2.8,3,-2.5);scene.add(fill);
- const edgeLight=new T.DirectionalLight('#ffdfae',1.65);edgeLight.position.set(-1.5,2.5,-4.5);scene.add(edgeLight);
+ const camera=new T.PerspectiveCamera(34,1,.05,30);
+ const skyLight=new T.HemisphereLight('#fff7eb','#b58c7e',1.52);scene.add(skyLight);
+ const key=new T.DirectionalLight('#ffe8cb',2.8);
+ key.position.set(-3.8,4.6,3.15);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+ Object.assign(key.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:.2,far:13});
+ key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.006;key.shadow.bias=-.00018;scene.add(key);
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
- const material=(color,roughness=.8)=>new T.MeshStandardMaterial({color,roughness,metalness:0});
- function cube(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
- function rod(a,b,r,color){const av=V(...a),bv=V(...b),d=bv.clone().sub(av),m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),material(color,.4));m.position.copy(av.add(bv).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;scene.add(m);return m}
+ // The artist's masks pick a physical repeat and a cell of the two atlases.
+ // Derivatives are taken before wrapping, in undeformed metres, so a sleeve
+ // moves with its arm and the mip level stays stable at the repeat boundary.
+ const weave=`
+ uniform sampler2D uGrain,uFine;
+ float cloth=0.;
+ vec3 micro;
+ vec3 fibre;
+ vec3 viewT,viewB;
+ void surfaceAt(vec3 p,vec2 cell,vec2 scale,vec3 viewP,vec3 N){
+  vec3 dx=dFdx(p),dy=dFdy(p);
+  vec3 m=abs(cross(dx,dy));
+  vec3 axis=m.y>max(m.x,m.z)?vec3(0,1,0):(m.x>m.z?vec3(1,0,0):vec3(0,0,1));
+  mat3 plane=mat3(vec3(1.-axis.x,0.,0.),vec3(0.,axis.y-1.,0.),vec3(axis.x,-axis.y,0.));
+  vec2 uv=(plane*p).xy;
+  vec2 u=(plane*dx).xy,v=(plane*dy).xy;
+  vec2 sampleUV=cell*.5+.004+.492*fract(uv/scale);
+  fibre=textureGrad(uGrain,sampleUV,.492*u/scale,.492*v/scale).rgb;
+  micro=textureGrad(uFine,sampleUV,.492*u/scale,.492*v/scale).rgb*2.-1.;
+  vec3 a=cross(dFdy(viewP),N),b=cross(N,dFdx(viewP));
+  vec3 tx=a*u.x+b*v.x,ty=a*u.y+b*v.y;
+  float inv=inversesqrt(max(1e-18,max(dot(tx,tx),dot(ty,ty))));
+  viewT=tx*inv;viewB=ty*inv;
+ }
+ vec3 emboss(vec3 N,float strength){
+  return normalize(N+strength*(viewT*micro.x-viewB*micro.y));
+ }
+ `;
+ function fabricDetail(s){
+  Object.assign(s.uniforms,{uGrain:grain,uFine:fine});
+  s.fragmentShader=weave+s.fragmentShader
+   .replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec3 painted=paintActor(diffuseColor.rgb);
+    bool skinZone=cloth<.5;
+    vec2 size=skinZone?vec2(.087):(cloth>1.5?vec2(.273,.269):vec2(.264));
+    vec2 cell=skinZone?vec2(1.):vec2(cloth-1.,0.);
+    surfaceAt(vNative,cell,size,-vViewPosition,normalize(vNormal));
+    float y=vNative.y,x=abs(vNative.x),z=vNative.z;
+    float variance=sin(24.*x+17.*z)*sin(32.*y+z*7.);
+    float tZone=vPortrait.z*band(x,.029)*band(y-1.69,.085);
+    float creases=0.;
+    if(skinZone){
+     float ears=band(x-.081,.019)*band(y-1.663,.042);
+     float cheek=band(x-.049,.039)*band(y-1.653,.024)*vPortrait.z;
+     painted*=vec3(1.,.95,.93)+vec3(.082,-.045,-.026)*(cheek+ears);
+     painted*=1.-.14*band(y-1.569,.045)*band(x,.076);
+    }else{
+     float joint=cloth>1.5?band(y-.513,.091)+band(y-.877,.094):band(y-1.066,.071)+band(y-1.345,.094)*smoothstep(.11,.20,x);
+     float phase=y*151.+19.*sin(x*7.5+1.8*y)+3.*sin(z*34.+y*19.);
+     creases=joint*sin(phase);
+     micro.y+=.20*joint*cos(phase);
+     painted*=1.+.095*creases+.033*variance;
+     if(cloth>1.5){
+      float seam=band(z+.004,.003)*smoothstep(.12,.163,x);
+      painted*=1.+.12*band(y-.53,.13)-.25*seam+.10*seam*sin(y*860.);
+     }
+    }
+    float detail=skinZone?.84:1.58;
+    painted*=1.+detail*(fibre.r-.502);
+    diffuseColor.rgb=painted*(1.-vContact)*mix(1.,fibre.g,.82);`)
+   .replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=clamp(fibre.b+.028*variance-.12*tZone+.026*creases,.39,.96);`)
+   .replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    normal=emboss(normal,skinZone?.29:.64);`);
+ }
+ const shadowJoints=['head','spine02','spine04','root','upperleg01.L','upperleg01.R','lowerleg01.L','lowerleg01.R','foot.L','foot.R','wrist.L','wrist.R'];
+ const contactPoints=shadowJoints.map(()=>V(0,10,0));
+ function upholstery(mesh,kind){
+  if(!gl||!renderer.capabilities.isWebGL2)return;
+  const mat=mesh.material,top=kind==='bench',pillow=kind==='cushion',metal=kind==='steel';
+  mat.metalness=metal?.76:0;mat.envMapIntensity=metal?1.15:.51;
+  mat.customProgramCacheKey=()=> 'upholstery-v2-'+kind;
+  mat.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,{uGrain:grain,uFine:fine,uOccluders:{value:contactPoints}});
+   const header='varying vec3 vLinen;\n';
+   s.vertexShader=header+s.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    vLinen=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));`);
+   s.fragmentShader=header+weave+'uniform vec3 uOccluders[12];\n'+s.fragmentShader
+    .replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec3 p=vLinen;
+     surfaceAt(p,vec2(0.,${pillow?'0.':'1.'}),vec2(${pillow?'.264':'.30'}),-vViewPosition,normalize(vNormal));
+     float wear=0.;
+     float marks=sin(13.*p.x-7.*p.y)*sin(p.z*26.+9.*p.x);
+     diffuseColor.rgb*=fibre.g*(1.+1.73*(fibre.r-.502)+.045*marks);
+     ${top?`
+      // Distance to the second nearest face, in metres. A turned leather
+      // edge and a broken thread follow the real perimeter on all six faces.
+      vec3 g=vec3(1.045,.055,.37)-abs(p);
+      float d=max(0.,g.x+g.y+g.z-min(g.x,min(g.y,g.z))-max(g.x,max(g.y,g.z)));
+      float along=g.x<g.z?p.z:p.x;
+      float aa=max(.0004,fwidth(d)*.56);
+      float line=1.-smoothstep(.001,.002+aa,abs(d-.015));
+      float thread=(1.-smoothstep(.0005,.0011+aa,abs(d-.020)))*(.48+.44*sin(877.*along));
+      wear=(1.-smoothstep(.001,.012,d))*(.78+.22*sin(41.*along));
+      diffuseColor.rgb*=1.-.52*line+.38*wear+.25*exp(-abs(d-.010)*630.);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.53,.38),.56*thread);
+      micro.y+=.21*line;
+      float shade=0.;
+      if(p.y>.054){
+       vec3 q=p+vec3(.33,.715,.12);
+       for(int i=0;i<12;++i){
+        vec3 off=q-uOccluders[i];
+        float radius=i<4?.171:(i<6?.129:(i<8?.089:.069));
+        off.y=max(0.,abs(off.y)-radius*.52);
+        shade+=max(0.,1.-dot(off,off)/(3.9*radius*radius));
+       }
+      }
+      diffuseColor.rgb*=.43+.57*exp(-.86*shade);
+     `:metal?`
+      float rings=smoothstep(.218,.221,abs(p.y));
+      diffuseColor.rgb*=.81+.06*sin(1482.*p.y)-.29*rings;
+     `:pillow?`
+      diffuseColor.rgb*=.75+.25*smoothstep(.0,.034,p.y);
+     `:`diffuseColor.rgb*=.74+.20*smoothstep(-.014,.012,p.y);`}`)
+    .replace('#include <roughnessmap_fragment>',`
+     #include <roughnessmap_fragment>
+     roughnessFactor=clamp(${metal?'.29+fibre.b*.12':'fibre.b'}+.045*marks-.13*wear,.28,.94);`)
+    .replace('#include <normal_fragment_maps>',`
+     #include <normal_fragment_maps>
+     normal=emboss(normal,${metal?'.18':'.68'});`);
+  };
+ }
+ const material=(color,roughness=.8)=>new T.MeshStandardMaterial({color,roughness,metalness:0,envMapIntensity:.49});
+ function cube(x,y,z,w,h,d,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color));upholstery(m,h>.09?"bench":"trim");m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+ function rod(a,b,r,color){const av=V(...a),bv=V(...b),d=bv.clone().sub(av),m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),material(color,.4));upholstery(m,"steel");m.position.copy(av.add(bv).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;scene.add(m);return m}
  // Transparent foreground leaves the weather and room visible between the actors.
  if(gl){
   const floor=new T.Mesh(new T.PlaneGeometry(10,10),new T.ShadowMaterial({color:0x402b22,opacity:.22}));
@@ -1956,6 +2198,90 @@ async function start3D(){
   };
   floor.material.customProgramCacheKey=()=> 'sol-contact-1';
   floor.rotation.x=-Math.PI*.5;floor.receiveShadow=true;scene.add(floor);
+ }
+ // One linear pass over the foreground. The background is already tone mapped.
+ // Never read colour or depth back from the GPU in the animation loop.
+ let fx=null,expensiveFrames=0;
+ const viewSize=new T.Vector2();
+ let postOK=gl&&renderer.capabilities.isWebGL2&&
+  (renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float'));
+ function makePost(w,h){
+  const hdr=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(w,h)});
+  renderer.setRenderTarget(hdr);
+  const ready=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+  renderer.setRenderTarget(null);
+  if(!ready){hdr.dispose();return null}
+  const lens=new T.ShaderMaterial({
+   depthTest:false,depthWrite:false,
+   uniforms:{lightTex:{value:hdr.texture},zTex:{value:hdr.depthTexture},pixel:{value:new T.Vector2(1/w,1/h)},
+    invProj:{value:camera.projectionMatrixInverse}},
+   vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+   fragmentShader:`
+    uniform highp sampler2D lightTex,zTex;
+    uniform mat4 invProj;
+    uniform vec2 pixel;
+    varying vec2 v;
+    vec3 unprojectAt(vec2 uv){
+     vec4 pos=invProj*vec4(uv*2.-1.,texture2D(zTex,uv).r*2.-1.,1.);
+     return pos.xyz/pos.w;
+    }
+    void main(){
+     vec4 c=texture2D(lightTex,v);
+     vec3 p=unprojectAt(v);
+     vec3 n=cross(dFdx(p),dFdy(p));n*=inversesqrt(max(1e-20,dot(n,n)));
+     // Edge AA in premultiplied linear light. The clipped edges of clothing
+     // and skin receive the same filter, without tinting the transparent sky.
+     vec4 l=texture2D(lightTex,v-vec2(pixel.x,0.));
+     vec4 r=texture2D(lightTex,v+vec2(pixel.x,0.));
+     vec4 t=texture2D(lightTex,v+vec2(0.,pixel.y));
+     vec4 b=texture2D(lightTex,v-vec2(0.,pixel.y));
+     vec4 sum=l+r+t+b;
+     float edge=length(.25*sum-c);
+     c=mix(c,sum*.25,.46*smoothstep(.034,.24,edge));
+     if(c.a<.0005){gl_FragColor=vec4(0.);return;}
+     vec3 col=c.rgb/c.a;
+     if(p.z> -28. && c.a>.70){
+      vec3 halo=vec3(0.);
+      float ao=0.;
+      vec2 dir=vec2(.92388,.38268);
+      // Stable spiral, 7.5 cm maximum reach. Reject adjacent silhouettes.
+      for(int i=0;i<8;i++){
+       float j=(float(i)+.5)*.125;
+       vec2 off=dir*pixel;
+       vec3 d=unprojectAt(v+off*(1.2+j*j*.032/(-p.z*pixel.y)))-p;
+       float len=length(d);
+       ao+=max(0.,(dot(n,d)-.0025)/max(.0001,len))*(1.-smoothstep(.015,.075,len));
+       vec3 lit=texture2D(lightTex,v+off*(1.7+8.*j)).rgb;
+       halo+=min(lit,vec3(3.))*smoothstep(.62,1.52,dot(lit,vec3(.2126,.7152,.0722)));
+       dir=mat2(-.737369,.67549,-.67549,-.737369)*dir;
+      }
+      col=col*(1.-min(.215,.089*ao))+halo*.0054;
+     }
+     gl_FragColor=vec4(col,c.a);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+     gl_FragColor.rgb*=gl_FragColor.a;
+    }`
+  });
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),lens);quad.frustumCulled=false;
+  return {hdr,quad,dispose(){hdr.dispose();lens.dispose();quad.geometry.dispose()}};
+ }
+ function presentScene(){
+  if(!postOK){renderer.render(scene,camera);return}
+  const start=performance.now();
+  renderer.getDrawingBufferSize(viewSize);
+  const w=viewSize.x,h=viewSize.y;
+  if(fx&&(fx.hdr.width!==w||fx.hdr.height!==h)){fx.dispose();fx=null}
+  // Cap the cost of the offscreen colour and depth attachments on large displays.
+  if(w*h>2250000||!w||!h){renderer.render(scene,camera);return}
+  if(!fx){
+   try{fx=makePost(w,h)}catch{renderer.setRenderTarget(null)}
+   if(!fx){postOK=false;renderer.render(scene,camera);return}
+  }
+  renderer.setRenderTarget(fx.hdr);renderer.render(scene,camera);
+  renderer.setRenderTarget(null);renderer.render(fx.quad,camera);
+  expensiveFrames=performance.now()-start>15?expensiveFrames+1:Math.max(0,expensiveFrames-1);
+  if(expensiveFrames>=6){fx.dispose();fx=null;postOK=false}
  }
  const warmLight=key;
  // The patient sits on the long edge. Léo stands behind the bench, with space for his knees.
@@ -2238,7 +2564,7 @@ async function start3D(){
   a.group.updateMatrixWorld(true);
  }
 
- const FABRIC = "varying vec3 vNative;\nvarying vec3 vPortrait;\nvarying float vFabric;\nuniform vec3 uShirt, uPants, uTrim, uHair;\nuniform sampler2D uPortraits;\nuniform float uCut, uPerson;\nfloat band(float v,float w){return 1.-smoothstep(w*.65,w,abs(v));}\nfloat dotAt(vec2 p,vec2 c,float r){return 1.-smoothstep(r*.7,r,length(p-c));}\nfloat pigment(vec3 p){\n vec3 v=fract(p*vec3(133.7,239.3,312.9));\n v+=dot(v,v.yzx+31.33);\n return fract((v.x+v.y)*v.z)-.5;\n}\nvec3 paintActor(vec3 skin){\n float x=vNative.x,a=abs(x),y=vNative.y,z=vNative.z;\n float grain=pigment(vNative*4.13);\n float front=smoothstep(.005,.084,z);\n float neck=1.522+.035*smoothstep(.015,.123,a);\n if(uCut<.5)neck=1.41+.144*min(1.,a/.081);\n if(abs(uCut-2.)<.1)neck=1.427+.112*smoothstep(.007,.099,a);\n if(abs(uCut-3.)<.1)neck=1.492+.066*smoothstep(.012,.109,a);\n if(abs(uCut-4.)<.1)neck=1.452+.1*min(1.,a/.069);\n neck=mix(1.504+.048*smoothstep(.019,.091,a),neck,smoothstep(-.014,.041,z));\n float shortEdge=a-.36*(y-1.35);\n float sleeve=abs(uCut-2.)<.1?.177+.018*(1.-smoothstep(1.25,1.365,y)):max(.185,.274+.36*(y-1.35));\n if(uCut<.5)sleeve+=.012;\n if(y<.105)return vec3(.66,.64,.58)*vFabric;\n if(y<1.005&&a<.31)return uPants*vFabric*(1.-.38*band(y-.995,.013)+.06*grain);\n if(y>=1.005&&y<neck&&(a<sleeve)){\n  float fold=.027*sin(147.*x+24.*y+sin(y*80.));\n  float stitch=.5+.5*sin(1470.*x+1170.*y);\n  float edge=min(neck-y,sleeve-a);\n  vec3 c=uShirt;\n  if(uCut<.5){\n   // Teal crossover scrub top, contrasting welt and embroidered pocket.\n   c*=1.-.28*band(neck-y-.024,.0024)*front;\n   float placket=band(y-1.41+1.76*x,.015)*band(y-1.405,.063)*front;\n   c=mix(c,c*.7,placket);\n   vec2 pocket=vec2(abs(x-.095),abs(y-1.326));\n   if(front>.5&&pocket.x<.041&&pocket.y<.046){\n    c*=.92+.16*band(y-1.365,.004)-.35*max(band(pocket.x-.04,.002),band(pocket.y-.045,.002));\n    if(y>1.36&&y<1.362)c=mix(c,uTrim,.78);\n   }\n   if(x<-.055&&x>-.118&&front>.45){\n    float mark=band(x+.103,.003)*band(y-1.358,.015)+band(y-1.345,.003)*band(x+.095,.011)+dotAt(vec2(x,y),vec2(-.077,1.346),.0038);\n    c=mix(c,uTrim,clamp(mark,0.,1.));\n   }\n  }else if(uPerson==1.){\n   c*=1.+.068*sin(a*579.);\n   c=mix(c,uTrim,.76*band(y-1.315,.007)*front);\n   c*=1.-.28*band(y-1.294,.009)*front;\n  }else if(uPerson==2.){\n   c=mix(c,uTrim,.24*band(y-1.31,.044)*front);\n   c*=1.-.33*band(a-.151+.21*(y-1.4),.004);\n  }else if(uPerson==3.){\n   c*=1.-.26*band(shortEdge-.26,.011);\n   if(z>.082&&x>.053&&x<.141&&y<1.388&&y>1.306)c*=.83-.27*band(y-1.377,.009);\n  }else if(uCut==3.){\n   c=mix(c,uTrim,.91*band(a-.146+.05*(y-1.3),.009));\n   c=mix(c,vec3(.025,.055,.08),.89*smoothstep(.15,.17,a));\n   c=mix(c,uTrim,.93*band(y-1.332,.016)*front);\n   c*=1.-.7*band(x,.0021)*front;\n   c=mix(c,vec3(.55),.65*band(x,.004)*band(y-1.448,.008)*front);\n  }else if(uPerson==5.){\n   c*=.93+.075*sin(a*552.);\n   c=mix(c,uTrim,.58*band(a-.136,.003));\n  }else if(uPerson==6.){\n   c=mix(c,uTrim,.93*band(shortEdge-.26,.006));\n   c*=1.-.22*band(y-1.30,.013);\n  }else if(uCut>3.5){\n   if(uPerson==7.){\n    c*=1.+.09*cos(x*145.)+.095*cos(y*145.);\n    c+=uTrim*.105*(band(sin(x*72.),.15)+band(sin(y*72.),.15));\n   }\n   if(a<.011&&y>1.322&&front>.6){\n    c*=.66;\n    c=mix(c,vec3(.61,.52,.36),dotAt(vec2(a,mod(y-1.331,.043)),vec2(0.,.015),.004));\n   }\n   if(front>.34&&a>.013&&a<.104&&y>1.42+abs(a-.062)*1.5)c*=.67+.22*band(y-1.427-abs(a-.062)*1.5,.009);\n  }\n  c*=1.+fold+.065*grain;\n  c*=1.-.32*band(edge-.014,.003)+.12*band(edge-.004,.003);\n  c=mix(c,uTrim,.5*band(edge-.008,.002)*(.74+.26*stitch));\n  c*=1.-.21*band(z+.05,.018)*smoothstep(1.36,1.48,y);\n  return c*vFabric;\n }\n if(y>1.55){\n  float weight=clamp(vPortrait.z,0.,1.);\n  vec3 pigmentColor=texture2D(uPortraits,vPortrait.xy).rgb;\n  // The texture carries local pigment and small-scale occlusion. Dynamic\n  // lights still model the cheekbones, jaw and the shadows cast by the hands.\n  vec3 mixed=mix(skin,pigmentColor*1.06,weight);\n  float strand=sin(1210.*x+384.*y+191.*z+sin(78.*z)*8.);\n  mixed*=1.+.098*grain+.058*strand*smoothstep(1.716,1.77,y);\n  return mixed;\n }\n return skin*(1.+.055*grain);\n}\n";
+ const FABRIC = "varying vec3 vNative;\nvarying vec3 vPortrait;\nvarying float vFabric;\nuniform vec3 uShirt, uPants, uTrim, uHair;\nuniform sampler2D uPortraits;\nuniform float uCut, uPerson;\nfloat band(float v,float w){return 1.-smoothstep(w*.65,w,abs(v));}\nfloat dotAt(vec2 p,vec2 c,float r){return 1.-smoothstep(r*.7,r,length(p-c));}\nfloat pigment(vec3 p){\n vec3 v=fract(p*vec3(133.7,239.3,312.9));\n v+=dot(v,v.yzx+31.33);\n return fract((v.x+v.y)*v.z)-.5;\n}\nvec3 paintActor(vec3 skin){\n float x=vNative.x,a=abs(x),y=vNative.y,z=vNative.z;\n float grain=pigment(vNative*4.13);\n float front=smoothstep(.005,.084,z);\n float neck=1.522+.035*smoothstep(.015,.123,a);\n if(uCut<.5)neck=1.41+.144*min(1.,a/.081);\n if(abs(uCut-2.)<.1)neck=1.427+.112*smoothstep(.007,.099,a);\n if(abs(uCut-3.)<.1)neck=1.492+.066*smoothstep(.012,.109,a);\n if(abs(uCut-4.)<.1)neck=1.452+.1*min(1.,a/.069);\n neck=mix(1.504+.048*smoothstep(.019,.091,a),neck,smoothstep(-.014,.041,z));\n float shortEdge=a-.36*(y-1.35);\n float sleeve=abs(uCut-2.)<.1?.177+.018*(1.-smoothstep(1.25,1.365,y)):max(.185,.274+.36*(y-1.35));\n if(uCut<.5)sleeve+=.012;\n if(y<.105){cloth=1.;return vec3(.66,.64,.58)*vFabric;}\n if(y<1.005&&a<.31){cloth=2.;return uPants*vFabric*(1.-.38*band(y-.995,.013)+.06*grain);}\n if(y>=1.005&&y<neck&&(a<sleeve)){\n  float fold=.027*sin(147.*x+24.*y+sin(y*80.));\n  float stitch=.5+.5*sin(1470.*x+1170.*y);\n  float edge=min(neck-y,sleeve-a);\n  cloth=1.;vec3 c=uShirt;\n  if(uCut<.5){\n   // Teal crossover scrub top, contrasting welt and embroidered pocket.\n   c*=1.-.28*band(neck-y-.024,.0024)*front;\n   float placket=band(y-1.41+1.76*x,.015)*band(y-1.405,.063)*front;\n   c=mix(c,c*.7,placket);\n   vec2 pocket=vec2(abs(x-.095),abs(y-1.326));\n   if(front>.5&&pocket.x<.041&&pocket.y<.046){\n    c*=.92+.16*band(y-1.365,.004)-.35*max(band(pocket.x-.04,.002),band(pocket.y-.045,.002));\n    if(y>1.36&&y<1.362)c=mix(c,uTrim,.78);\n   }\n   if(x<-.055&&x>-.118&&front>.45){\n    float mark=band(x+.103,.003)*band(y-1.358,.015)+band(y-1.345,.003)*band(x+.095,.011)+dotAt(vec2(x,y),vec2(-.077,1.346),.0038);\n    c=mix(c,uTrim,clamp(mark,0.,1.));\n   }\n  }else if(uPerson==1.){\n   c*=1.+.068*sin(a*579.);\n   c=mix(c,uTrim,.76*band(y-1.315,.007)*front);\n   c*=1.-.28*band(y-1.294,.009)*front;\n  }else if(uPerson==2.){\n   c=mix(c,uTrim,.24*band(y-1.31,.044)*front);\n   c*=1.-.33*band(a-.151+.21*(y-1.4),.004);\n  }else if(uPerson==3.){\n   c*=1.-.26*band(shortEdge-.26,.011);\n   if(z>.082&&x>.053&&x<.141&&y<1.388&&y>1.306)c*=.83-.27*band(y-1.377,.009);\n  }else if(uCut==3.){\n   c=mix(c,uTrim,.91*band(a-.146+.05*(y-1.3),.009));\n   c=mix(c,vec3(.025,.055,.08),.89*smoothstep(.15,.17,a));\n   c=mix(c,uTrim,.93*band(y-1.332,.016)*front);\n   c*=1.-.7*band(x,.0021)*front;\n   c=mix(c,vec3(.55),.65*band(x,.004)*band(y-1.448,.008)*front);\n  }else if(uPerson==5.){\n   c*=.93+.075*sin(a*552.);\n   c=mix(c,uTrim,.58*band(a-.136,.003));\n  }else if(uPerson==6.){\n   c=mix(c,uTrim,.93*band(shortEdge-.26,.006));\n   c*=1.-.22*band(y-1.30,.013);\n  }else if(uCut>3.5){\n   if(uPerson==7.){\n    c*=1.+.09*cos(x*145.)+.095*cos(y*145.);\n    c+=uTrim*.105*(band(sin(x*72.),.15)+band(sin(y*72.),.15));\n   }\n   if(a<.011&&y>1.322&&front>.6){\n    c*=.66;\n    c=mix(c,vec3(.61,.52,.36),dotAt(vec2(a,mod(y-1.331,.043)),vec2(0.,.015),.004));\n   }\n   if(front>.34&&a>.013&&a<.104&&y>1.42+abs(a-.062)*1.5)c*=.67+.22*band(y-1.427-abs(a-.062)*1.5,.009);\n  }\n  c*=1.+fold+.065*grain;\n  c*=1.-.32*band(edge-.014,.003)+.12*band(edge-.004,.003);\n  c=mix(c,uTrim,.5*band(edge-.008,.002)*(.74+.26*stitch));\n  c*=1.-.21*band(z+.05,.018)*smoothstep(1.36,1.48,y);\n  return c*vFabric;\n }\n if(y>1.55){\n  float weight=clamp(vPortrait.z,0.,1.);\n  vec3 pigmentColor=texture2D(uPortraits,vPortrait.xy).rgb;\n  // The texture carries local pigment and small-scale occlusion. Dynamic\n  // lights still model the cheekbones, jaw and the shadows cast by the hands.\n  vec3 mixed=mix(skin,pigmentColor*1.06,weight);\n  float strand=sin(1210.*x+384.*y+191.*z+sin(78.*z)*8.);\n  mixed*=1.+.098*grain+.058*strand*smoothstep(1.716,1.77,y);\n  return mixed;\n }\n return skin*(1.+.055*grain);\n}\n";
  function makeActor(role){
   const group=new T.Group(),bones=new Map(),geo=baseGeo.clone(),irises=[];scene.add(group);
   for(const def of data.bones){const b=new T.Bone();b.name=def.name;bones.set(def.name,b)}
@@ -2256,10 +2582,12 @@ async function start3D(){
    shader.vertexShader='attribute float contact;varying float vContact;attribute vec3 nativePosition;attribute float fabricTone;attribute vec3 portrait;varying vec3 vPortrait;varying vec3 vNative;varying float vFabric;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvContact=contact;vNative=nativePosition;vFabric=fabricTone;vPortrait=portrait;');
    shader.fragmentShader='varying float vContact;'+FABRIC+'\n'+shader.fragmentShader;
+   if(renderer.capabilities?.isWebGL2){fabricDetail(shader);return}
+   shader.fragmentShader='float cloth=0.;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=paintActor(diffuseColor.rgb)*(1.0-vContact);');
    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(0.89,0.68, vPortrait.z);');
   };
-  skin.customProgramCacheKey=()=> 'leo-contact-v1';
+  skin.customProgramCacheKey=()=> 'leo-contact-fabric-v2';
   const mesh=new T.SkinnedMesh(geo,skin);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);group.updateMatrixWorld(true);
   const skeleton=new T.Skeleton(data.bones.map(d=>bones.get(d.name)));mesh.bind(skeleton);mesh.normalizeSkinWeights();
   for(const side of ['L','R']){
@@ -2419,6 +2747,7 @@ async function start3D(){
  // sitting along the bench or lying on the side. Y goes toward the head.
  const pa=patientActor,AX=V(1,0,0),AY=V(0,1,0),AZ=V(0,0,1);
  const padGroup=new T.Group(),pad=new T.Mesh(new T.SphereGeometry(1,28,14),material('#dbe6d3'));
+ upholstery(pad,"cushion");
  padGroup.add(pad);scene.add(padGroup);pad.castShadow=true;pad.receiveShadow=true;
  const vec=(x,y,z)=>V(x,y,z).applyQuaternion(pa.group.quaternion);
  const point=(x,y,z)=>vec(x,y,z).add(pa.group.position);
@@ -2904,7 +3233,7 @@ async function start3D(){
   const leoBlink=1-ease(Math.abs((sec%4.1)-1.42)/.107);
   const relief=(demo||resultKind==='good')&&age>=0?ease((age-.23)/.25)*(1-ease((age-1.15)/.43)):0;
   const tense=Math.min(1,pressure*.88+hit*((!demo&&resultKind==='bad')?1:.5));
-  const key=voice+'|'+coast.revision+'|'+atlas.ready+'|'+shock+'|'+z+'|'+pressure+'|'+hit+'|'+nod+'|'+appearance.name+'|'+Math.round(blink*6)+'|'+Math.round(leoBlink*6)+'|'+Math.round(relief*12);
+  const key=voice+'|'+coast.revision+'|'+finishVersion+'|'+atlas.ready+'|'+shock+'|'+z+'|'+pressure+'|'+hit+'|'+nod+'|'+appearance.name+'|'+Math.round(blink*6)+'|'+Math.round(leoBlink*6)+'|'+Math.round(relief*12);
   if(key!==lastPose||lastAspect!==camera.aspect){
    lastPose=key;lastAspect=camera.aspect;
    // Counterturn slightly during the charge, then rotate into the opposite pose.
@@ -2953,9 +3282,13 @@ async function start3D(){
    const mouth=world(pa,'jaw').project(camera);
    speech.position(.5+.5*mouth.x,.5-.5*mouth.y);
    warmLight.color.set(['#fff1d7','#ffdfb5','#ffd2a9','#ffe6d1'][coast.season]);
-   warmLight.intensity=coast.weather>=2?1.83:2.42;
-   edgeLight.color.set(coast.weather>=2?'#ccdffa':'#ffdfae');
-   renderer.render(scene,camera);
+   warmLight.intensity=coast.weather>=2?1.88:2.96;
+   skyLight.color.set(coast.weather>=2?'#deebff':'#fff9ed');
+   skyLight.intensity=scene.environment?1.16:2.28;
+   if(gl&&renderer.capabilities.isWebGL2){
+    for(let i=0;i<shadowJoints.length;i++)contactPoints[i].setFromMatrixPosition(pa.bones.get(shadowJoints[i]).matrixWorld);
+   }
+   presentScene();
   }
   requestAnimationFrame(frame);
  }
