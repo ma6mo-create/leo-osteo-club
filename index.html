@@ -525,6 +525,56 @@ const coast=(()=>{
  }
  const tau=2*Math.PI;
  // Scene coordinates have a fixed height. Wider screens reveal more of the room.
+ // Floor only. High-resolution plates baked by the Three.js material in tools/.
+ // Preserve the original layer during loading or if an asset is unavailable.
+ const clayCache=new Map();
+ function firedFloor(ctx,w,span,clouds){
+  if(typeof Image==='undefined')return false;
+  const preset=span<990?850:span<1290?1130:1450;
+  const width=preset===850?1024:preset===1130?1350:4000;
+  const url='./assets/sol/'+preset+(clouds?'-couvert':'-soleil')+'.webp';
+  let item=clayCache.get(url);
+  if(!item){
+   const image=new Image();
+   item={image,ready:false};
+   clayCache.set(url,item);
+   image.decoding='async';
+   image.onload=()=>{
+    if(clayCache.get(url)!==item)return;
+    item.ready=true;
+    refresh();
+   };
+   image.onerror=()=>{image.onload=null};
+   image.src=url;
+   if(clayCache.size>4)clayCache.delete(clayCache.keys().next().value);
+  }
+  if(!item.ready)return false;
+  // Crop around the vanishing point. Never fit the texture to the screen width.
+  ctx.save();
+  ctx.imageSmoothingQuality='high';
+  const mid=w/2;
+  ctx.drawImage(item.image,mid-width/2,584,width,416);
+  for(let s=1;s*width<(w+width)*.5;s++){
+   for(const dir of [-1,1]){
+    ctx.save();ctx.translate(mid+s*width*dir,584);ctx.scale(s%2?-1:1,1);
+    ctx.drawImage(item.image,-width/2,0,width,416);ctx.restore();
+   }
+  }
+  ctx.beginPath();ctx.rect(0,584,w,416);ctx.clip();
+  const contact=(x,y,rx,ry,shade)=>{
+   ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+   const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+   shadow.addColorStop(0,'rgba(31,16,14,'+shade+')');
+   shadow.addColorStop(.58,'rgba(36,20,15,'+shade*.44+')');
+   shadow.addColorStop(1,'rgba(36,20,15,0)');
+   ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  };
+  const deskW=Math.min(586,.451*span),scale=deskW/528,legY=385+scale*330;
+  for(const x of [54,467])contact(mid+.044*span+x*scale,legY,82*scale,18*scale,.55);
+  contact(mid+.044*span+deskW*.54,legY-18,deskW*.69,78*scale,.35);
+  contact(mid+.044*span-58,678,52,14,.62);
+  ctx.restore();return true;
+ }
  function paint(layer,motion,isDetail=false){
   if(!layer||!layer.getBoundingClientRect||!document.createElement)return null;
   const box=layer.getBoundingClientRect();
@@ -619,6 +669,7 @@ const coast=(()=>{
    poly([ax+33,585,ax+aw-22,585,ax+aw+730,1010,ax+493,1010],'#fff5bc8c');
    for(let j=0;j<3;j++)poly([ax+j*aw*.45,585,ax+j*aw*.45+7,585,ax+555+j*aw*.66,1010,ax+532+j*aw*.66,1010],'#85513225')
   }
+  const clay=firedFloor(c,W,span,wet);
   function coastView(x,y,w,h,bayID){
    c.save();c.translate(x,y);c.scale(w/450,h/474);
    const horizon=205;
@@ -967,7 +1018,12 @@ const coast=(()=>{
   if(!isDetail){
    const g=c.createRadialGradient(mid,405,120,mid,405,Math.max(780,W*.61));
    g.addColorStop(0,'#22150500');g.addColorStop(1,'#391a0f45');boxy(0,0,W,1000,g);
-   oval(mid+8,812,span*.45,73,'#311f1920',-.04);
+   if(clay){
+    c.save();c.translate(mid+8,820);c.rotate(-.04);c.scale(span*.49,118);
+    const shadow=c.createRadialGradient(0,0,.13,0,0,1);
+    shadow.addColorStop(0,'#1b0e103d');shadow.addColorStop(.65,'#25131725');shadow.addColorStop(1,'#25131700');
+    boxy(-1,-1,2,2,shadow);c.restore();
+   }else oval(mid+8,812,span*.45,73,'#311f1920',-.04);
   }
   motion.width=layer.width;motion.height=layer.height;
   const m=motion.getContext('2d');
@@ -1883,6 +1939,22 @@ async function start3D(){
  // Transparent foreground leaves the weather and room visible between the actors.
  if(gl){
   const floor=new T.Mesh(new T.PlaneGeometry(10,10),new T.ShadowMaterial({color:0x402b22,opacity:.22}));
+  // The existing ShadowMaterial remains transparent. Put soft shadows just
+  // under the four pads, with their actual projection for each camera.
+  floor.material.onBeforeCompile=shader=>{
+   const vars='varying vec2 padCoord; varying vec4 clipCoord;\n';
+   shader.vertexShader=vars+shader.vertexShader.replace('#include <project_vertex>',
+     '#include <project_vertex>\npadCoord=(modelMatrix*vec4(transformed,1.)).xz;clipCoord=gl_Position;');
+   shader.fragmentShader=vars+shader.fragmentShader.replace('#include <tonemapping_fragment>', `
+    vec2 q=abs(abs(padCoord-vec2(.33,.12))-vec2(.87,.29));
+    float d=length(max(q-vec2(.032,.038),vec2(0.)));
+    float contact=.58*exp(-d*45.)+.20*exp(-d*10.);
+    float stageY=.5-.5*clipCoord.y/clipCoord.w;
+    gl_FragColor.a=mix(gl_FragColor.a,1.,contact*smoothstep(.584,.604,stageY));
+    #include <tonemapping_fragment>
+   `);
+  };
+  floor.material.customProgramCacheKey=()=> 'sol-contact-1';
   floor.rotation.x=-Math.PI*.5;floor.receiveShadow=true;scene.add(floor);
  }
  const warmLight=key;

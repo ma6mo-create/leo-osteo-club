@@ -1,0 +1,12 @@
+{
+  "name": "leo-sol-temoin",
+  "type": "module",
+  "private": true,
+  "scripts": { "bake": "EGL_PLATFORM=surfaceless node bake.mjs" },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "native-gles": "0.7.4",
+    "three": "0.160.0",
+    "webgl-node": "1.7.1"
+  }
+}
