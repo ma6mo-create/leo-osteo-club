@@ -1,6 +1,6 @@
 // Portrait study • Léo and Alex only. The original, invisible mesh remains
 // authoritative for every collision, target, contact distance and joint.
-export function portraitStudy(T,base,renderer){
+export async function portraitStudy(T,base,renderer){
  const V=(...xyz)=>new T.Vector3(...xyz);
  const clamp=x=>Math.min(1,Math.max(0,x));
  const smooth=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)};
@@ -70,6 +70,84 @@ export function portraitStudy(T,base,renderer){
   }
   out.computeVertexNormals();return out;
  }
+ // A separate diffuse texture for the practitioner. Do not edit the common
+ // atlas or rebind the patients' uniforms. All measures below are in mm.
+ const im=new Image();
+ im.src='./assets/leo-albedo.webp';
+ await im.decode();
+ const leoMap=new T.Texture(im);
+ leoMap.flipY=false;leoMap.colorSpace=T.SRGBColorSpace;
+ leoMap.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ leoMap.needsUpdate=true;
+ function chart(xs,t){
+  for(let i=2;i<xs.length;i+=2){
+   if(t<=xs[i])return xs[i-1]+clamp((t-xs[i-2])/(xs[i]-xs[i-2]))*(xs[i+1]-xs[i-1]);
+  }
+  return xs[xs.length-1];
+ }
+ const vertical=[1540,1220,1565,1206,1583,1111,1595,1046,1606,993,1616,944,1625,896,1638,814,1648,768,1664,703,1686,632,1704,560,1720,492,1745,365,1765,253,1805,78];
+ const horizontal=[0,0,10,49,17,80,31,151,46,223,56,266,63,306,73,338,88,369];
+ function likeness(g){
+  const dst=g.attributes.position,uv=g.attributes.portrait;
+  for(let i=0;i<P.count;i++){
+   const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=Math.abs(x),s=x<0?-1:1;
+   let X=dst.getX(i),Y=dst.getY(i),Z=dst.getZ(i);
+   const A=a*1000,B=y*1000,F=smooth(.064,.135,z),side=smooth(.042,.087,z);
+   const patch=(u,v,w,h)=>bell(A,u,w)*bell(B,v,h);
+   // Shoulder fall, sleeve volume, raised neck band, and the placket.
+   if(B>1010&&B<1550&&A<366){
+    const body=smooth(1010,1080,B)*(1-smooth(1495,1532,B))*(1-smooth(161,220,A));
+    const arm=smooth(150,218,A)*(1-smooth(268,291,A))*smooth(1060,1250,B);
+    const seam=bell(A,0,12)*smooth(1284,1310,B)*(1-smooth(1476,1494,B));
+    const atNeck=smooth(1440,1494,B)*(1-smooth(1510,1526,B));
+    const band=atNeck*(1-smooth(65,91,A));
+    const front=smooth(.012,.098,z);
+    const wave=Math.sin(B*.088+A*.048)+.51*Math.sin(B*.15-A*.016+Math.cos(A*.122));
+    const hem=bell(A-.36*(B-1350),273,14)*arm;
+    const folds=wave*(.51+.7*smooth(38,120,A))*body;
+    X+=s*(2*body+1.1*folds+4.*band+3.*arm)*smooth(0,36,A)*.001;
+    Z+=(front*(7.6*body+1.1*folds+2.*seam)+Math.sign(z)*smooth(.0,.05,Math.abs(z))*(6.4*band+arm*9+2*hem))*.001;
+    Y+=(arm*(9.6+1.7*wave)+2.5*hem)*Math.sign(y-1.355)*smooth(0,.045,Math.abs(y-1.355))*.001;
+    dst.setXYZ(i,X,Y,Z);
+   }
+   if(y<1.53||a>.113)continue;
+   // Soft triangular jaw, projecting tip of the beard, fuller lips and
+   // gentler bridge. Preserve all original eye joints and face weights.
+   const chin=patch(0,1578,29,25),under=patch(30,1589,23,17);
+   const jaw=patch(48,1602,22,32),cheek=patch(41,1654,27,17);
+   const tip=patch(0,1647,13,11),wing=patch(13,1641,7,9),lip=patch(0,1614,22,10);
+   const brow=patch(30,1704,27,12),orbit=patch(31,1685,16,7.8);
+   const lid=orbit*smooth(.137,.151,z),ear=patch(80,1656,10,30)*(1-smooth(.063,.093,z));
+   const nostril=patch(9,1637,4.2,3.3),temple=patch(60,1715,19,28);
+   let dx=1.48*jaw+1.1*cheek+.51*temple-.75*wing+.89*chin-.68*orbit;
+   let dy=-6.66*chin-3.17*under-.49*tip-.23*brow+.64*cheek;
+   let dz=1.37*cheek-1.1*patch(37,1624,16,19)+4.2*chin+1.52*under;
+   dz+=.15*brow+1.67*patch(0,1668,10,26)+.25*tip-.56*nostril+.1*wing;
+   dy+=lid*(B<1685?-1.67:1.19)+s*(.47*brow+.38*cheek-.28*lip);
+   dy+=.66*patch(43,1686,7,4.7)+.40*patch(25,1689,8,3.8)-.44*patch(40,1689,7,3.8);
+   dz+=.65*lid-.61*patch(20+.31*(1636-B),1628,3.8,14)-.93*patch(31,1695,16,2.1);
+   dy+=1.15*patch(6,1621,9,5)-1.44*patch(0,1609,17,5)+.46*patch(28,1616,9,6);
+   dz+=1.61*lip+.76*patch(0,1610,15,4)-.66*patch(0,1615,28,2.1)-1.57*patch(0,1600,17,4);
+   X+=(s*dx*side*smooth(0,12,A)-s*.64*ear+.34*tip*F)*.001;
+   Y+=(dy*F-.61*ear)*.001;Z+=.001*(dz*F+.55*ear);
+   dst.setXYZ(i,X,Y,Z);
+   const mouth=patch(0,1616,31,16);
+   let u=chart(horizontal,A)+mouth*A*.05-5.7*patch(25,1615,15,12);
+   let v=chart(vertical,B);
+   // Eyeball and cornea are separate geometry. Do not paint the pupil
+   // onto the eyelids even when the actor blinks.
+   const eyeGate=smooth(12,21,A)*(1-smooth(41,49,A))*bell(B,1685,7.3);
+   v+=((B>1685?607:659)-v)*eyeGate;
+   u+=3.8*patch(15,1638,10,9);
+   u+=10*patch(47,1598,17,20);
+   const edge=smooth(.072,.129,z)*(1-smooth(.058,.075,a));
+   const weight=edge*smooth(1554,1579,B)*(1-smooth(1739,1766,B));
+   uv.setXYZ(i,(629+s*u)/1254,v/1254,weight);
+  }
+  g.computeVertexNormals();return g;
+ }
+
+
  function sculpt(src,id){
   const g=src.clone(),dst=g.attributes.position,uv=g.attributes.portrait,leo=!id;
   for(let i=0;i<P.count;i++){
@@ -174,11 +252,59 @@ export function portraitStudy(T,base,renderer){
 
  // De-light the two pigment samples before applying the existing room light.
  // The face atlas is already local. Only sample its neighbourhood in close-ups.
- function faceMaterial(mat,signals){
+ function faceMaterial(mat,signals,therapist){
   const skin=mat.clone();
-  skin.customProgramCacheKey=()=> 'portrait-life-8';
+  skin.customProgramCacheKey=()=>therapist?'leo-navy-portrait-v3':'portrait-life-8';
   skin.onBeforeCompile=(s,r)=>{
    mat.onBeforeCompile(s,r);
+   if(therapist){
+    s.uniforms.uPortraits={value:leoMap};
+    s.uniforms.uHair={value:new T.Color('#211613')};
+    s.fragmentShader=s.fragmentShader.replace('if(y<.105)',`
+     // Short-sleeve navy tunic with a Mandarin collar open at the throat.
+     if(uPerson<.5 && y>1.004){
+      float collarTop=1.512+.024*smoothstep(.018,.089,a)+.013*(1.-front);
+      float notch=0.;
+      float neckEdge=collarTop-y-notch;
+      float cuff=.276+.36*(y-1.35)-a;
+      cuff=max(cuff,.173-a);
+      if(neckEdge>0. && cuff>0.){
+       cloth=1.;
+       float yarn=.5+.5*sin(2100.*y+2810.*x);
+       float roll=.05*sin(183.*y+39.*x+sin(54.*x)*2.);
+       float turn=smoothstep(.176,.223,a);
+       float stripe=mix(1.,.79,.5*turn+.22*band(cuff-.028,.009));
+       vec3 twill=vec3(.014,.032,.109)*(.97+grain*.14+.06*yarn+roll)*stripe;
+       float collar=0.;
+       twill*=1.-.30*band(collarTop-y-.005,.0023)+.13*collar;
+       twill*=1.-.40*band(neckEdge-.0018,.0018)-.25*band(cuff-.019,.0017);
+       twill*=1.+.21*yarn*(band(cuff-.016,.001)+band(neckEdge-.007,.0012));
+       float seam=abs(x+.0015);
+       if(front>.46){
+        float placket=band(seam,.015)*smoothstep(1.307,1.312,y)*(1.-collar);
+        twill*=1.+.139*placket-.33*band(seam-.014,.0014)*placket;
+        float chest=1.343+.054*a;
+        twill*=1.-.26*band(y-chest,.0017)+.21*band(y-chest+.002,.0012);
+        // Welt of the single chest pocket.
+        if(x>.052&&x<.138){
+         float pocket=chest-.002;
+         float sides=band(abs(x-.095)-.041,.0015);
+         float open=band(y-pocket,.004);
+         twill*=1.-.69*open+.23*band(y-pocket+.005,.002);
+         if(y<pocket&&y>pocket-.097)twill*=.929-.24*sides+.034*yarn;
+        }
+        float snap=min(length(vec2(x,y-1.463)),length(vec2(x,y-1.389)));
+        if(snap<.0055){
+         float rim=band(snap-.00371,.00117);
+         twill=mix(twill*.38,vec3(.41,.44,.49),rim*(.81-.18*sin(720.*x)));
+        }
+       }
+       return twill*vFabric;
+      }
+     }
+     if(y<.105)`);
+   }
+
    s.uniforms.uPlay={value:signals};
    s.fragmentShader=`uniform vec4 uPlay;
     vec2 skinSlope=vec2(0.);
@@ -199,7 +325,7 @@ export function portraitStudy(T,base,renderer){
    s.fragmentShader=s.fragmentShader.replace('vec3 mixed=mix(skin,pigmentColor*1.06,weight);',`
     bool leo=uPerson<.5;
     float lum=dot(pigmentColor,luma);
-    vec3 neutral=leo?vec3(.407,.219,.138):vec3(.212,.104,.067);
+    vec3 neutral=leo?vec3(.494,.256,.184):vec3(.212,.104,.067);
     float cheek=smoothstep(.072,.129,z)*(1.-smoothstep(1.722,1.758,y));
     float orbit=spot2(vec2(a-.031,y-1.686),vec2(.023,.011));
     float brow=spot2(vec2(a-.033,y-1.702),vec2(.026,.006));
@@ -207,7 +333,7 @@ export function portraitStudy(T,base,renderer){
     float forehead=spot2(vec2(a,y-1.727),vec2(.049,.016));
     float nose=spot2(vec2(a,y-1.656),vec2(.015,.031));
     float warm=spot2(vec2(a-.044,y-1.655),vec2(.020,.017));
-    vec3 tone=pow(max(.002*vec3(1.),pigmentColor),vec3(.92))*(leo?.83:.70);
+    vec3 tone=pow(max(.002*vec3(1.),pigmentColor),vec3(.92))*(leo?.745:.70);
     tone=mix(tone,neutral,.115*smoothstep(.09,.38,lum));
     tone+=neutral*(.115*orbit+.038*brow);
     tone*=vec3(1.+.037*warm,.995+.038*warm,1.01+.022*warm);
@@ -254,7 +380,7 @@ export function portraitStudy(T,base,renderer){
     float lowerFade=smoothstep(1.646,1.694,y)*temple*taper;
     float contour=smoothstep(1.734,1.753,y+.004*cos(x*172.)+.002*grain);
     float sides=smoothstep(.052,.069,a)*smoothstep(1.68,1.73,y)*(1.-smoothstep(.105,.132,z));
-    if(leo)lowerFade=max(lowerFade,max(.94*sides,contour*.65));
+    if(leo)lowerFade=max(lowerFade,max(.95*sides,contour*.77));
     float hairzone=max(backHair,max(lowerFade,smoothstep(hairline-.008,hairline+.019,y)));
     float atEar=smoothstep(.069,.08,a)*(1.-smoothstep(1.678,1.701,y));
     mixed=mix(mixed,neutral*(.88+.20*grain)*vec3(1.06,.94,.86),atEar*.72);
@@ -276,9 +402,17 @@ export function portraitStudy(T,base,renderer){
     float chin=spot2(vec2(a,y-1.578),vec2(.041,.025))*smoothstep(.053,.108,z);
     float roots=smoothstep(1.614,1.646,y)*temple*taper;
     float cover=clamp(max(max(jaw,chin),roots),0.,1.);
-    float whisker=clamp(.818+.53*(fibers-.5)+.19*grain+.14*(plumes-.5),0.,1.);
+    float whisker=clamp((leo?.959:.818)+(leo?.396:.53)*(fibers-.5)+.19*grain+.14*(plumes-.5),0.,1.);
     vec3 whiskerTone=mix(neutral,uHair,whisker);
-    float thickness=leo?(.97-.61*weight):(.14-.09*weight);
+    if(leo){
+     cover=max(cover,smoothstep(.073,.117,z)*smoothstep(.026,.05,a)*(1.-smoothstep(1.612,1.636,y)));
+     float margin=1.555+.054*(1.-smoothstep(.053,.133,z));
+     cover*=smoothstep(margin-.012,margin+.008,y);
+     float lowerChin=1.-smoothstep(1.590,1.611,y);
+     cover*=mix(lowerChin,1.,smoothstep(.026,.046,a));
+     mixed=mix(mixed,neutral*(.96+.12*grain),smoothstep(.050,.069,a)*(1.-smoothstep(.068,.090,z))*smoothstep(1.55,1.59,y)*(1.-smoothstep(1.59,1.62,y))*.73);
+    }
+    float thickness=leo?(.99-.665*weight):(.14-.09*weight);
     mixed=mix(mixed,whiskerTone,cover*thickness);
     mixed*=1.+(fibers-.5)*(.17*hairzone+.3*cover);
     mixed*=1.-(leo?.115:.08)*chin;
@@ -314,7 +448,7 @@ export function portraitStudy(T,base,renderer){
  function newEyes(a,id){
   const mat=new T.MeshStandardMaterial({roughness:.27,envMapIntensity:.063});
   mat.customProgramCacheKey=()=> 'portrait-iris-8';
-  const warm={value:id?new T.Color('#61402c'):new T.Color('#7e5a32')};
+  const warm={value:id?new T.Color('#61402c'):new T.Color('#58301f')};
   mat.onBeforeCompile=s=>{
    s.uniforms.irisBase=warm;
    s.vertexShader='varying vec3 globe;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n globe=position;');
@@ -434,64 +568,92 @@ export function portraitStudy(T,base,renderer){
      (id?.00148:.00133)*(.57+.82*rnd()),(id?.0026+.0021*rnd():.0036+.0036*rnd())*size,color,wave,id?3:7);
    }
   }
-  // A fringe in small locks. Each root follows the actual hairline of the
-  // sculpt. Bend the two sides towards a loose part, then out to the temples.
+  // Bind the curls to the head joint in the same local frame as the scalp.
+  // A group of tapered ribbons follows each curl with a small phase offset.
   if(!id){
-   const roots=[];
-   for(let i=0;i<pos.count;i++){
-    const p=get(pos,i);
-    if(p.y>1.732&&p.y<1.774&&p.z>.094)roots.push(p);
-   }
-   function frontal(x,y){
-    let z=0;
-    for(const a of roots)z=Math.max(z,a.z-.58*Math.abs(a.x-x)-.65*Math.abs(a.y-y));
-    return z;
-   }
-   for(let k=0;k<15;k++){
-    const x0=(k-7)*.00754;
-    const flow=k<=8?-1:1,edge=Math.abs(x0)/.055;
-    const rootY=1.761+.0036*Math.sin(k*.73)+.0023*Math.cos(k*1.83)-edge**3*.005;
-    const height=1.812-.027*edge**2+.004*Math.cos(k*1.19)+.0035*rnd();
-    const arc=.013+.012*rnd(),phase=k*1.93;
-    for(let n=0;n<23;n++){
-     const x=x0+(rnd()-.5)*.013;
-     const y=rootY+.013*(rnd()-.5)+.24*(x-x0);
-     const z=frontal(x,y);
-     const surge=.008+.004*Math.sin(phase)+.008*(rnd()-.5);
-     const h=height+.007*(rnd()-.5);
-     const skew=flow*(.013+.010*(1-edge))+.004*(rnd()-.5);
-     const bend=(1-edge*.21)*(.008+.003*rnd());
-     const path=new T.CatmullRomCurve3([
-      V(x,y-.005,z-.011),V(x+skew*.28,y+.002,z+surge*.04),
-      V(x+skew,y+.020,z+surge*.62),V(x+skew*.62-bend*1.14,h-.011,z-.008),
-      V(x-arc*.38,h-.002,.100-.013*edge),V(x-arc*.66,h-.006,.071),
-      V(x-.009,h-.019,.046)
-     ]);
-     const r=(.158+.77*rnd())*.00119,albedo=.59+.51*rnd()+1.72*rnd()**4;
-     const offset=pts.length/3,twist=rnd()*.8;
-     for(let j=0;j<=19;j++){
-      const s=j/19,v=path.getPoint(s),m=Math.sin(Math.PI*s);
-      const width=r*(.044+Math.pow(m,.72));
-      const d=twist+.93*Math.sin(s*7.+phase);
-      const across=V(Math.cos(d),Math.sin(d)*s,Math.sin(d)*(1-s));
-      for(let side=0;side<2;side++){
-       pts.push(...v.clone().addScaledVector(across,(side?1:-1)*width).sub(origin).toArray());
-       uv.push(side,s);
-       const shade=albedo*(.62+.53*m+.08*side);
-       tone.push(shade,shade*.95,shade*.87);
+   const Vmm=(x,y,z)=>V(x/1000,y/1000,z/1000);
+   function lock(knots,strands,width,spread,steps=13){
+    const path=new T.CatmullRomCurve3(knots);
+    const p=[],u=[],v=[];
+    const seed=V(1,.17,0).normalize();
+    for(let i=0;i<=steps;i++){
+     const w=i/steps;
+     p.push(path.getPoint(w));const tangent=path.getTangent(w);
+     const d=i?u[i-1].clone():seed.clone();
+     d.addScaledVector(tangent,-d.dot(tangent)).normalize();
+     u.push(d);v.push(V().crossVectors(tangent,d).normalize());
+    }
+    const phase=rnd()*Math.PI*2;
+    for(let strand=0;strand<strands;strand++){
+     const offset=pts.length/3,phi=rnd()*6.283;
+     const radius=spread*Math.sqrt(rnd()),hue=.68+.45*rnd()+1.29*rnd()**4;
+     const w=width*(.43+.56*rnd());
+     const twist=1.6*(rnd()-.5);
+     for(let j=0;j<=steps;j++){
+      const s=j/steps,lift=Math.sin(Math.PI*s);
+      const a=phi+twist*s+.2*Math.sin(s*5+phase),r=radius*(.29+.74*lift+.37*s);
+      const mid=p[j].clone().sub(origin).addScaledVector(u[j],r*Math.cos(a)).addScaledVector(v[j],r*Math.sin(a));
+      const d=u[j].clone().multiplyScalar(Math.cos(a+1.18)).addScaledVector(v[j],Math.sin(a+1.18));
+      const thick=w*(.04+Math.pow(Math.max(.0,Math.sin(Math.PI*s)),.64));
+      for(let k=0;k<2;k++){
+       pts.push(...mid.clone().addScaledVector(d,k?thick:-thick).toArray());uv.push(k,s);
+       const f=hue*(.72+.65*lift+.06*k);
+       tone.push(f,f*.92,f*.87);
       }
       const b=offset+j*2;
       if(j)ix.push(b-2,b-1,b,b,b-1,b+1);
      }
     }
    }
+   for(let i=0;i<tri.length;i+=3){
+    const k=tri[i],p=get(pos,k);
+    if(p.y<1.726||Math.abs(p.x)>.077||p.z<.002)continue;
+    const lower=1.716+.027*smooth(.068,.150,p.z);
+    if(p.y<lower)continue;
+    const area=V().crossVectors(get(pos,tri[i+1]).sub(p),get(pos,tri[i+2]).sub(p)).length()*.5;
+    if(area*6900<rnd())continue;
+    const n=get(norm,k).normalize();
+    const axis=V(.65-rnd()*1.3,1.1*(smooth(.046,.155,p.z)-.39),-.68);
+    axis.addScaledVector(n,-axis.dot(n)).normalize();
+    const lateral=V().crossVectors(n,axis).normalize();
+    const r=(.004+.0075*rnd())*(.37+.63*smooth(lower,1.777,p.y))*(1.-.54*smooth(.048,.075,Math.abs(p.x))),spin=rnd()<.48?1:-1;
+    const points=[p.clone().addScaledVector(n,-.002)];
+    for(let j=1;j<=6;j++){
+     const s=j/6,theta=5.47*s;
+     points.push(p.clone().addScaledVector(axis,r*(s*1.72-.88*Math.sin(theta)))
+      .addScaledVector(n,r*(.5+1.78*Math.sin(s*2.88)-s*s*.5))
+      .addScaledVector(lateral,spin*r*(.1+.94*Math.sin(theta+.18))));
+    }
+    lock(points,6,.00131,.0036,12);
+   }
+   // The front curls turn down in front of the forehead with a few
+   // finer, irregular tips separated from the dense crown.
+   for(let j=0;j<20;j++){
+    const x=(j-9.5)*6.66;
+    const side=x/68;
+    const z=154-30*side*side,fall=1748+6*Math.cos(.72*j)+3*rnd()-6*side*side;
+    const lift=1792+10*rnd()-27*side**2;
+    const curl=(.25+.84*rnd())*(rnd()<.5?1:-1);
+    lock([Vmm(x*.82,lift-14,z-39),Vmm(x-6*curl,lift+5,z-26),
+     Vmm(x-11*curl,lift-5,z-6),Vmm(x+8*curl,fall+22,z+6),
+     Vmm(x+4*curl,fall+8,z+12),Vmm(x-6*curl,fall+1,z+9),
+     Vmm(x-12*curl,fall+5,z+4)],11,.00126,.0051,17);
+   }
+   const wisps=[
+    [[-16,1764,144],[-18,1758,160],[-12,1740,168],[-12,1724,165],[-23,1718,162]],
+    [[-4,1767,146],[-11,1751,164],[-8,1734,167],[4,1722,164],[9,1723,162]],
+    [[41,1764,129],[43,1755,148],[38,1745,154],[47,1730,153],[52,1733,147]],
+    [[-44,1764,125],[-47,1756,145],[-42,1737,154],[-49,1729,150]],
+    [[9,1772,143],[18,1755,163],[16,1741,171],[23,1733,165],[31,1737,159]]
+   ];
+   for(const set of wisps)lock(set.map(c=>Vmm(...c)),6,.00054,.0019,13);
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(tone,3));
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geo.setIndex(ix);geo.computeVertexNormals();
-  const mat=new T.MeshStandardMaterial({color:id?0x362622:0x35231b,roughness:.72,envMapIntensity:.22,side:T.DoubleSide,vertexColors:true});
+  const mat=new T.MeshStandardMaterial({color:id?0x362622:0x251912,roughness:id?.72:.616,envMapIntensity:.22,side:T.DoubleSide,vertexColors:true});
   mat.onBeforeCompile=s=>{
    s.vertexShader='varying vec2 lockUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlockUV=uv;');
    s.fragmentShader='varying vec2 lockUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`
@@ -507,18 +669,85 @@ export function portraitStudy(T,base,renderer){
   mat.customProgramCacheKey=()=> 'hair-ribbons-pilot';
   const hair=new T.Mesh(geo,mat);anchor.add(hair);return hair;
  }
+ // Build a raised, open collar from the neck cross-section. It carries the
+ // same skin weights as the tunic, so its edges stay attached during a bend.
+ function mandarinCollar(a,g){
+  const pos=g.attributes.position,skin=g.attributes.skinIndex,weights=g.attributes.skinWeight;
+  const xyz=[],ids=[],ws=[],colors=[],tri=[];
+  const q=(i)=>({
+   x:P.getX(i),y:P.getY(i),z:P.getZ(i),
+   p:V().fromBufferAttribute(pos,i),
+   bones:new Map(Array.from({length:4},(_,k)=>[skin.getComponent(i,k),weights.getComponent(i,k)]).filter(c=>c[1]>0))
+  });
+  const lerp=(a,b,t)=>{
+   const bones=new Map();
+   for(const [i,w] of a.bones)bones.set(i,w*(1-t));
+   for(const [i,w] of b.bones)bones.set(i,(bones.get(i)||0)+w*t);
+   return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t,
+    p:a.p.clone().lerp(b.p,t),bones};
+  };
+  function cut(poly,fn){
+   const out=[];
+   for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],h=fn(a),k=fn(b);
+    if(h>=0)out.push(a);
+    if((h<0)!==(k<0))out.push(lerp(a,b,h/(h-k)));
+   }
+   return out;
+  }
+  function top(v){
+   const f=smooth(.008,.102,v.z);
+   return 1.543-.012*f+.005*smooth(.0,.076,Math.abs(v.x));
+  }
+  function panel(poly){
+   if(poly.length<3)return;
+   const start=xyz.length/3;
+   for(const v of poly){
+    const t=clamp(1+(v.y-top(v))/.039);
+    const dir=V(v.p.x,0,v.p.z-.020).normalize();
+    const out=v.p.addScaledVector(dir,.003+.005*t+.002*Math.sin(Math.PI*t));
+    xyz.push(out.x,out.y,out.z);
+    const bones=Array.from(v.bones).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    for(let i=0;i<4;i++){ids.push(bones[i]?.[0]||0);ws.push(bones[i]?.[1]||0)}
+    const tone=.79+.35*t+.09*Math.sin(312.*out.x+113.*out.z);
+    colors.push(tone,tone,tone);
+   }
+   for(let i=2;i<poly.length;i++)tri.push(start,start+i-1,start+i);
+  }
+  const index=g.index.array;
+  for(let i=0;i<index.length;i+=3){
+   const ia=index[i];
+   if(P.getY(ia)<1.449||P.getY(ia)>1.59||Math.abs(P.getX(ia))>.139)continue;
+   const poly=[ia,index[i+1],index[i+2]].map(q);
+   const patch=cut(cut(poly,v=>top(v)-v.y),v=>v.y-top(v)+.039);
+   if(patch.length<3)continue;
+   if(patch.some(v=>Math.abs(v.x)<.035&&v.z>.05)){
+    for(const s of [-1,1])panel(cut(patch,v=>s*v.x-.0006-.0032*smooth(-.035,0,v.y-top(v))));
+   }else panel(patch);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
+  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(ws,4));
+  geo.setIndex(tri);geo.computeVertexNormals();
+  const mesh=new T.SkinnedMesh(geo,new T.MeshStandardMaterial({color:0x182d5c,envMapIntensity:.56,roughness:.93,vertexColors:true,side:T.DoubleSide}));
+  mesh.frustumCulled=false;mesh.bind(a.skeleton,a.mesh.bindMatrix);mesh.normalizeSkinWeights();
+  a.group.add(mesh);return mesh;
+ }
  function prepare(a,id){
-  const signals=new T.Vector4(),mat=faceMaterial(a.mesh.material,signals);
-  const low=sculpt(a.mesh.geometry,id),high=densify(low);
+  const signals=new T.Vector4(),mat=faceMaterial(a.mesh.material,signals,id===0);
+  const low=id?sculpt(a.mesh.geometry,id):likeness(a.mesh.geometry.clone()),high=densify(low);
   const variants=[low,high].map(g=>{
    expressions(g);
    const m=new T.SkinnedMesh(g,mat);
    m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;m.visible=false;
    m.bind(a.skeleton,a.mesh.bindMatrix);a.group.add(m);return m;
   });
+  const collar=id?null:mandarinCollar(a,low);
   const hair=haircut(a,high,id);
   const eyes=newEyes(a,id);
-  return {variants,signals,hair,eyes,active:variants[1],focus:0,voice:0,tension:0,relief:0};
+  return {variants,signals,hair,eyes,collar,active:variants[1],focus:0,voice:0,tension:0,relief:0};
  }
  function select(a,id,ready){
   const on=id<=1&&ready;
@@ -527,6 +756,7 @@ export function portraitStudy(T,base,renderer){
   if(!a.study)return;
   a.mesh.visible=!on;
   const d=a.study;
+  if(d.collar)d.collar.visible=on;
   for(const m of a.accessories)if(id===0)m.visible=!on;
   for(const m of d.variants)m.visible=on&&m===d.active;
   d.hair.visible=on&&d.active===d.variants[1];
