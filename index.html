@@ -2294,7 +2294,7 @@ async function start3D(){
  const baseGeo=new T.BufferGeometry();baseGeo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));baseGeo.setIndex(data.indices);baseGeo.computeVertexNormals();baseGeo.setAttribute('skinIndex',new T.Uint16BufferAttribute(data.skinIndices,4));baseGeo.setAttribute('skinWeight',new T.Float32BufferAttribute(data.skinWeights,4));
  // A failed study resource leaves the original cast available.
  const study=gl&&renderer.capabilities.isWebGL2
-  ?await import('./assets/portraits-pilote.js').then(m=>m.portraitStudy(T,baseGeo,renderer)).catch(e=>{console.warn('Portraits',e);return null}):null;
+  ?await import('./assets/portraits-pilote.js?v=2').then(m=>m.portraitStudy(T,baseGeo,renderer)).catch(e=>{console.warn('Portraits',e);return null}):null;
  const boneDefs=new Map(data.bones.map(b=>[b.name,b])),boneIndex=new Map(data.bones.map((b,i)=>[b.name,i]));
  // Original art direction: grounded proportions, sculpted faces and hand-painted material detail.
  const smooth=(lo,hi,v)=>ease((v-lo)/(hi-lo));
@@ -3177,7 +3177,7 @@ async function start3D(){
   [-.43,1.29,.114,.31,1.58,.25],
   [-.43,1.32,.09,.31,1.58,.25]
  ];
- let lastView='',lastPose='',lastAspect=0;
+ let lastView='',lastPose='',lastAspect=0,lastFaceTick=-1;
  let shot=-1,frameWidth=1,frameHeight=1;
  function compose(id){
   if(id===shot)return;
@@ -3237,9 +3237,10 @@ async function start3D(){
   const leoBlink=1-ease(Math.abs((sec%4.1)-1.42)/.107);
   const relief=(demo||resultKind==='good')&&age>=0?ease((age-.23)/.25)*(1-ease((age-1.15)/.43)):0;
   const tense=Math.min(1,pressure*.88+hit*((!demo&&resultKind==='bad')?1:.5));
+  const facialTick=study&&!reduced&&!document.hidden?Math.floor(t/80):0;
   const key=voice+'|'+coast.revision+'|'+finishVersion+'|'+atlas.ready+'|'+shock+'|'+z+'|'+pressure+'|'+hit+'|'+nod+'|'+appearance.name+'|'+Math.round(blink*6)+'|'+Math.round(leoBlink*6)+'|'+Math.round(relief*12);
   if(key!==lastPose||lastAspect!==camera.aspect){
-   lastPose=key;lastAspect=camera.aspect;
+   lastPose=key;lastAspect=camera.aspect;lastFaceTick=facialTick;
    // Counterturn slightly during the charge, then rotate into the opposite pose.
    const torsoLean = back ? .075 + .065*pressure + .69*hit
      : z===1 ? .032*pressure + .218*hit : .022*pressure + .026*hit;
@@ -3250,7 +3251,7 @@ async function start3D(){
    if(patientActor.profile!==appearance){decorate(patientActor,appearance);showPortrait(appearance)}
    const face=()=>{
     expression(patientActor,tense,relief,Math.max(blink,hit*.96),0);
-    study?.faceMotion(patientActor,tense,relief,Math.max(blink,hit*.96),0,voice);
+    study?.faceMotion(patientActor,tense,relief,Math.max(blink,hit*.96),0,voice,reduced?0:t);
     bone('jaw').rotation.x+=.046*voice;
     for(const side of ['L','R']){
      bone('oris03.'+side).position.y-=.0015*voice;
@@ -3274,7 +3275,7 @@ async function start3D(){
     leo.bones.get('head').rotation.x-=shock*.18;
    }
    expression(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25);
-   study?.faceMotion(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25,0);
+   study?.faceMotion(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25,0,reduced?0:t);
    // Keep the camera still. Frame the face more tightly and show the back in profile.
    shadeHands();
    compose(z);
@@ -3295,6 +3296,14 @@ async function start3D(){
     for(let i=0;i<shadowJoints.length;i++)contactPoints[i].setFromMatrixPosition(pa.bones.get(shadowJoints[i]).matrixWorld);
    }
    study?.sync(leo,camera,frameHeight);study?.sync(pa,camera,frameHeight);
+   presentScene();
+  }else if(study&&leo.studyOn&&facialTick!==lastFaceTick){
+   // During a stationary pose only redraw the two faces. No need to bake
+   // the patient's skin, recompute hand placement, or pose the rigs.
+   lastFaceTick=facialTick;
+   study.faceMotion(pa,tense,relief,Math.max(blink,hit*.96),0,voice,t);
+   study.faceMotion(leo,hit*.21,relief*.45,leoBlink*.92,pressure*.68+.25,0,t);
+   study.refreshEyes(leo);study.refreshEyes(pa);
    presentScene();
   }
   requestAnimationFrame(frame);
