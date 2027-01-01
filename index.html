@@ -1953,10 +1953,18 @@ async function start3D(){
  // Load the painted albedo once. A missing texture must never disable play.
  const atlas={map:new T.DataTexture(new Uint8Array([255,255,255,255]),1,1),pixels:null,side:0,ready:false};
  async function loadPaint(){
-  const res=await fetch('./assets/visages-v1.b64');
-  if(!res.ok)throw Error('Portraits indisponibles');
-  const img=new Image();img.src='data:image/jpeg;base64,'+(await res.text()).trim();
-  await img.decode();
+  const img=new Image();
+  try{
+   if(!gl||!renderer.capabilities?.isWebGL2)throw Error('Rendu classique');
+   img.src='./assets/patients-med.webp';await img.decode();
+   if(img.naturalWidth!==1254||img.naturalHeight!==1254)throw Error('Atlas incomplet');
+   atlas.med=true;
+  }catch{
+   const res=await fetch('./assets/visages-v1.b64');
+   if(!res.ok)throw Error('Portraits indisponibles');
+   img.src='data:image/jpeg;base64,'+(await res.text()).trim();
+   await img.decode();
+  }
   const map=new T.Texture(img);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
   atlas.side=img.naturalWidth;atlas.map=map;atlas.src=img.src;
   if(!gl){
@@ -2294,7 +2302,7 @@ async function start3D(){
  const baseGeo=new T.BufferGeometry();baseGeo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));baseGeo.setIndex(data.indices);baseGeo.computeVertexNormals();baseGeo.setAttribute('skinIndex',new T.Uint16BufferAttribute(data.skinIndices,4));baseGeo.setAttribute('skinWeight',new T.Float32BufferAttribute(data.skinWeights,4));
  // A failed study resource leaves the original cast available.
  const study=gl&&renderer.capabilities.isWebGL2
-  ?await import('./assets/portraits-pilote.js?v=3').then(m=>m.portraitStudy(T,baseGeo,renderer)).catch(e=>{console.warn('Portraits',e);return null}):null;
+  ?await import('./assets/portraits-pilote.js?v=4').then(m=>m.portraitStudy(T,baseGeo,renderer)).catch(e=>{console.warn('Portraits',e);return null}):null;
  const boneDefs=new Map(data.bones.map(b=>[b.name,b])),boneIndex=new Map(data.bones.map((b,i)=>[b.name,i]));
  // Original art direction: grounded proportions, sculpted faces and hand-painted material detail.
  const smooth=(lo,hi,v)=>ease((v-lo)/(hi-lo));
@@ -2305,12 +2313,12 @@ async function start3D(){
  // hairline, half cheek width, skin, hair, fabric, contrast trim.
  const features=[
   [223,173,55,248,287,376,155,68,113,0xcf926f,0x231815,0x1c3061,0x253e74],
-  [632,165,57,237,280,370,142,47,114,0x92583d,0x231816,0x294c54,0xe5b876],
+  [632,165,57,237,280,370,142,47,114,0xa36245,0x241815,0x294c54,0xcfb987],
   [1052,170,54,249,290,372,151,58,112,0xcb9777,0x623a24,0x334865,0xbcc7cd],
   [226,579,56,660,698,811,559,471,121,0xae7150,0x2b201c,0x5b6148,0xdbb47b],
-  [635,586,55,660,703,796,566,475,113,0xcc9270,0x884522,0xb4492d,0xffdeb0],
-  [1054,603,55,681,725,795,575,473,110,0xb47756,0x372119,0x85445c,0xf2cc9c],
-  [226,1019,58,1094,1139,1221,989,878,111,0x8e4f35,0x231818,0xb07b32,0x502f2c],
+  [635,586,55,660,703,796,566,475,113,0xcc9270,0x884522,0x9d4835,0xffdeb0],
+  [1054,603,55,681,725,795,575,473,110,0xc98863,0x372119,0x783c55,0xf2cc9c],
+  [226,1019,58,1094,1139,1221,989,878,111,0x99593c,0x231818,0x9f682c,0x502f2c],
   [632,999,62,1079,1129,1236,977,842,125,0xbd835f,0xa09280,0x724638,0xd8bf8f],
   [1052,1014,58,1097,1144,1226,986,885,114,0xd79c7e,0x753c25,0x42697a,0xead4ac]
  ];
@@ -2322,7 +2330,7 @@ async function start3D(){
   return anchors[anchors.length-1];
  }
  function fitFace(a,id){
-  const [cx,ey,dx,nose,lip,chin,brow,line,cw]=features[id];
+  const [cx,ey,dx,nose,lip,chin,brow,line,cw]=atlas.med&&study?study.landmarks[id]:features[id];
   const face=a.mesh.geometry.attributes.portrait,P=baseGeo.attributes.position;
   const row=Math.floor(id/3)*418;
   const vertical=[1.55,chin+8,1.569,chin-5,1.586,chin-(chin-lip)*.32,1.616,lip,1.638,nose,1.686,ey,1.705,brow,1.748,line+8,1.777,lerp(line,row,.58),1.81,row+3];
@@ -2333,7 +2341,7 @@ async function start3D(){
    const jaw=smooth(1.565,1.657,y),mouth=bump(y,1.616,.016),eyes=bump(y,1.686,.015);
    let width=cw*(.79+.21*jaw);
    const offset=sampleChart([0,0,.017,dx*.557,.031,dx,.047,Math.min(width*.84,dx*1.51),.065,width*.93,.084,width*1.02],ax);
-   const centre=lerp(cx, [224,634,1054,229,636,1056,228,635,1055][id],smooth(1.686,1.644,y));
+   const centre=atlas.med&&study?cx:lerp(cx, [224,634,1054,229,636,1056,228,635,1055][id],smooth(1.686,1.644,y));
    const du=lerp(offset,ax*mouthWidths[id]/.027,mouth*(1-smooth(.024,.046,ax)));
    const dY=1.686-y;
    const eyeGate=smooth(.013,.023,ax)*(1-smooth(.039,.051,ax))*eyes;
@@ -2467,7 +2475,7 @@ async function start3D(){
   for(const m of actor.irises)m.material.color.set(p.eyes);
   actor.profile=p;
   styleHead(actor,p,id,hair);
-  study?.select(actor,id,atlas.ready);
+  study?.select(actor,id,atlas.ready&&(id===0||!!atlas.med));
  }
  // Sweep tapered elliptical locks along the skull, batching the entire haircut
  // into a single mesh that moves with the head. No billboard or camera-facing plane.
@@ -2503,7 +2511,7 @@ async function start3D(){
    }
   }
   // Flow follows the upper scalp only. The painted hairline blends into the mesh at the temples.
-  if(id===0||id===2||id===4||id===8){
+  if((!study||!atlas.med)&&(id===0||id===2||id===4||id===8)){
    const dir=id===2||id===8?1:-1;
    for(let k=0;k<32;k++){
     const u=2*k/31-1, noise=Math.sin(k*18.73);
@@ -2518,9 +2526,9 @@ async function start3D(){
   }
   if(p.feminine){
    const bun=id===5||id===6;
-   const cY=id===5?1.796:id===6?1.786:1.718;
+   const cY=id===5?1.811:id===6?1.81:1.718;
    if(bun){
-    const radius=id===6?.054:.045;
+    const radius=id===6?.052:.041;
     onHead(new T.SphereGeometry(radius,24,16),hair,0,cY,-.015,[1.03,.93,.86]);
     for(let j=0;j<28;j++){
      const phase=j*2*Math.PI/28;
@@ -2539,8 +2547,8 @@ async function start3D(){
   }
   if(p.glasses){
    for(const side of [-1,1]){
-    const ring=onHead(new T.TorusGeometry(.0235,.0016,6,36),0x3c2b24,side*.032,1.687,.164,[1,.677,1]);ring.rotation.y=side*.17;
-    const stem=onHead(new T.BoxGeometry(.0024,.003,.061),0x453936,side*.063,1.692,.131);stem.rotation.y=-side*.245;
+    const ring=onHead(new T.TorusGeometry(.0246,.00132,6,36),0x3c2b24,side*.032,1.687,.161,[1,.677,1]);ring.rotation.y=side*.176;
+    const stem=onHead(new T.BoxGeometry(.0024,.003,.093),0x453936,side*.066,1.692,.117);stem.rotation.y=-side*.245;
    }
    onHead(new T.BoxGeometry(.017,.0026,.0025),0x3b2b28,0,1.69,.1685);
   }
