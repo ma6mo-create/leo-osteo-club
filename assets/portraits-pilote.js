@@ -1,3 +1,4 @@
+import {createLeoHead} from './tete-leo.js?v=5';
 // Léo and the eight patients. The original, invisible mesh remains
 // authoritative for every collision, target, contact distance and joint.
 export async function portraitStudy(T,base,renderer){
@@ -85,15 +86,12 @@ export async function portraitStudy(T,base,renderer){
   }
   return xs[xs.length-1];
  }
- const vertical=[1540,1220,1565,1206,1583,1111,1595,1046,1606,993,1616,944,1625,896,1638,814,1648,768,1664,703,1686,632,1704,560,1720,492,1745,365,1765,253,1805,78];
- const horizontal=[0,0,10,49,17,80,31,151,46,223,56,266,63,306,73,338,88,369];
- function likeness(g){
-  const dst=g.attributes.position,uv=g.attributes.portrait;
+ function tunic(g){
+  const dst=g.attributes.position;
   for(let i=0;i<P.count;i++){
    const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=Math.abs(x),s=x<0?-1:1;
    let X=dst.getX(i),Y=dst.getY(i),Z=dst.getZ(i);
-   const A=a*1000,B=y*1000,F=smooth(.064,.135,z),side=smooth(.042,.087,z);
-   const patch=(u,v,w,h)=>bell(A,u,w)*bell(B,v,h);
+   const A=a*1000,B=y*1000;
    // Shoulder fall, sleeve volume, raised neck band, and the placket.
    if(B>1010&&B<1550&&A<366){
     const body=smooth(1010,1080,B)*(1-smooth(1495,1532,B))*(1-smooth(161,220,A));
@@ -110,44 +108,23 @@ export async function portraitStudy(T,base,renderer){
     Y+=(arm*(9.6+1.7*wave)+2.5*hem)*Math.sign(y-1.355)*smooth(0,.045,Math.abs(y-1.355))*.001;
     dst.setXYZ(i,X,Y,Z);
    }
-   if(y<1.53||a>.113)continue;
-   // Soft triangular jaw, projecting tip of the beard, fuller lips and
-   // gentler bridge. Preserve all original eye joints and face weights.
-   const chin=patch(0,1578,29,25),under=patch(30,1589,23,17);
-   const jaw=patch(48,1602,22,32),cheek=patch(41,1654,27,17);
-   const tip=patch(0,1647,13,11),wing=patch(13,1641,7,9),lip=patch(0,1614,22,10);
-   const brow=patch(30,1704,27,12),orbit=patch(31,1685,16,7.8);
-   const lid=orbit*smooth(.137,.151,z),ear=patch(80,1656,10,30)*(1-smooth(.063,.093,z));
-   const nostril=patch(9,1637,4.2,3.3),temple=patch(60,1715,19,28);
-   let dx=1.48*jaw+1.1*cheek+.51*temple-.75*wing+.89*chin-.68*orbit;
-   let dy=-6.66*chin-3.17*under-.49*tip-.23*brow+.64*cheek;
-   let dz=1.37*cheek-1.1*patch(37,1624,16,19)+4.2*chin+1.52*under;
-   dz+=.15*brow+1.67*patch(0,1668,10,26)+.25*tip-.56*nostril+.1*wing;
-   dy+=lid*(B<1685?-1.67:1.19)+s*(.47*brow+.38*cheek-.28*lip);
-   dy+=.66*patch(43,1686,7,4.7)+.40*patch(25,1689,8,3.8)-.44*patch(40,1689,7,3.8);
-   dz+=.65*lid-.61*patch(20+.31*(1636-B),1628,3.8,14)-.93*patch(31,1695,16,2.1);
-   dy+=1.15*patch(6,1621,9,5)-1.44*patch(0,1609,17,5)+.46*patch(28,1616,9,6);
-   dz+=1.61*lip+.76*patch(0,1610,15,4)-.66*patch(0,1615,28,2.1)-1.57*patch(0,1600,17,4);
-   X+=(s*dx*side*smooth(0,12,A)-s*.64*ear+.34*tip*F)*.001;
-   Y+=(dy*F-.61*ear)*.001;Z+=.001*(dz*F+.55*ear);
-   dst.setXYZ(i,X,Y,Z);
-   const mouth=patch(0,1616,31,16);
-   let u=chart(horizontal,A)+mouth*A*.05-5.7*patch(25,1615,15,12);
-   let v=chart(vertical,B);
-   // Eyeball and cornea are separate geometry. Do not paint the pupil
-   // onto the eyelids even when the actor blinks.
-   const eyeGate=smooth(12,21,A)*(1-smooth(41,49,A))*bell(B,1685,7.3);
-   v+=((B>1685?607:659)-v)*eyeGate;
-   u+=3.8*patch(15,1638,10,9);
-   u+=10*patch(47,1598,17,20);
-   const edge=smooth(.072,.129,z)*(1-smooth(.058,.075,a));
-   const weight=edge*smooth(1554,1579,B)*(1-smooth(1739,1766,B));
-   uv.setXYZ(i,(629+s*u)/1254,v/1254,weight);
   }
-  g.computeVertexNormals();return g;
+  for(let i=0;i<P.count;i++){
+   const y=P.getY(i),z=P.getZ(i),x=P.getX(i);
+   if(y<1.538||Math.abs(x)>.121)continue;
+   const mix=smooth(1.54,1.624,y);
+   dst.setX(i,dst.getX(i)*(1.-.142*mix));
+   dst.setZ(i,dst.getZ(i)+mix*(.008-z*.06));
+  }
+  // The head is a separate object under the animated head bone. Keep
+  // neck and collar, drop all triangles of the old head on the render copy.
+  const body=[],ix=g.index.array;
+  const cut=i=>Math.abs(P.getX(i))<.122 && P.getY(i)>(P.getZ(i)>.121?1.553:1.643);
+  for(let i=0;i<ix.length;i+=3){
+   if(!cut(ix[i])&&!cut(ix[i+1])&&!cut(ix[i+2]))body.push(ix[i],ix[i+1],ix[i+2]);
+  }
+  g.setIndex(body);g.computeVertexNormals();return g;
  }
-
-
  // Atlas landmarks in pixels, measured separately for each face.
  // centre, eyes Y, half eye spacing, nose base, lips, chin, brow,
  // hairline, half cheek width, half mouth, nose width.
@@ -248,6 +225,7 @@ export async function portraitStudy(T,base,renderer){
     s.fragmentShader=s.fragmentShader.replace('if(y<.105)',`
      // Short-sleeve navy tunic with a Mandarin collar open at the throat.
      if(uPerson<.5 && y>1.004){
+      
       float collarTop=1.512+.024*smoothstep(.018,.089,a)+.013*(1.-front);
       float notch=0.;
       float neckEdge=collarTop-y-notch;
@@ -285,6 +263,10 @@ export async function portraitStudy(T,base,renderer){
         }
        }
        return twill*vFabric;
+      }
+      if(y>1.498 && a<.119){
+       float jawShade=smoothstep(1.532,1.614,y);
+       return vec3(.52,.245,.154)*(.97+.061*grain-jawShade*(.16+.30*smoothstep(.038,.095,z)));
       }
      }
      if(y<.105)`);
@@ -617,50 +599,7 @@ export async function portraitStudy(T,base,renderer){
      }
     }
    }
-   if(!id){
-   for(let i=0;i<tri.length;i+=3){
-    const k=tri[i],p=get(pos,k);
-    if(p.y<1.726||Math.abs(p.x)>.077||p.z<.002)continue;
-    const lower=1.716+.027*smooth(.068,.150,p.z);
-    if(p.y<lower)continue;
-    const area=V().crossVectors(get(pos,tri[i+1]).sub(p),get(pos,tri[i+2]).sub(p)).length()*.5;
-    if(area*6900<rnd())continue;
-    const n=get(norm,k).normalize();
-    const axis=V(.65-rnd()*1.3,1.1*(smooth(.046,.155,p.z)-.39),-.68);
-    axis.addScaledVector(n,-axis.dot(n)).normalize();
-    const lateral=V().crossVectors(n,axis).normalize();
-    const r=(.004+.0075*rnd())*(.37+.63*smooth(lower,1.777,p.y))*(1.-.54*smooth(.048,.075,Math.abs(p.x))),spin=rnd()<.48?1:-1;
-    const points=[p.clone().addScaledVector(n,-.002)];
-    for(let j=1;j<=6;j++){
-     const s=j/6,theta=5.47*s;
-     points.push(p.clone().addScaledVector(axis,r*(s*1.72-.88*Math.sin(theta)))
-      .addScaledVector(n,r*(.5+1.78*Math.sin(s*2.88)-s*s*.5))
-      .addScaledVector(lateral,spin*r*(.1+.94*Math.sin(theta+.18))));
-    }
-    lock(points,6,.00131,.0036,12);
-   }
-   // The front curls turn down in front of the forehead with a few
-   // finer, irregular tips separated from the dense crown.
-   for(let j=0;j<20;j++){
-    const x=(j-9.5)*6.66;
-    const side=x/68;
-    const z=154-30*side*side,fall=1748+6*Math.cos(.72*j)+3*rnd()-6*side*side;
-    const lift=1792+10*rnd()-27*side**2;
-    const curl=(.25+.84*rnd())*(rnd()<.5?1:-1);
-    lock([Vmm(x*.82,lift-14,z-39),Vmm(x-6*curl,lift+5,z-26),
-     Vmm(x-11*curl,lift-5,z-6),Vmm(x+8*curl,fall+22,z+6),
-     Vmm(x+4*curl,fall+8,z+12),Vmm(x-6*curl,fall+1,z+9),
-     Vmm(x-12*curl,fall+5,z+4)],11,.00126,.0051,17);
-   }
-   const wisps=[
-    [[-16,1764,144],[-18,1758,160],[-12,1740,168],[-12,1724,165],[-23,1718,162]],
-    [[-4,1767,146],[-11,1751,164],[-8,1734,167],[4,1722,164],[9,1723,162]],
-    [[41,1764,129],[43,1755,148],[38,1745,154],[47,1730,153],[52,1733,147]],
-    [[-44,1764,125],[-47,1756,145],[-42,1737,154],[-49,1729,150]],
-    [[9,1772,143],[18,1755,163],[16,1741,171],[23,1733,165],[31,1737,159]]
-   ];
-   for(const set of wisps)lock(set.map(c=>Vmm(...c)),6,.00054,.0019,13);
-   }else if(id===2||id===4||id===8||id===5){
+   if(id===2||id===4||id===8||id===5){
     // Sweep hair out from the part in layers, curving each end to the skull.
     const short=id===4,tied=id===5;
     for(let i=0;i<32;i++){
@@ -816,14 +755,19 @@ export async function portraitStudy(T,base,renderer){
  }
  function prepare(a,id){
   const signals=new T.Vector4(),mat=faceMaterial(a.mesh.material,signals,id===0);
-  const low=id?sculpt(a.mesh.geometry,id):likeness(a.mesh.geometry.clone()),high=densify(low);
-  const variants=[low,high].map(g=>{
-   expressions(g);
+  const low=id?sculpt(a.mesh.geometry,id):tunic(a.mesh.geometry.clone()),high=id?densify(low):low;
+  const variants=(id?[low,high]:[low]).map(g=>{
+   if(id)expressions(g);
    const m=new T.SkinnedMesh(g,mat);
    m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;m.visible=false;
    m.bind(a.skeleton,a.mesh.bindMatrix);a.group.add(m);return m;
   });
   const collar=id?null:mandarinCollar(a,low);
+  if(!id){
+   const custom=createLeoHead(T,a,leoMap);
+   const originals=['L','R'].map(side=>a.bones.get('eye.'+side).children[0]);
+   return {id,variants,signals,collar,custom,originals,active:variants[0],focus:0,relief:0,voice:0,tension:0};
+  }
   const hair=haircut(a,high,id);
   const eyes=newEyes(a,id);
   const mouth=new T.Mesh(new T.SphereGeometry(1,20,10),new T.MeshBasicMaterial({color:0x421717}));
@@ -858,10 +802,15 @@ export async function portraitStudy(T,base,renderer){
   if(!a.study)return;
   a.mesh.visible=!on;
   const d=a.study;
-  d.mouth.visible=on;
+  if(d.mouth)d.mouth.visible=on;
   if(d.collar)d.collar.visible=on;
   for(const m of a.accessories)if(id===0)m.visible=!on;
   for(const m of d.variants)m.visible=on&&m===d.active;
+  if(d.custom){
+   for(const old of d.originals)old.visible=!on;
+   d.custom.root.visible=on;
+   return;
+  }
   d.hair.visible=on&&d.active===d.variants[1];
   for(const {old,mesh} of d.eyes){old.visible=!on;mesh.visible=on}
  }
@@ -880,6 +829,11 @@ export async function portraitStudy(T,base,renderer){
   const question=clamp(.15+.11*inhale+.47*accent+.29*resolve+.05*Math.sin(3.12*t));
   const press=clamp(.17*tension+.12*focus+voice*(1.-accent)*.41+.38*resolve);
   const strain=clamp(.91*tension+focus*.36);
+  if(d.custom){
+   d.focus=focus;d.time=t;d.tension=tension;d.relief=resolve;
+   d.custom.expression(strain,resolve,question,press,Math.max(blink,lid),softEye);
+   return;
+  }
   for(const m of d.variants){
    const w=m.morphTargetInfluences;
    w[0]=strain;w[1]=resolve;w[2]=voice;w[3]=blink;
@@ -905,6 +859,7 @@ export async function portraitStudy(T,base,renderer){
    yaw=.241*Math.max(-1,Math.min(1,toHands.x/.201));
   }
   yaw+=.005*Math.sin(t*4.1);pitch+=.012*Math.cos(t*2.7)+.008*look;
+  if(d.custom){d.custom.gaze(yaw,pitch);return;}
   for(const {mesh} of d.eyes){
    const s=mesh.position.x>0?1:-1;
    desired.setFromEuler(aimAngles.set(pitch,yaw-s*(therapist?.026:.014),0));
@@ -918,6 +873,7 @@ export async function portraitStudy(T,base,renderer){
   glance(a,d);
   temp.setFromMatrixPosition(a.bones.get('head').matrixWorld).applyMatrix4(camera.matrixWorldInverse);
   const pixels=.245*h*camera.projectionMatrix.elements[5]/Math.max(.05,-2*temp.z);
+  if(d.custom){d.custom.detail(pixels);return;}
   const detailed=pixels>(d.active===d.variants[1]?70:86);
   d.active=d.variants[+detailed];
   d.variants[0].visible=!detailed;d.variants[1].visible=detailed;d.hair.visible=detailed;
