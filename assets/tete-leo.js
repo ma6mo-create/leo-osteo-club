@@ -1,6 +1,19 @@
 // Léo — independent surface in the bind pose, dimensions in millimetres.
 // The skeleton provides only the rigid transform. No patient vertices,
 // UVs, weights, colliders or targets are used to construct this head.
+const chinY=1556,hairlineY=1748;
+const heightChange=.05*(hairlineY-chinY);
+function ramp(lo,hi,x){
+ const u=Math.min(1,Math.max(0,(x-lo)/(hi-lo)));
+ return u*u*(3-2*u);
+}
+// Apply the same offset to the skin, the beard roots and the top of
+// the visible neck. Dimensions in millimetres. No changes to the rig.
+export function faceLiftMM(y,z){
+ const mid=1-ramp(1633,1676,y),jaw=1-ramp(1563,1601,y);
+ return heightChange*(.56*mid+.44*jaw)*ramp(9,99,z);
+}
+
 export function createLeoHead(T,actor,portrait){
  const root=new T.Group();
  root.name='Léo · tête';
@@ -10,7 +23,7 @@ export function createLeoHead(T,actor,portrait){
  const {sin,cos,abs,sqrt,exp,PI,pow,max,min}=Math;
  const V=(...xyz)=>new T.Vector3(...xyz);
  const unit=x=>max(0,min(1,x)),blend=(x,y,k)=>x+(y-x)*k;
- const smooth=(x,y,z)=>{let t=unit((z-x)/(y-x));return t*t*(3-2*t)};
+ const smooth=ramp;
  const sq=x=>x*x;
  const gauss=(x,m,w)=>exp(-sq((x-m)/w));
  let seed=34178;
@@ -18,7 +31,7 @@ export function createLeoHead(T,actor,portrait){
  // Height, half breadth, central plane, side plane, occiput and
  // vertical landmark in the 1254 px frontal colour study.
  const sections=[
-  [1556,.12,137,136,135,1229],[1559,15,151,131,110,1216],
+  [chinY,.12,137,136,135,1229],[1559,15,151,131,110,1216],
   [1565,29,160,119,84,1197],[1575,43,165,101,43,1152],
   [1586,55,164,84,9,1091],[1598,62,161,70,-7,1030],
   [1614,64.7,160,60,-20,950],[1632,67.1,155.8,53,-33,852],
@@ -77,10 +90,10 @@ export function createLeoHead(T,actor,portrait){
  }
  const sight=new T.Vector4(0,0,0,0);
  const skin=new T.MeshStandardMaterial({map:portrait,roughness:.65,envMapIntensity:.22});
- skin.customProgramCacheKey=()=> 'leo-portrait-v6';
+ skin.customProgramCacheKey=()=> 'leo-portrait-v7';
  skin.onBeforeCompile=s=>{
   s.uniforms.sight={value:sight};
-  s.vertexShader='varying vec3 restMM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestMM=position;');
+  s.vertexShader='attribute float portraitY; varying vec3 restMM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestMM=vec3(position.x,portraitY,position.z);');
   s.fragmentShader=`
  varying vec3 restMM;
  uniform vec4 sight;
@@ -228,15 +241,17 @@ export function createLeoHead(T,actor,portrait){
  outgoingLight+=diffuseColor.rgb*front*.12*lightSide;
  #include <opaque_fragment>`);
  };
- const xyz=[],uv=[],tri=[],shape=[[],[],[],[]];
+ const xyz=[],portraitY=[],uv=[],tri=[],shape=[[],[],[],[]];
  const n=162,rows=142;
  for(let j=0;j<=rows;j++){
-  const y=1556+247*j/rows,m=section(y);
+  const y=chinY+(1803-chinY)*j/rows,m=section(y);
   for(let i=0;i<n;i++){
    // More samples in the central arc than at the back of the skull.
    const t=(i/n-.5)*2*PI;
    const {x,z}=point(t-.412*sin(t),y,m),a=abs(x),d=Math.sign(x),front=smooth(88,130,z);
-   xyz.push(x,y,z);
+   // Keep the skin shading and the beard line in the original UV frame.
+   portraitY.push(y);
+   xyz.push(x,y+faceLiftMM(y,z),z);
    const p=(u,v,w,h)=>gauss(a,u,w)*gauss(y,v,h)*front;
    const u=4.87*x+d*(4.4*p(12,1640,7,9)+2*p(31,1617,13,14)-.09*max(0,a-48));
    uv.push((630+u)/1254,(m[4]+3.7*p(0,1615,23,11)-9.1*p(30,1704,25,10)-6.8*p(50,1706,12,8)-.66*(y-1700)*p(33,1701,27,9)+(y-1615)*.99*p(0,1614,28,12)+d*.96*p(35,1687,18,13))/1254);
@@ -253,6 +268,7 @@ export function createLeoHead(T,actor,portrait){
   }
  }
  const head=add('Visage · Léo',xyz,tri,skin,uv,null,shape);
+ head.geometry.setAttribute('portraitY',new T.Float32BufferAttribute(portraitY,1));
  head.castShadow=true;
  // Both levels use the very same surface and expression buffers.
  const reduced=[];
@@ -349,7 +365,7 @@ export function createLeoHead(T,actor,portrait){
    ribbon(pts,normals,radius*breadth*(outer?.198:1),.51+rand()**3*(outer?4.7:2.08),.71);
   }
  }
- const edge=t=>1691+57*smooth(.12,.98,cos(t))-51*smooth(.38,.96,-cos(t))+3*sin(6*t);
+ const edge=t=>1691+(hairlineY-1691)*smooth(.12,.98,cos(t))-51*smooth(.38,.96,-cos(t))+3*sin(6*t);
  function crown(t,f){
   const y=blend(edge(t),1802.99,sin(f*PI*.5));
   const p=point(t,y);
@@ -452,6 +468,8 @@ export function createLeoHead(T,actor,portrait){
   const u=abs(p.x),lim=1596+33*smooth(24,62,u)+19*smooth(1.05,1.52,abs(t));
   if(y>lim+rand()*6-4||p.z<57||u<27&&y>1591)continue;
   const n=V(sin(t),-.56*(1.-smooth(1560,1596,y)),cos(t)).normalize();
+  // Move each follicle with its skin point, retaining its original length.
+  p.y+=faceLiftMM(y,p.z);
   const length=.81+rand()*3.59,side=rand()*2-1;
   const path=[],ns=[];
   for(let j=0;j<4;j++){

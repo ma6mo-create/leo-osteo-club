@@ -1,4 +1,4 @@
-import {createLeoHead} from './tete-leo.js?v=6';
+import {createLeoHead,faceLiftMM} from './tete-leo.js?v=7';
 // Léo and the eight patients. The original, invisible mesh remains
 // authoritative for every collision, target, contact distance and joint.
 export async function portraitStudy(T,base,renderer){
@@ -115,6 +115,11 @@ export async function portraitStudy(T,base,renderer){
    const mix=smooth(1.54,1.624,y);
    dst.setX(i,dst.getX(i)*(1.-.142*mix));
    dst.setZ(i,dst.getZ(i)+mix*(.008-z*.06));
+   // Blend the upper neck into the shorter chin above the collar.
+   if(y>1.54&&y<1.676){
+    const shift=faceLiftMM(1000*y,1000*z);
+    dst.setY(i,dst.getY(i)+.001*shift*smooth(1.54,1.56,y));
+   }
   }
   // The head is a separate object under the animated head bone. Keep
   // neck and collar, drop all triangles of the old head on the render copy.

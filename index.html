@@ -2302,7 +2302,7 @@ async function start3D(){
  const baseGeo=new T.BufferGeometry();baseGeo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));baseGeo.setIndex(data.indices);baseGeo.computeVertexNormals();baseGeo.setAttribute('skinIndex',new T.Uint16BufferAttribute(data.skinIndices,4));baseGeo.setAttribute('skinWeight',new T.Float32BufferAttribute(data.skinWeights,4));
  // A failed study resource leaves the original cast available.
  const study=gl&&renderer.capabilities.isWebGL2
-  ?await import('./assets/portraits-pilote.js?v=6').then(m=>m.portraitStudy(T,baseGeo,renderer)).catch(e=>{console.warn('Portraits',e);return null}):null;
+  ?await import('./assets/portraits-pilote.js?v=7').then(m=>m.portraitStudy(T,baseGeo,renderer)).catch(e=>{console.warn('Portraits',e);return null}):null;
  const boneDefs=new Map(data.bones.map(b=>[b.name,b])),boneIndex=new Map(data.bones.map((b,i)=>[b.name,i]));
  // Original art direction: grounded proportions, sculpted faces and hand-painted material detail.
  const smooth=(lo,hi,v)=>ease((v-lo)/(hi-lo));
