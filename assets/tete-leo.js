@@ -42,11 +42,11 @@ export function createLeoHead(T,actor,portrait){
   let z=4.8*p(43,1661,21,17)+2.5*p(27,1650,15,15)-2.4*p(52,1630,15,19)
         -2.7*p(61,1692,13,16)+2.1*p(46,1602,18,14);
   // Orbital rim, upper crease and the convex area under the cornea.
-  const c=y-1685.7-(a-31)*.095-side*.36;
-  z+=-7.5*p(29,1685,22,12)+3.95*p(32,1702,23,7)+2.*p(15,1699,11,8);
-  z+=6.2*gauss(a,31,13.7)*gauss(c,0,7.1);
-  z-=.98*gauss(a,32,14)*gauss(c,7.2-.018*sq(a-31),1.25);
-  z+=1.01*gauss(a,30,15)*gauss(c,-6+.013*sq(a-31),2.6);
+  const c=y-1685.24-(a-31.1)*.044-side*.11;
+  z+=-6.2*p(29,1685,22,12)+3.6*p(32,1700,23,7)+2.*p(15,1699,11,8);
+  z+=4.63*gauss(a,31,13.5)*gauss(c,0,7.98);
+  z-=.48*gauss(a,32,14)*gauss(c,7.5-.018*sq(a-31),1.59);
+  z+=.54*gauss(a,30,15)*gauss(c,-6+.013*sq(a-31),3.7);
   // Dorsum, alae, columella and recessed nostrils.
   z+=8.2*p(0,1680,9.3,25)+16.3*p(0,1659,10.4,21)+13.2*p(0,1648,11.4,9.6);
   z+=10.7*p(12.3,1641,6.1,6.8)+4.4*p(0,1638,4.6,6.5)-3.4*p(9,1638,4.3,2.4);
@@ -77,7 +77,7 @@ export function createLeoHead(T,actor,portrait){
  }
  const sight=new T.Vector4(0,0,0,0);
  const skin=new T.MeshStandardMaterial({map:portrait,roughness:.65,envMapIntensity:.22});
- skin.customProgramCacheKey=()=> 'leo-portrait-v5';
+ skin.customProgramCacheKey=()=> 'leo-portrait-v6';
  skin.onBeforeCompile=s=>{
   s.uniforms.sight={value:sight};
   s.vertexShader='varying vec3 restMM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestMM=position;');
@@ -106,18 +106,50 @@ export function createLeoHead(T,actor,portrait){
  base*=1.-.33*bell((z-57.)/23.)*bell((y-1668.)/32.);
  vec3 stubble=vec3(.021,.012,.0078)*(.94+.10*wave+.79*pores);
  base=mix(base,stubble,coat);
- // Restore lid skin over the frontal colour chart's baked eyes. The
- // dynamic iris below sits on the sculpted orbital dome in local space.
- float q=(a-31.)/15.75,axis=1685.7+(a-31.)*.095+sign(x)*.36;
+ // Right and left palpebral fissures measured in the bind pose.
+ // -X is Léo's right. Keep the chart's skin and lashes, but sample
+ // above and below the baked iris independently, even during a blink.
+ float side=sign(x);
+ float rightEye=1.-step(0.,x);
+ float halfSpan=mix(13.22,13.08,rightEye);
+ float q=(a-31.1)/halfSpan, u=clamp(q,-1.,1.);
+ float axis=1685.24+.56*u+.11*side;
  float h=y-axis;
- float corner=pow(max(0.,1.-q*q),.79);
- float gate=front*(1.-smoothstep(.88,1.29,abs(q)))*(1.-smoothstep(6.9,12.9,abs(h)));
+ float corner=pow(max(0.,1.-u*u),.76);
+ float blink=smoothstep(.02,.94,sight.z);
+ float soft=sight.w;
+ float follow=clamp(sight.y,-1.7,2.95);
+ float lower=corner*(-3.12-.30*u+.44*soft+1.24*blink-.15*follow+.13*cos(4.5*u));
+ float relaxed=corner*(4.64-.82*u-.11*rightEye-.67*soft-.52*follow);
+ float upper=mix(relaxed,lower,blink);
+ float lidSpan=upper-lower;
+ float gate=front*(1.-smoothstep(.97,1.38,abs(q)))*(1.-smoothstep(6.7,12.4,abs(h)));
+ float cx=mix(776.5,481.,rightEye);
+ float sampleX=cx+side*68.6*q;
+ float upperY=615.2+1.4*rightEye+24.7*u*u-2.7*u;
+ float lowerY=652.5+1.66*rightEye-9.85*u*u+1.9*sin(4.2*u);
+ // Sliding the upper fold over the cornea keeps the lower lid in place.
+ float dl=max(0.,lower-h),du=max(0.,h-upper);
+ float skinU=upperY-1.6-du*(4.68-1.82*blink*corner);
+ float skinL=lowerY+1.55+dl*4.74;
+ float fromTop=smoothstep(-.26,.36,h-mix(lower,upper,.5));
  vec2 chart=vMapUv;
-
+ float edgeRow=mix(skinL,skinU,fromTop);
+ vec2 lidUv=vec2(sampleX,edgeRow)/1254.;
  vec3 pigment=texture2D(map,chart).rgb;
- vec3 lidSkin=mix(texture2D(map,vec2(chart.x,(673.+.67*h)/1254.)).rgb,texture2D(map,vec2(chart.x,(594.+.53*h)/1254.)).rgb,smoothstep(-1.9,2.3,h));
- lidSkin=mix(lidSkin,vec3(.497,.235,.142),.36);
+ // At the outer canthus the fold continues into the skin, even
+ // when the moving lid closes. Fade the chart before that junction.
+ vec3 lidSkin=texture2D(map,lidUv).rgb;
+ vec2 softUV=vec2(chart.x,(677.0-1.42*h)/1254.);
+ vec3 clean=texture2D(map,softUV).rgb;
+ float canthus=smoothstep(.71,1.02,abs(q));
+ float topFold=smoothstep(1.05,2.95,du)*(1.-smoothstep(5.2,8.5,du));
+ float soften=clamp(.145+.49*canthus+fromTop*(.195*topFold+.60*blink),.0,.95);
+ vec3 tint=mix(clean,vec3(.432,.183,.126),.44);
+ tint*=1.-.33*fromTop-.15*bell((q+.83)/.52);
+ lidSkin=mix(lidSkin,tint,soften);
  pigment=mix(pigment,lidSkin,gate);
+
  faceMask=smoothstep(82.,120.+36.*(1.-smoothstep(1564.,1619.,y)),z)*(1.-smoothstep(1722.,1775.,y));
  faceMask*=smoothstep(1559.,1571.,y);
  float lowerArc=1559.+.011*a*a;
@@ -129,46 +161,59 @@ export function createLeoHead(T,actor,portrait){
  tone*=.95+.13*smoothstep(0.,.5,value);
  tone+=vec3(.014,.003,.001)*smoothstep(.08,.51,value);
  float orbit=bell((a-30.)/22.)*bell((y-1686.)/11.);
- tone*=1.-.079*orbit;
+ tone*=1.-.068*orbit;
  tone*=1.-.09*bell((y-1637.)/5.)*bell(a/16.);
  tone*=1.-.23*smoothstep(1724.,1757.,y);
  tone*=1.+pores*.066;
- tone*=1.-.12*bell((y-1696.)/6.)*bell((a-30.)/19.);
+ tone*=1.-.18*bell((y-1696.)/6.)*bell((a-30.)/19.);
  tone*=1.-.12*bell((y-1686.)/10.)*bell((a-17.)/8.);
  tone*=1.-.14*bell((y-1654.)/13.)*bell((a-12.)/5.);
  tone*=1.-.061*bell((y-1648.)/20.)*bell((a-52.)/18.);
  
  diffuseColor.rgb=mix(base,tone,faceMask);
  coat=mix(coat,1.-smoothstep(.009,.108,value),faceMask);
- float openEye=(1.-sight.z)*(1.-.23*sight.w);
- float lower=-3.71*corner+.24;
- float upper=lower+(8.95-.68*q)*corner*openEye;
+ // Rounded, slightly asymmetric corners and a small wet lower rim.
  float edge=max(h-upper,lower-h);
- float aa=clamp(fwidth(h)*.56,.19,1.4);
- if(front>.75&&abs(q)<1.17&&abs(h)<10.){
-  float edgeFade=1.-smoothstep(.91,1.16,abs(q));
-  float upperLine=bell((h-upper-.36)/1.07)*edgeFade;
-  float fold=bell((h-upper-2.96*corner-1.11)/.87)*edgeFade;
-  float lowerLine=bell((h-lower+.61)/.72)*edgeFade;
-  diffuseColor.rgb*=1.-.42*fold-.24*lowerLine;
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.021,.007,.004),.96*upperLine);
-  float roll=bell((h-lower+1.53)/.58)*edgeFade;
-  diffuseColor.rgb+=vec3(.033,.016,.009)*roll;
-  diffuseColor.rgb+=vec3(.047,.031,.023)*bell((h-upper-2.1)/1.12)*edgeFade;
-  vec2 pupil=vec2(x-sign(x)*30.88-sight.x,h-.44+sight.y)/6.46;
+ float aa=clamp(.53*fwidth(h)+.07*fwidth(a),.18,1.6);
+ if(front>.75&&abs(q)<1.32&&abs(h)<12.){
+  float edgeFade=1.-smoothstep(.83,1.13,abs(q));
+  float lash=bell((h-upper-.27)/.78)*edgeFade;
+  float cornerShade=bell((h-.12)/1.13)*bell((q-1.03)/.205);
+  diffuseColor.rgb*=1.-.49*cornerShade;
+  float fold=bell((h-upper-2.92*corner-1.1-.47*blink)/.92)*edgeFade;
+  float margin=bell((h-lower+.41)/.59)*edgeFade;
+  float roll=bell((h-lower+.57)/.35)*edgeFade*(1.-blink);
+  diffuseColor.rgb*=1.-.14*fold*(1.-blink)-.19*margin;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014,.004,.002),.71*lash);
+  diffuseColor.rgb+=vec3(.057,.022,.015)*roll;
+  float canthusShade=bell((h+.26)/.98)*bell((q+.97)/.165);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.142,.032,.018),.51*canthusShade);
+  // Both irises follow a single fixation on a curved surface.
+  float center=side*(30.87-.065*max(follow,0.))+sight.x;
+  vec2 pupil=vec2(x-center,y-1685.75-side*.11+sight.y)/5.92;
+  pupil.x*=1.+.0026*sight.x*sight.x;
   float r=length(pupil);
   float angle=atan(pupil.y,pupil.x);
-  float ray=sin(angle*41.+r*5.)+.72*cos(angle*26.-r*3.);
-  vec3 iris=vec3(.095,.031,.011)*(.84+.19*ray-.42*pupil.y+.35*bell((r-.60)/.17));
-  iris*=1.-.81*smoothstep(.72,1.,r);
-  iris=mix(vec3(.002,.001,.0008),iris,smoothstep(.41,.52,r));
-  vec3 white=mix(vec3(.251,.208,.185),vec3(.25,.095,.075),smoothstep(.49,1.,abs(q)));
-  vec3 eye=mix(iris,white,smoothstep(.92,1.06,r))*(.38+.56*smoothstep(0.,6.,upper-h));
-  float cut=(1.-smoothstep(-aa,aa,edge))*smoothstep(0.,.16,openEye)*edgeFade;
+  float ray=.69*sin(angle*41.+r*5.)+.52*cos(angle*26.-r*3.)+.51*sin(angle*84.+r*4.);
+  vec3 iris=vec3(.072,.026,.008)*(.84+.147*ray-.42*pupil.y+.27*bell((r-.60)/.17));
+  iris*=1.-.78*smoothstep(.76,.994,r);
+  iris=mix(vec3(.002,.001,.0008),iris,smoothstep(.425,.525,r));
+  vec3 white=mix(vec3(.164,.134,.127),vec3(.146,.073,.060),smoothstep(.38,.96,abs(q)));
+  float tear=1.-smoothstep(-.91,-.70,q);
+  white=mix(white,vec3(.256,.064,.046),tear);
+  float shade=(.21+.80*smoothstep(.03,5.88,upper-h))*(.53+.47*smoothstep(.03,1.6,h-lower));
+  shade*=1.-.21*smoothstep(.44,1.,abs(q));
+  vec3 eye=mix(iris,white,smoothstep(.91,1.04,r))*shade;
+  float cut=(1.-smoothstep(-aa,aa,edge))*smoothstep(.04,.62,lidSpan)*edgeFade;
   diffuseColor.rgb=mix(diffuseColor.rgb,eye,cut);
   irisMask=cut;
-  eyeLight=.013*roll+cut*(.83*bell(length((pupil-vec2(-.36,.34))/.129))+.17*bell(length((pupil-vec2(.48,.16))/.087)));
+  vec2 glass=pupil+vec2(.01*sight.x,-.012*sight.y);
+  float sky=bell(length((glass-vec2(-.29,.29))/vec2(.119,.093)));
+  float window=bell(length((glass-vec2(-.095,.32))/vec2(.047,.086)));
+  float shadow=smoothstep(-.24,1.17,upper-h);
+  eyeLight=(.010+.009*bell(q/.43))*roll+cut*shadow*(.29*sky+.087*window+.023*bell(length((glass-vec2(.36,.15))/.077))+.055*tear);
  }
+
  `).replace('#include <roughnessmap_fragment>',`
  #include <roughnessmap_fragment>
  roughnessFactor=clamp(.608+coat*.25+.058*pores-.109*bell(a/13.)*bell((y-1659.)/24.),.4,.93);
@@ -178,7 +223,7 @@ export function createLeoHead(T,actor,portrait){
  float lightSide=smoothstep(-.3,.73,dot(normal,normalize(vec3(-.84,.39,.2))));
  outgoingLight=mix(outgoingLight,diffuseColor.rgb,.21)+diffuseColor.rgb*vec3(.05,.024,.021);
  outgoingLight+=border*lightSide*vec3(.71,.376,.159)*(1.-.72*coat)*(1.-irisMask)*(.97-.81*orbit);
- outgoingLight=mix(outgoingLight,diffuseColor.rgb,.52*irisMask);
+ outgoingLight=mix(outgoingLight,diffuseColor.rgb,.64*irisMask);
  outgoingLight+=vec3(eyeLight);
  outgoingLight+=diffuseColor.rgb*front*.12*lightSide;
  #include <opaque_fragment>`);
@@ -194,7 +239,7 @@ export function createLeoHead(T,actor,portrait){
    xyz.push(x,y,z);
    const p=(u,v,w,h)=>gauss(a,u,w)*gauss(y,v,h)*front;
    const u=4.87*x+d*(4.4*p(12,1640,7,9)+2*p(31,1617,13,14)-.09*max(0,a-48));
-   uv.push((630+u)/1254,(m[4]+3.7*p(0,1615,23,11)+(y-1615)*.99*p(0,1614,28,12)+d*.96*p(35,1687,18,13))/1254);
+   uv.push((630+u)/1254,(m[4]+3.7*p(0,1615,23,11)-9.1*p(30,1704,25,10)-6.8*p(50,1706,12,8)-.66*(y-1700)*p(33,1701,27,9)+(y-1615)*.99*p(0,1614,28,12)+d*.96*p(35,1687,18,13))/1254);
    const brow=p(29,1704,21,9),lip=p(23,1615,12,10),cheek=p(39,1659,21,14);
    const inner=p(15,1703,12,10),mouth=p(0,1615,18,6);
    shape[0].push(-1.45*d*inner,-2.5*inner-.47*brow+.87*cheek,1.17*brow);
@@ -454,6 +499,9 @@ export function createLeoHead(T,actor,portrait){
    w[0]=strain;w[1]=relief;w[2]=question;w[3]=press;
    sight.z=unit(blink);sight.w=unit(softEye+.3*strain);
   },
-  gaze(yaw,pitch){sight.x=yaw*13;sight.y=pitch*12}
+  gaze(yaw,pitch){
+   sight.x=12.3*sin(max(-.42,min(.42,yaw)));
+   sight.y=11.6*sin(max(-.25,min(.32,pitch)));
+  }
  };
 }

@@ -1,4 +1,4 @@
-import {createLeoHead} from './tete-leo.js?v=5';
+import {createLeoHead} from './tete-leo.js?v=6';
 // Léo and the eight patients. The original, invisible mesh remains
 // authoritative for every collision, target, contact distance and joint.
 export async function portraitStudy(T,base,renderer){
