@@ -82,6 +82,19 @@ export function createLeoHead(T,actor,portrait){
   const {x,y,z}=p;
   p.y+=faceLiftMM(y,z);
   const a=abs(x);
+  // Soften the bridge and round the tip in the original portrait frame.
+  // Keep the eye corners, the base of the nose and the cheeks fixed.
+  if(y>1630&&y<1687&&a<20&&z>140){
+   const edge=20-5*ramp(1661,1676,y);
+   const mask=ramp(1630,1638,y)*(1-ramp(1675,1687,y))*(1-ramp(edge-6,edge,a));
+   const bridge=gauss(y,1670,12.5)*gauss(a,0,9.5);
+   const tip=gauss(y,1651,8.6)*gauss(a,0,9.7);
+   const wing=gauss(y,1642,8)*gauss(a,13,5.9);
+   const base=gauss(y,1639,6.8)*gauss(a,0,5.6);
+   p.z-=mask*(2.17*bridge+2.68*tip+.42*base+.60*wing);
+   p.x+=x*mask*(.091*tip-.072*wing-.048*bridge);
+   p.y+=mask*(.97*base-.84*wing+.24*tip);
+  }
   // Angle the cheekbone up towards the temple. Spread the volume
   // below it to soften the transition into the existing jaw.
   if(y>1605&&y<1697&&a>21&&z>70){
