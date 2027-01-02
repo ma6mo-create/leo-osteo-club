@@ -76,12 +76,21 @@ export function createLeoHead(T,actor,portrait){
   let z=h>0?c+(f-c)*pow(h,.74)+smooth(.04,.44,h)*sculpt(x,y):c+(c-b)*h;
   return V(x,y,z);
  }
- // Shape the mandibular angles in bind space. Leave the central chin,
- // lips and cheekbones in their previous positions. Work on the surface
- // and the beard roots together, independently of the contact mesh.
+ // Shape the chin and jaw in bind space. Skin vertices and beard roots
+ // share the same deformation, independently of the contact mesh.
  function contour(p){
   const {x,y,z}=p;
   p.y+=faceLiftMM(y,z);
+  // Broaden the chin below the lips with a continuous taper towards
+  // the existing jaw angles. Keep the low point at its original height.
+  const a=abs(x);
+  if(y<1602&&a<56&&z>52){
+   const chin=ramp(52,98,z)*(1-ramp(37,56,a))*(1-ramp(1578,1599,y));
+   const width=.416*Math.exp(-(y-chinY)/15.8);
+   p.x+=x*width*chin;
+   const front=ramp(120,151,z)*(1-ramp(5,35,a))*(1-ramp(1586,1602,y));
+   p.z+=front*(.66*gauss(y,1566,7)-1.18*gauss(y,1580,10)-2.4*gauss(y,1556,4.2));
+  }
   if(y<=1560||y>=1641||abs(x)<=25||z<4)return p;
   const lateral=ramp(25,53,abs(x))*ramp(4,44,z)*(1-ramp(122,154,z));
   const body=lateral*ramp(1560,1584,y)*(1-ramp(1581,1641,y));
