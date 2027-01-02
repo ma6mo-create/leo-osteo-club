@@ -76,6 +76,22 @@ export function createLeoHead(T,actor,portrait){
   let z=h>0?c+(f-c)*pow(h,.74)+smooth(.04,.44,h)*sculpt(x,y):c+(c-b)*h;
   return V(x,y,z);
  }
+ // Shape the mandibular angles in bind space. Leave the central chin,
+ // lips and cheekbones in their previous positions. Work on the surface
+ // and the beard roots together, independently of the contact mesh.
+ function contour(p){
+  const {x,y,z}=p;
+  p.y+=faceLiftMM(y,z);
+  if(y<=1560||y>=1641||abs(x)<=25||z<4)return p;
+  const lateral=ramp(25,53,abs(x))*ramp(4,44,z)*(1-ramp(122,154,z));
+  const body=lateral*ramp(1560,1584,y)*(1-ramp(1581,1641,y));
+  // Blend the angle into the lower edge towards the front of the jaw.
+  const angle=lateral*gauss(z,81,47)*gauss(y,1587,22);
+  p.x+=Math.sign(x)*4.98*body;
+  p.y-=2.7*angle;
+  p.z-=2.15*angle;
+  return p;
+ }
  function add(name,xyz,index,mat,uv,colors,shapes){
   const g=new T.BufferGeometry(),attr=(a,n=3)=>new T.Float32BufferAttribute(a,n);
   g.setAttribute('position',attr(xyz));
@@ -90,10 +106,10 @@ export function createLeoHead(T,actor,portrait){
  }
  const sight=new T.Vector4(0,0,0,0);
  const skin=new T.MeshStandardMaterial({map:portrait,roughness:.65,envMapIntensity:.22});
- skin.customProgramCacheKey=()=> 'leo-portrait-v7';
+ skin.customProgramCacheKey=()=> 'leo-portrait-v8';
  skin.onBeforeCompile=s=>{
   s.uniforms.sight={value:sight};
-  s.vertexShader='attribute float portraitY; varying vec3 restMM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestMM=vec3(position.x,portraitY,position.z);');
+  s.vertexShader='attribute vec3 portraitMM; varying vec3 restMM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestMM=portraitMM;');
   s.fragmentShader=`
  varying vec3 restMM;
  uniform vec4 sight;
@@ -241,17 +257,19 @@ export function createLeoHead(T,actor,portrait){
  outgoingLight+=diffuseColor.rgb*front*.12*lightSide;
  #include <opaque_fragment>`);
  };
- const xyz=[],portraitY=[],uv=[],tri=[],shape=[[],[],[],[]];
+ const xyz=[],portraitMM=[],uv=[],tri=[],shape=[[],[],[],[]];
  const n=162,rows=142;
  for(let j=0;j<=rows;j++){
   const y=chinY+(1803-chinY)*j/rows,m=section(y);
   for(let i=0;i<n;i++){
    // More samples in the central arc than at the back of the skull.
    const t=(i/n-.5)*2*PI;
-   const {x,z}=point(t-.412*sin(t),y,m),a=abs(x),d=Math.sign(x),front=smooth(88,130,z);
+   const vertex=point(t-.412*sin(t),y,m);
+   const {x,z}=vertex,a=abs(x),d=Math.sign(x),front=smooth(88,130,z);
    // Keep the skin shading and the beard line in the original UV frame.
-   portraitY.push(y);
-   xyz.push(x,y+faceLiftMM(y,z),z);
+   portraitMM.push(x,y,z);
+   contour(vertex);
+   xyz.push(vertex.x,vertex.y,vertex.z);
    const p=(u,v,w,h)=>gauss(a,u,w)*gauss(y,v,h)*front;
    const u=4.87*x+d*(4.4*p(12,1640,7,9)+2*p(31,1617,13,14)-.09*max(0,a-48));
    uv.push((630+u)/1254,(m[4]+3.7*p(0,1615,23,11)-9.1*p(30,1704,25,10)-6.8*p(50,1706,12,8)-.66*(y-1700)*p(33,1701,27,9)+(y-1615)*.99*p(0,1614,28,12)+d*.96*p(35,1687,18,13))/1254);
@@ -268,7 +286,7 @@ export function createLeoHead(T,actor,portrait){
   }
  }
  const head=add('Visage · Léo',xyz,tri,skin,uv,null,shape);
- head.geometry.setAttribute('portraitY',new T.Float32BufferAttribute(portraitY,1));
+ head.geometry.setAttribute('portraitMM',new T.Float32BufferAttribute(portraitMM,3));
  head.castShadow=true;
  // Both levels use the very same surface and expression buffers.
  const reduced=[];
@@ -469,7 +487,7 @@ export function createLeoHead(T,actor,portrait){
   if(y>lim+rand()*6-4||p.z<57||u<27&&y>1591)continue;
   const n=V(sin(t),-.56*(1.-smooth(1560,1596,y)),cos(t)).normalize();
   // Move each follicle with its skin point, retaining its original length.
-  p.y+=faceLiftMM(y,p.z);
+  contour(p);
   const length=.81+rand()*3.59,side=rand()*2-1;
   const path=[],ns=[];
   for(let j=0;j<4;j++){
